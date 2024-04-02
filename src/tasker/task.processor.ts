@@ -37,11 +37,20 @@ export class TaskProcessor {
 
   @Process(PROCESS_GCASH_NOTIFICATION)
   public async processGCashNotification(job: Job<{ params: any }>) {
-    this.logger.debug(job.data.params, 'Actual Processing of GCash Notification', 'Background Task Processing');
-    /*
-    1. check the request body for acquirementStatus (SUCCESS or CLOSED/Payment Failed)
-    for SUCCESS Status
-    */
+
+    let params = job.data.params;
+    let transactionId = params['txnid'];
+
+    this.logger.debug({ transactionId: transactionId, params: params }, 'Actual Processing of GCash Notification', 'Background Task Processing');
+    
+    // get the transaction details
+
+    // check if failed or successful
+
+    // if successful update the ledger entries and transaction details
+
+    // if failed update transaction details
+
   }
 
   @Process(CALCULATE_TASK)

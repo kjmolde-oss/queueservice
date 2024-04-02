@@ -13,7 +13,7 @@ export class TaskService {
   ) {}
 
   public async processGCashNotification(params): Promise<string> {
-    this.logger.debug(params, 'Processing of GCash Notification', 'Background Task Processing');
+    this.logger.debug(params, 'Processing of GCash Notification pushed to Queue.', 'Background Task Processing');
     const job = await this.taskQueue.add(PROCESS_GCASH_NOTIFICATION, params);
     return ''+job.id || '';
   }

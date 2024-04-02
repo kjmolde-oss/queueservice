@@ -1,6 +1,6 @@
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ConfigService } from "@nestjs/config";
 import { MAIL_QUEUE } from "../constants";
 import { MailService } from "./mail.service";
 import { MailProcessor } from "./mail.processor";

@@ -28,7 +28,7 @@ const defaultOpts = {
                   level   : "debug",
                   target  : "pino-mssql-transport",
                   options : {
-                    serviceName: "SERVICE_QUEUE",
+                    serviceName: "QUEUE_SERVICE",
                     tableName: "ApplicationLogs",
                     connectionString: process.env.LOG_TO_DB_CONNECTION_STRING
                   },

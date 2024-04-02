@@ -12,7 +12,7 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'process-gcash-notification' })
   async processGCashNotification(params): Promise<string> {
-    this.logger.debug(params, 'Processing of GCash Notification', 'Background Task Processing');
+    this.logger.debug(params, 'Received request to process GCash Notification.', 'Background Task Processing');
     return await this.taskService.processGCashNotification(params);
   }
 
