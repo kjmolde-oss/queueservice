@@ -12,13 +12,21 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'process-gcash-notification' })
   async processGCashNotification(params): Promise<string> {
-    this.logger.debug(params, 'Received request to process GCash Notification.', 'Background Task Processing');
+    this.logger.debug(
+      params, 
+      'Received request to process GCash Notification.', 
+      'Queue Service - GCash'
+    );
     return await this.taskService.processGCashNotification(params);
   }
 
-  @EventPattern({ cmd: 'calculate' })
-  async calculate(params): Promise<string> {
-    this.logger.debug('calculate action on task controller');
-    return await this.taskService.calculate(params);
+  @EventPattern({ cmd: 'health' })
+  async test(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Requested queue health check.', 
+      'Queue Service'
+    );
+    return await this.taskService.test(params);
   }
 }

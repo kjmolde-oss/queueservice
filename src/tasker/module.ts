@@ -5,18 +5,18 @@ import { TaskProcessor } from "./task.processor";
 import { TaskService } from "./task.service";
 import { TaskController } from "./task.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { BillerCategory } from "src/entities/biller.category.entity";
+import { GCashService } from "./service/gcash.service";
+import { HttpModule } from "@nestjs/axios";
 
 @Module({
   imports: [
     BullModule.registerQueue({
       name: TASK_QUEUE,
     }),
-    TypeOrmModule.forFeature([
-      BillerCategory
-    ])
+    TypeOrmModule.forFeature([]),
+    HttpModule
   ],
-  providers: [TaskProcessor, TaskService],
+  providers: [TaskProcessor, TaskService, GCashService],
   exports: [TaskService],
   controllers: [TaskController],
 })
