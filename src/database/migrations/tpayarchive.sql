@@ -24,19 +24,19 @@ SET default_table_access_method = heap;
 -- Name: AccountType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AccountType" (
+CREATE TABLE "AccountType" (
     "ID" bigint NOT NULL,
     "Name" character varying(128)
 );
 
 
-ALTER TABLE public."AccountType" OWNER TO postgres;
+ALTER TABLE "AccountType" OWNER TO postgres;
 
 --
 -- Name: AccountType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AccountType_ID_seq"
+CREATE SEQUENCE "AccountType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -44,20 +44,20 @@ CREATE SEQUENCE public."AccountType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AccountType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AccountType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AccountType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AccountType_ID_seq" OWNED BY public."AccountType"."ID";
+ALTER SEQUENCE "AccountType_ID_seq" OWNED BY "AccountType"."ID";
 
 
 --
 -- Name: AdditiveFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AdditiveFee" (
+CREATE TABLE "AdditiveFee" (
     "ID" bigint NOT NULL,
     "FeeID" bigint,
     "Amount" integer,
@@ -65,13 +65,13 @@ CREATE TABLE public."AdditiveFee" (
 );
 
 
-ALTER TABLE public."AdditiveFee" OWNER TO postgres;
+ALTER TABLE "AdditiveFee" OWNER TO postgres;
 
 --
 -- Name: AdditiveFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AdditiveFee_ID_seq"
+CREATE SEQUENCE "AdditiveFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -79,20 +79,20 @@ CREATE SEQUENCE public."AdditiveFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AdditiveFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AdditiveFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AdditiveFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AdditiveFee_ID_seq" OWNED BY public."AdditiveFee"."ID";
+ALTER SEQUENCE "AdditiveFee_ID_seq" OWNED BY "AdditiveFee"."ID";
 
 
 --
 -- Name: Aggregator; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Aggregator" (
+CREATE TABLE "Aggregator" (
     "ID" bigint NOT NULL,
     "Code" character(3),
     "Name" character varying(150),
@@ -100,13 +100,13 @@ CREATE TABLE public."Aggregator" (
 );
 
 
-ALTER TABLE public."Aggregator" OWNER TO postgres;
+ALTER TABLE "Aggregator" OWNER TO postgres;
 
 --
 -- Name: AggregatorInquiry; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AggregatorInquiry" (
+CREATE TABLE "AggregatorInquiry" (
     "ID" bigint NOT NULL,
     "AggregatorTrailsID" bigint,
     "AggregatorReferenceNumber" character varying(255),
@@ -121,13 +121,13 @@ CREATE TABLE public."AggregatorInquiry" (
 );
 
 
-ALTER TABLE public."AggregatorInquiry" OWNER TO postgres;
+ALTER TABLE "AggregatorInquiry" OWNER TO postgres;
 
 --
 -- Name: AggregatorInquiry_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AggregatorInquiry_ID_seq"
+CREATE SEQUENCE "AggregatorInquiry_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -135,20 +135,20 @@ CREATE SEQUENCE public."AggregatorInquiry_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AggregatorInquiry_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AggregatorInquiry_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AggregatorInquiry_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AggregatorInquiry_ID_seq" OWNED BY public."AggregatorInquiry"."ID";
+ALTER SEQUENCE "AggregatorInquiry_ID_seq" OWNED BY "AggregatorInquiry"."ID";
 
 
 --
 -- Name: AggregatorTrails; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AggregatorTrails" (
+CREATE TABLE "AggregatorTrails" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "AggregatorID" bigint,
@@ -166,13 +166,13 @@ CREATE TABLE public."AggregatorTrails" (
 );
 
 
-ALTER TABLE public."AggregatorTrails" OWNER TO postgres;
+ALTER TABLE "AggregatorTrails" OWNER TO postgres;
 
 --
 -- Name: AggregatorTrails_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AggregatorTrails_ID_seq"
+CREATE SEQUENCE "AggregatorTrails_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -180,32 +180,32 @@ CREATE SEQUENCE public."AggregatorTrails_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AggregatorTrails_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AggregatorTrails_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AggregatorTrails_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AggregatorTrails_ID_seq" OWNED BY public."AggregatorTrails"."ID";
+ALTER SEQUENCE "AggregatorTrails_ID_seq" OWNED BY "AggregatorTrails"."ID";
 
 
 --
 -- Name: AggregatorType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AggregatorType" (
+CREATE TABLE "AggregatorType" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."AggregatorType" OWNER TO postgres;
+ALTER TABLE "AggregatorType" OWNER TO postgres;
 
 --
 -- Name: AggregatorType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AggregatorType_ID_seq"
+CREATE SEQUENCE "AggregatorType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -213,33 +213,33 @@ CREATE SEQUENCE public."AggregatorType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AggregatorType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AggregatorType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AggregatorType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AggregatorType_ID_seq" OWNED BY public."AggregatorType"."ID";
+ALTER SEQUENCE "AggregatorType_ID_seq" OWNED BY "AggregatorType"."ID";
 
 
 --
 -- Name: AggregatorWallet; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AggregatorWallet" (
+CREATE TABLE "AggregatorWallet" (
     "ID" bigint NOT NULL,
     "AggregatorID" bigint,
     "WalletID" bigint
 );
 
 
-ALTER TABLE public."AggregatorWallet" OWNER TO postgres;
+ALTER TABLE "AggregatorWallet" OWNER TO postgres;
 
 --
 -- Name: AggregatorWallet_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AggregatorWallet_ID_seq"
+CREATE SEQUENCE "AggregatorWallet_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -247,33 +247,33 @@ CREATE SEQUENCE public."AggregatorWallet_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AggregatorWallet_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AggregatorWallet_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AggregatorWallet_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AggregatorWallet_ID_seq" OWNED BY public."AggregatorWallet"."ID";
+ALTER SEQUENCE "AggregatorWallet_ID_seq" OWNED BY "AggregatorWallet"."ID";
 
 
 --
 -- Name: Aggregator_AggregatorType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Aggregator_AggregatorType" (
+CREATE TABLE "Aggregator_AggregatorType" (
     "ID" bigint NOT NULL,
     "AggregatorID" bigint,
     "AggregatorTypeID" bigint
 );
 
 
-ALTER TABLE public."Aggregator_AggregatorType" OWNER TO postgres;
+ALTER TABLE "Aggregator_AggregatorType" OWNER TO postgres;
 
 --
 -- Name: Aggregator_AggregatorType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Aggregator_AggregatorType_ID_seq"
+CREATE SEQUENCE "Aggregator_AggregatorType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -281,20 +281,20 @@ CREATE SEQUENCE public."Aggregator_AggregatorType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Aggregator_AggregatorType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Aggregator_AggregatorType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Aggregator_AggregatorType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Aggregator_AggregatorType_ID_seq" OWNED BY public."Aggregator_AggregatorType"."ID";
+ALTER SEQUENCE "Aggregator_AggregatorType_ID_seq" OWNED BY "Aggregator_AggregatorType"."ID";
 
 
 --
 -- Name: Aggregator_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Aggregator_ID_seq"
+CREATE SEQUENCE "Aggregator_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -302,20 +302,20 @@ CREATE SEQUENCE public."Aggregator_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Aggregator_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Aggregator_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Aggregator_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Aggregator_ID_seq" OWNED BY public."Aggregator"."ID";
+ALTER SEQUENCE "Aggregator_ID_seq" OWNED BY "Aggregator"."ID";
 
 
 --
 -- Name: AppConfig; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."AppConfig" (
+CREATE TABLE "AppConfig" (
     "ID" bigint NOT NULL,
     "ApplicationID" bigint,
     "EnvVariable" character varying(255),
@@ -325,13 +325,13 @@ CREATE TABLE public."AppConfig" (
 );
 
 
-ALTER TABLE public."AppConfig" OWNER TO postgres;
+ALTER TABLE "AppConfig" OWNER TO postgres;
 
 --
 -- Name: AppConfig_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."AppConfig_ID_seq"
+CREATE SEQUENCE "AppConfig_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -339,33 +339,33 @@ CREATE SEQUENCE public."AppConfig_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."AppConfig_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "AppConfig_ID_seq" OWNER TO postgres;
 
 --
 -- Name: AppConfig_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."AppConfig_ID_seq" OWNED BY public."AppConfig"."ID";
+ALTER SEQUENCE "AppConfig_ID_seq" OWNED BY "AppConfig"."ID";
 
 
 --
 -- Name: Application; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Application" (
+CREATE TABLE "Application" (
     "ID" bigint NOT NULL,
     "Code" character varying(10),
     "Name" character varying(150)
 );
 
 
-ALTER TABLE public."Application" OWNER TO postgres;
+ALTER TABLE "Application" OWNER TO postgres;
 
 --
 -- Name: ApplicationKey; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ApplicationKey" (
+CREATE TABLE "ApplicationKey" (
     "ID" bigint NOT NULL,
     "ApplicationID" bigint,
     "APIKey" character varying(200),
@@ -373,13 +373,13 @@ CREATE TABLE public."ApplicationKey" (
 );
 
 
-ALTER TABLE public."ApplicationKey" OWNER TO postgres;
+ALTER TABLE "ApplicationKey" OWNER TO postgres;
 
 --
 -- Name: ApplicationKey_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ApplicationKey_ID_seq"
+CREATE SEQUENCE "ApplicationKey_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -387,20 +387,20 @@ CREATE SEQUENCE public."ApplicationKey_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ApplicationKey_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ApplicationKey_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ApplicationKey_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ApplicationKey_ID_seq" OWNED BY public."ApplicationKey"."ID";
+ALTER SEQUENCE "ApplicationKey_ID_seq" OWNED BY "ApplicationKey"."ID";
 
 
 --
 -- Name: ApplicationLogs; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ApplicationLogs" (
+CREATE TABLE "ApplicationLogs" (
     "ID" bigint NOT NULL,
     "Message" text,
     "Level" text,
@@ -415,13 +415,13 @@ CREATE TABLE public."ApplicationLogs" (
 );
 
 
-ALTER TABLE public."ApplicationLogs" OWNER TO postgres;
+ALTER TABLE "ApplicationLogs" OWNER TO postgres;
 
 --
 -- Name: ApplicationLogs_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ApplicationLogs_ID_seq"
+CREATE SEQUENCE "ApplicationLogs_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -429,20 +429,20 @@ CREATE SEQUENCE public."ApplicationLogs_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ApplicationLogs_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ApplicationLogs_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ApplicationLogs_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ApplicationLogs_ID_seq" OWNED BY public."ApplicationLogs"."ID";
+ALTER SEQUENCE "ApplicationLogs_ID_seq" OWNED BY "ApplicationLogs"."ID";
 
 
 --
 -- Name: ApplicationOSVersion; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ApplicationOSVersion" (
+CREATE TABLE "ApplicationOSVersion" (
     "ID" bigint NOT NULL,
     "ApplicationID" bigint,
     "OperatingSystem" integer,
@@ -454,13 +454,13 @@ CREATE TABLE public."ApplicationOSVersion" (
 );
 
 
-ALTER TABLE public."ApplicationOSVersion" OWNER TO postgres;
+ALTER TABLE "ApplicationOSVersion" OWNER TO postgres;
 
 --
 -- Name: ApplicationOSVersion_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ApplicationOSVersion_ID_seq"
+CREATE SEQUENCE "ApplicationOSVersion_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -468,20 +468,20 @@ CREATE SEQUENCE public."ApplicationOSVersion_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ApplicationOSVersion_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ApplicationOSVersion_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ApplicationOSVersion_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ApplicationOSVersion_ID_seq" OWNED BY public."ApplicationOSVersion"."ID";
+ALTER SEQUENCE "ApplicationOSVersion_ID_seq" OWNED BY "ApplicationOSVersion"."ID";
 
 
 --
 -- Name: ApplicationTransactionFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ApplicationTransactionFee" (
+CREATE TABLE "ApplicationTransactionFee" (
     "ID" bigint NOT NULL,
     "ApplicationID" bigint,
     "TransactionCodeID" bigint,
@@ -498,13 +498,13 @@ CREATE TABLE public."ApplicationTransactionFee" (
 );
 
 
-ALTER TABLE public."ApplicationTransactionFee" OWNER TO postgres;
+ALTER TABLE "ApplicationTransactionFee" OWNER TO postgres;
 
 --
 -- Name: ApplicationTransactionFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ApplicationTransactionFee_ID_seq"
+CREATE SEQUENCE "ApplicationTransactionFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -512,20 +512,20 @@ CREATE SEQUENCE public."ApplicationTransactionFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ApplicationTransactionFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ApplicationTransactionFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ApplicationTransactionFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ApplicationTransactionFee_ID_seq" OWNED BY public."ApplicationTransactionFee"."ID";
+ALTER SEQUENCE "ApplicationTransactionFee_ID_seq" OWNED BY "ApplicationTransactionFee"."ID";
 
 
 --
 -- Name: Application_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Application_ID_seq"
+CREATE SEQUENCE "Application_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -533,33 +533,33 @@ CREATE SEQUENCE public."Application_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Application_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Application_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Application_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Application_ID_seq" OWNED BY public."Application"."ID";
+ALTER SEQUENCE "Application_ID_seq" OWNED BY "Application"."ID";
 
 
 --
 -- Name: BancnetCancellationCode; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BancnetCancellationCode" (
+CREATE TABLE "BancnetCancellationCode" (
     "ID" bigint NOT NULL,
     "Description" character varying(50),
     "Code" character varying(4)
 );
 
 
-ALTER TABLE public."BancnetCancellationCode" OWNER TO postgres;
+ALTER TABLE "BancnetCancellationCode" OWNER TO postgres;
 
 --
 -- Name: BancnetCancellationCode_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BancnetCancellationCode_ID_seq"
+CREATE SEQUENCE "BancnetCancellationCode_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -567,20 +567,20 @@ CREATE SEQUENCE public."BancnetCancellationCode_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BancnetCancellationCode_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BancnetCancellationCode_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BancnetCancellationCode_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BancnetCancellationCode_ID_seq" OWNED BY public."BancnetCancellationCode"."ID";
+ALTER SEQUENCE "BancnetCancellationCode_ID_seq" OWNED BY "BancnetCancellationCode"."ID";
 
 
 --
 -- Name: BancnetFI; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BancnetFI" (
+CREATE TABLE "BancnetFI" (
     "ID" bigint NOT NULL,
     "BankName" character varying(128),
     "BankCode" character varying(4),
@@ -589,13 +589,13 @@ CREATE TABLE public."BancnetFI" (
 );
 
 
-ALTER TABLE public."BancnetFI" OWNER TO postgres;
+ALTER TABLE "BancnetFI" OWNER TO postgres;
 
 --
 -- Name: BancnetFI_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BancnetFI_ID_seq"
+CREATE SEQUENCE "BancnetFI_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -603,33 +603,33 @@ CREATE SEQUENCE public."BancnetFI_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BancnetFI_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BancnetFI_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BancnetFI_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BancnetFI_ID_seq" OWNED BY public."BancnetFI"."ID";
+ALTER SEQUENCE "BancnetFI_ID_seq" OWNED BY "BancnetFI"."ID";
 
 
 --
 -- Name: BancnetISO20022Message; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BancnetISO20022Message" (
+CREATE TABLE "BancnetISO20022Message" (
     "ID" bigint NOT NULL,
     "Description" character varying(128),
     "Code" character varying(50)
 );
 
 
-ALTER TABLE public."BancnetISO20022Message" OWNER TO postgres;
+ALTER TABLE "BancnetISO20022Message" OWNER TO postgres;
 
 --
 -- Name: BancnetISO20022Message_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BancnetISO20022Message_ID_seq"
+CREATE SEQUENCE "BancnetISO20022Message_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -637,33 +637,33 @@ CREATE SEQUENCE public."BancnetISO20022Message_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BancnetISO20022Message_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BancnetISO20022Message_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BancnetISO20022Message_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BancnetISO20022Message_ID_seq" OWNED BY public."BancnetISO20022Message"."ID";
+ALTER SEQUENCE "BancnetISO20022Message_ID_seq" OWNED BY "BancnetISO20022Message"."ID";
 
 
 --
 -- Name: BancnetProprietaryCode; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BancnetProprietaryCode" (
+CREATE TABLE "BancnetProprietaryCode" (
     "ID" bigint NOT NULL,
     "Description" character varying(128),
     "Code" character varying(4)
 );
 
 
-ALTER TABLE public."BancnetProprietaryCode" OWNER TO postgres;
+ALTER TABLE "BancnetProprietaryCode" OWNER TO postgres;
 
 --
 -- Name: BancnetProprietaryCode_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BancnetProprietaryCode_ID_seq"
+CREATE SEQUENCE "BancnetProprietaryCode_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -671,32 +671,32 @@ CREATE SEQUENCE public."BancnetProprietaryCode_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BancnetProprietaryCode_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BancnetProprietaryCode_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BancnetProprietaryCode_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BancnetProprietaryCode_ID_seq" OWNED BY public."BancnetProprietaryCode"."ID";
+ALTER SEQUENCE "BancnetProprietaryCode_ID_seq" OWNED BY "BancnetProprietaryCode"."ID";
 
 
 --
 -- Name: BankTypes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BankTypes" (
+CREATE TABLE "BankTypes" (
     "ID" bigint NOT NULL,
     "Description" character varying(120)
 );
 
 
-ALTER TABLE public."BankTypes" OWNER TO postgres;
+ALTER TABLE "BankTypes" OWNER TO postgres;
 
 --
 -- Name: BankTypes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BankTypes_ID_seq"
+CREATE SEQUENCE "BankTypes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -704,20 +704,20 @@ CREATE SEQUENCE public."BankTypes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BankTypes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BankTypes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BankTypes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BankTypes_ID_seq" OWNED BY public."BankTypes"."ID";
+ALTER SEQUENCE "BankTypes_ID_seq" OWNED BY "BankTypes"."ID";
 
 
 --
 -- Name: Biller; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Biller" (
+CREATE TABLE "Biller" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "BillerCateryID" bigint,
@@ -725,13 +725,13 @@ CREATE TABLE public."Biller" (
 );
 
 
-ALTER TABLE public."Biller" OWNER TO postgres;
+ALTER TABLE "Biller" OWNER TO postgres;
 
 --
 -- Name: BillerAttributeOption; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BillerAttributeOption" (
+CREATE TABLE "BillerAttributeOption" (
     "ID" bigint NOT NULL,
     "Value" character varying(255),
     "Key" character varying(255),
@@ -740,13 +740,13 @@ CREATE TABLE public."BillerAttributeOption" (
 );
 
 
-ALTER TABLE public."BillerAttributeOption" OWNER TO postgres;
+ALTER TABLE "BillerAttributeOption" OWNER TO postgres;
 
 --
 -- Name: BillerAttributeOption_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BillerAttributeOption_ID_seq"
+CREATE SEQUENCE "BillerAttributeOption_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -754,20 +754,20 @@ CREATE SEQUENCE public."BillerAttributeOption_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BillerAttributeOption_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BillerAttributeOption_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BillerAttributeOption_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BillerAttributeOption_ID_seq" OWNED BY public."BillerAttributeOption"."ID";
+ALTER SEQUENCE "BillerAttributeOption_ID_seq" OWNED BY "BillerAttributeOption"."ID";
 
 
 --
 -- Name: BillerAttributeRules; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BillerAttributeRules" (
+CREATE TABLE "BillerAttributeRules" (
     "ID" bigint NOT NULL,
     "ParentAttributeID" bigint,
     "ChildAttributeID" bigint,
@@ -776,13 +776,13 @@ CREATE TABLE public."BillerAttributeRules" (
 );
 
 
-ALTER TABLE public."BillerAttributeRules" OWNER TO postgres;
+ALTER TABLE "BillerAttributeRules" OWNER TO postgres;
 
 --
 -- Name: BillerAttributeRules_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BillerAttributeRules_ID_seq"
+CREATE SEQUENCE "BillerAttributeRules_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -790,20 +790,20 @@ CREATE SEQUENCE public."BillerAttributeRules_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BillerAttributeRules_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BillerAttributeRules_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BillerAttributeRules_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BillerAttributeRules_ID_seq" OWNED BY public."BillerAttributeRules"."ID";
+ALTER SEQUENCE "BillerAttributeRules_ID_seq" OWNED BY "BillerAttributeRules"."ID";
 
 
 --
 -- Name: BillerAttributes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BillerAttributes" (
+CREATE TABLE "BillerAttributes" (
     "ID" bigint NOT NULL,
     "BillerID" bigint,
     "Attribute" character varying(150),
@@ -820,13 +820,13 @@ CREATE TABLE public."BillerAttributes" (
 );
 
 
-ALTER TABLE public."BillerAttributes" OWNER TO postgres;
+ALTER TABLE "BillerAttributes" OWNER TO postgres;
 
 --
 -- Name: BillerAttributes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BillerAttributes_ID_seq"
+CREATE SEQUENCE "BillerAttributes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -834,33 +834,33 @@ CREATE SEQUENCE public."BillerAttributes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BillerAttributes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BillerAttributes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BillerAttributes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BillerAttributes_ID_seq" OWNED BY public."BillerAttributes"."ID";
+ALTER SEQUENCE "BillerAttributes_ID_seq" OWNED BY "BillerAttributes"."ID";
 
 
 --
 -- Name: BillerCatery; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BillerCatery" (
+CREATE TABLE "BillerCatery" (
     "ID" bigint NOT NULL,
     "Name" character varying(50),
     "Lo" character varying(255)
 );
 
 
-ALTER TABLE public."BillerCatery" OWNER TO postgres;
+ALTER TABLE "BillerCatery" OWNER TO postgres;
 
 --
 -- Name: BillerCatery_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BillerCatery_ID_seq"
+CREATE SEQUENCE "BillerCatery_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -868,20 +868,20 @@ CREATE SEQUENCE public."BillerCatery_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BillerCatery_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BillerCatery_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BillerCatery_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BillerCatery_ID_seq" OWNED BY public."BillerCatery"."ID";
+ALTER SEQUENCE "BillerCatery_ID_seq" OWNED BY "BillerCatery"."ID";
 
 
 --
 -- Name: Biller_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Biller_ID_seq"
+CREATE SEQUENCE "Biller_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -889,20 +889,20 @@ CREATE SEQUENCE public."Biller_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Biller_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Biller_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Biller_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Biller_ID_seq" OWNED BY public."Biller"."ID";
+ALTER SEQUENCE "Biller_ID_seq" OWNED BY "Biller"."ID";
 
 
 --
 -- Name: Brand; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Brand" (
+CREATE TABLE "Brand" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "InstitutionID" bigint,
@@ -910,13 +910,13 @@ CREATE TABLE public."Brand" (
 );
 
 
-ALTER TABLE public."Brand" OWNER TO postgres;
+ALTER TABLE "Brand" OWNER TO postgres;
 
 --
 -- Name: BrandAttributeOption; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BrandAttributeOption" (
+CREATE TABLE "BrandAttributeOption" (
     "ID" bigint NOT NULL,
     "Value" character varying(255),
     "Key" character varying(255),
@@ -925,13 +925,13 @@ CREATE TABLE public."BrandAttributeOption" (
 );
 
 
-ALTER TABLE public."BrandAttributeOption" OWNER TO postgres;
+ALTER TABLE "BrandAttributeOption" OWNER TO postgres;
 
 --
 -- Name: BrandAttributeOption_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BrandAttributeOption_ID_seq"
+CREATE SEQUENCE "BrandAttributeOption_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -939,20 +939,20 @@ CREATE SEQUENCE public."BrandAttributeOption_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BrandAttributeOption_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BrandAttributeOption_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BrandAttributeOption_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BrandAttributeOption_ID_seq" OWNED BY public."BrandAttributeOption"."ID";
+ALTER SEQUENCE "BrandAttributeOption_ID_seq" OWNED BY "BrandAttributeOption"."ID";
 
 
 --
 -- Name: BrandAttributes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BrandAttributes" (
+CREATE TABLE "BrandAttributes" (
     "ID" bigint NOT NULL,
     "BrandID" bigint,
     "Attribute" character varying(50),
@@ -963,13 +963,13 @@ CREATE TABLE public."BrandAttributes" (
 );
 
 
-ALTER TABLE public."BrandAttributes" OWNER TO postgres;
+ALTER TABLE "BrandAttributes" OWNER TO postgres;
 
 --
 -- Name: BrandAttributes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BrandAttributes_ID_seq"
+CREATE SEQUENCE "BrandAttributes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -977,20 +977,20 @@ CREATE SEQUENCE public."BrandAttributes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BrandAttributes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BrandAttributes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BrandAttributes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BrandAttributes_ID_seq" OWNED BY public."BrandAttributes"."ID";
+ALTER SEQUENCE "BrandAttributes_ID_seq" OWNED BY "BrandAttributes"."ID";
 
 
 --
 -- Name: BrandCatery; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BrandCatery" (
+CREATE TABLE "BrandCatery" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "BrandID" bigint,
@@ -998,13 +998,13 @@ CREATE TABLE public."BrandCatery" (
 );
 
 
-ALTER TABLE public."BrandCatery" OWNER TO postgres;
+ALTER TABLE "BrandCatery" OWNER TO postgres;
 
 --
 -- Name: BrandCatery_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BrandCatery_ID_seq"
+CREATE SEQUENCE "BrandCatery_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1012,20 +1012,20 @@ CREATE SEQUENCE public."BrandCatery_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BrandCatery_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BrandCatery_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BrandCatery_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BrandCatery_ID_seq" OWNED BY public."BrandCatery"."ID";
+ALTER SEQUENCE "BrandCatery_ID_seq" OWNED BY "BrandCatery"."ID";
 
 
 --
 -- Name: BrandRevenue; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BrandRevenue" (
+CREATE TABLE "BrandRevenue" (
     "ID" bigint NOT NULL,
     "BrandID" bigint,
     "Floor" integer,
@@ -1039,13 +1039,13 @@ CREATE TABLE public."BrandRevenue" (
 );
 
 
-ALTER TABLE public."BrandRevenue" OWNER TO postgres;
+ALTER TABLE "BrandRevenue" OWNER TO postgres;
 
 --
 -- Name: BrandRevenue_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BrandRevenue_ID_seq"
+CREATE SEQUENCE "BrandRevenue_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1053,32 +1053,32 @@ CREATE SEQUENCE public."BrandRevenue_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BrandRevenue_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BrandRevenue_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BrandRevenue_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BrandRevenue_ID_seq" OWNED BY public."BrandRevenue"."ID";
+ALTER SEQUENCE "BrandRevenue_ID_seq" OWNED BY "BrandRevenue"."ID";
 
 
 --
 -- Name: BrandType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BrandType" (
+CREATE TABLE "BrandType" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."BrandType" OWNER TO postgres;
+ALTER TABLE "BrandType" OWNER TO postgres;
 
 --
 -- Name: BrandType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BrandType_ID_seq"
+CREATE SEQUENCE "BrandType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1086,20 +1086,20 @@ CREATE SEQUENCE public."BrandType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BrandType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BrandType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BrandType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BrandType_ID_seq" OWNED BY public."BrandType"."ID";
+ALTER SEQUENCE "BrandType_ID_seq" OWNED BY "BrandType"."ID";
 
 
 --
 -- Name: Brand_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Brand_ID_seq"
+CREATE SEQUENCE "Brand_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1107,20 +1107,20 @@ CREATE SEQUENCE public."Brand_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Brand_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Brand_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Brand_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Brand_ID_seq" OWNED BY public."Brand"."ID";
+ALTER SEQUENCE "Brand_ID_seq" OWNED BY "Brand"."ID";
 
 
 --
 -- Name: BusinessRule; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BusinessRule" (
+CREATE TABLE "BusinessRule" (
     "ID" bigint NOT NULL,
     "Name" character varying(200),
     "Description" character varying(200),
@@ -1128,13 +1128,13 @@ CREATE TABLE public."BusinessRule" (
 );
 
 
-ALTER TABLE public."BusinessRule" OWNER TO postgres;
+ALTER TABLE "BusinessRule" OWNER TO postgres;
 
 --
 -- Name: BusinessRulePerMerchantType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BusinessRulePerMerchantType" (
+CREATE TABLE "BusinessRulePerMerchantType" (
     "ID" bigint NOT NULL,
     "MerchantTypeID" bigint,
     "BusinessRuleID" bigint,
@@ -1142,13 +1142,13 @@ CREATE TABLE public."BusinessRulePerMerchantType" (
 );
 
 
-ALTER TABLE public."BusinessRulePerMerchantType" OWNER TO postgres;
+ALTER TABLE "BusinessRulePerMerchantType" OWNER TO postgres;
 
 --
 -- Name: BusinessRulePerMerchantType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BusinessRulePerMerchantType_ID_seq"
+CREATE SEQUENCE "BusinessRulePerMerchantType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1156,20 +1156,20 @@ CREATE SEQUENCE public."BusinessRulePerMerchantType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BusinessRulePerMerchantType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BusinessRulePerMerchantType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BusinessRulePerMerchantType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BusinessRulePerMerchantType_ID_seq" OWNED BY public."BusinessRulePerMerchantType"."ID";
+ALTER SEQUENCE "BusinessRulePerMerchantType_ID_seq" OWNED BY "BusinessRulePerMerchantType"."ID";
 
 
 --
 -- Name: BusinessRule_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BusinessRule_ID_seq"
+CREATE SEQUENCE "BusinessRule_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1177,33 +1177,33 @@ CREATE SEQUENCE public."BusinessRule_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BusinessRule_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BusinessRule_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BusinessRule_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BusinessRule_ID_seq" OWNED BY public."BusinessRule"."ID";
+ALTER SEQUENCE "BusinessRule_ID_seq" OWNED BY "BusinessRule"."ID";
 
 
 --
 -- Name: BusinessType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."BusinessType" (
+CREATE TABLE "BusinessType" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "ProcessType" integer
 );
 
 
-ALTER TABLE public."BusinessType" OWNER TO postgres;
+ALTER TABLE "BusinessType" OWNER TO postgres;
 
 --
 -- Name: BusinessType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."BusinessType_ID_seq"
+CREATE SEQUENCE "BusinessType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1211,20 +1211,20 @@ CREATE SEQUENCE public."BusinessType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."BusinessType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "BusinessType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: BusinessType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."BusinessType_ID_seq" OWNED BY public."BusinessType"."ID";
+ALTER SEQUENCE "BusinessType_ID_seq" OWNED BY "BusinessType"."ID";
 
 
 --
 -- Name: CheckOut; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."CheckOut" (
+CREATE TABLE "CheckOut" (
     "ID" bigint NOT NULL,
     "ReferenceNumber" character varying(128),
     "RequestingReferenceNumber" character varying(255),
@@ -1239,13 +1239,13 @@ CREATE TABLE public."CheckOut" (
 );
 
 
-ALTER TABLE public."CheckOut" OWNER TO postgres;
+ALTER TABLE "CheckOut" OWNER TO postgres;
 
 --
 -- Name: CheckOut_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."CheckOut_ID_seq"
+CREATE SEQUENCE "CheckOut_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1253,33 +1253,33 @@ CREATE SEQUENCE public."CheckOut_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."CheckOut_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "CheckOut_ID_seq" OWNER TO postgres;
 
 --
 -- Name: CheckOut_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."CheckOut_ID_seq" OWNED BY public."CheckOut"."ID";
+ALTER SEQUENCE "CheckOut_ID_seq" OWNED BY "CheckOut"."ID";
 
 
 --
 -- Name: City; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."City" (
+CREATE TABLE "City" (
     "ID" bigint NOT NULL,
     "City" character varying(100),
     "ProvinceID" bigint
 );
 
 
-ALTER TABLE public."City" OWNER TO postgres;
+ALTER TABLE "City" OWNER TO postgres;
 
 --
 -- Name: City_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."City_ID_seq"
+CREATE SEQUENCE "City_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1287,20 +1287,20 @@ CREATE SEQUENCE public."City_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."City_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "City_ID_seq" OWNER TO postgres;
 
 --
 -- Name: City_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."City_ID_seq" OWNED BY public."City"."ID";
+ALTER SEQUENCE "City_ID_seq" OWNED BY "City"."ID";
 
 
 --
 -- Name: Config; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Config" (
+CREATE TABLE "Config" (
     "ID" bigint NOT NULL,
     "PersonCounter" integer,
     "UserCounter" integer,
@@ -1337,13 +1337,13 @@ CREATE TABLE public."Config" (
 );
 
 
-ALTER TABLE public."Config" OWNER TO postgres;
+ALTER TABLE "Config" OWNER TO postgres;
 
 --
 -- Name: Config_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Config_ID_seq"
+CREATE SEQUENCE "Config_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1351,32 +1351,32 @@ CREATE SEQUENCE public."Config_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Config_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Config_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Config_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Config_ID_seq" OWNED BY public."Config"."ID";
+ALTER SEQUENCE "Config_ID_seq" OWNED BY "Config"."ID";
 
 
 --
 -- Name: ContactOption; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ContactOption" (
+CREATE TABLE "ContactOption" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."ContactOption" OWNER TO postgres;
+ALTER TABLE "ContactOption" OWNER TO postgres;
 
 --
 -- Name: ContactOption_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ContactOption_ID_seq"
+CREATE SEQUENCE "ContactOption_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1384,20 +1384,20 @@ CREATE SEQUENCE public."ContactOption_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ContactOption_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ContactOption_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ContactOption_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ContactOption_ID_seq" OWNED BY public."ContactOption"."ID";
+ALTER SEQUENCE "ContactOption_ID_seq" OWNED BY "ContactOption"."ID";
 
 
 --
 -- Name: CoopDeposit; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."CoopDeposit" (
+CREATE TABLE "CoopDeposit" (
     "ID" bigint NOT NULL,
     "WalletID" bigint,
     "UserWalletCode" character varying(120),
@@ -1407,13 +1407,13 @@ CREATE TABLE public."CoopDeposit" (
 );
 
 
-ALTER TABLE public."CoopDeposit" OWNER TO postgres;
+ALTER TABLE "CoopDeposit" OWNER TO postgres;
 
 --
 -- Name: CoopDeposit_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."CoopDeposit_ID_seq"
+CREATE SEQUENCE "CoopDeposit_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1421,20 +1421,20 @@ CREATE SEQUENCE public."CoopDeposit_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."CoopDeposit_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "CoopDeposit_ID_seq" OWNER TO postgres;
 
 --
 -- Name: CoopDeposit_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."CoopDeposit_ID_seq" OWNED BY public."CoopDeposit"."ID";
+ALTER SEQUENCE "CoopDeposit_ID_seq" OWNED BY "CoopDeposit"."ID";
 
 
 --
 -- Name: Country; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Country" (
+CREATE TABLE "Country" (
     "ID" bigint NOT NULL,
     "Country" character varying(400),
     "Country2Code" character(2),
@@ -1442,13 +1442,13 @@ CREATE TABLE public."Country" (
 );
 
 
-ALTER TABLE public."Country" OWNER TO postgres;
+ALTER TABLE "Country" OWNER TO postgres;
 
 --
 -- Name: Country_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Country_ID_seq"
+CREATE SEQUENCE "Country_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1456,20 +1456,20 @@ CREATE SEQUENCE public."Country_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Country_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Country_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Country_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Country_ID_seq" OWNED BY public."Country"."ID";
+ALTER SEQUENCE "Country_ID_seq" OWNED BY "Country"."ID";
 
 
 --
 -- Name: CustomReport; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."CustomReport" (
+CREATE TABLE "CustomReport" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "CustomReportColumn" character varying(255),
@@ -1478,13 +1478,13 @@ CREATE TABLE public."CustomReport" (
 );
 
 
-ALTER TABLE public."CustomReport" OWNER TO postgres;
+ALTER TABLE "CustomReport" OWNER TO postgres;
 
 --
 -- Name: CustomReport_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."CustomReport_ID_seq"
+CREATE SEQUENCE "CustomReport_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1492,32 +1492,32 @@ CREATE SEQUENCE public."CustomReport_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."CustomReport_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "CustomReport_ID_seq" OWNER TO postgres;
 
 --
 -- Name: CustomReport_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."CustomReport_ID_seq" OWNED BY public."CustomReport"."ID";
+ALTER SEQUENCE "CustomReport_ID_seq" OWNED BY "CustomReport"."ID";
 
 
 --
 -- Name: DeviceType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."DeviceType" (
+CREATE TABLE "DeviceType" (
     "ID" bigint NOT NULL,
     "Description" character varying(50)
 );
 
 
-ALTER TABLE public."DeviceType" OWNER TO postgres;
+ALTER TABLE "DeviceType" OWNER TO postgres;
 
 --
 -- Name: DeviceType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."DeviceType_ID_seq"
+CREATE SEQUENCE "DeviceType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1525,20 +1525,20 @@ CREATE SEQUENCE public."DeviceType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."DeviceType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "DeviceType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: DeviceType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."DeviceType_ID_seq" OWNED BY public."DeviceType"."ID";
+ALTER SEQUENCE "DeviceType_ID_seq" OWNED BY "DeviceType"."ID";
 
 
 --
 -- Name: EasyPadalaMessageQueue; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."EasyPadalaMessageQueue" (
+CREATE TABLE "EasyPadalaMessageQueue" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "SenderWalletCode" character varying(120),
@@ -1550,13 +1550,13 @@ CREATE TABLE public."EasyPadalaMessageQueue" (
 );
 
 
-ALTER TABLE public."EasyPadalaMessageQueue" OWNER TO postgres;
+ALTER TABLE "EasyPadalaMessageQueue" OWNER TO postgres;
 
 --
 -- Name: EasyPadalaMessageQueue_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."EasyPadalaMessageQueue_ID_seq"
+CREATE SEQUENCE "EasyPadalaMessageQueue_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1564,20 +1564,20 @@ CREATE SEQUENCE public."EasyPadalaMessageQueue_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."EasyPadalaMessageQueue_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "EasyPadalaMessageQueue_ID_seq" OWNER TO postgres;
 
 --
 -- Name: EasyPadalaMessageQueue_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."EasyPadalaMessageQueue_ID_seq" OWNED BY public."EasyPadalaMessageQueue"."ID";
+ALTER SEQUENCE "EasyPadalaMessageQueue_ID_seq" OWNED BY "EasyPadalaMessageQueue"."ID";
 
 
 --
 -- Name: EloadProvider; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."EloadProvider" (
+CREATE TABLE "EloadProvider" (
     "ID" bigint NOT NULL,
     "BrandID" bigint,
     "ProductCateryID" bigint,
@@ -1585,26 +1585,26 @@ CREATE TABLE public."EloadProvider" (
 );
 
 
-ALTER TABLE public."EloadProvider" OWNER TO postgres;
+ALTER TABLE "EloadProvider" OWNER TO postgres;
 
 --
 -- Name: EloadProviderPrefixes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."EloadProviderPrefixes" (
+CREATE TABLE "EloadProviderPrefixes" (
     "ID" bigint NOT NULL,
     "MobileNumberPrefix" character(5),
     "EloadProviderID" bigint
 );
 
 
-ALTER TABLE public."EloadProviderPrefixes" OWNER TO postgres;
+ALTER TABLE "EloadProviderPrefixes" OWNER TO postgres;
 
 --
 -- Name: EloadProviderPrefixes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."EloadProviderPrefixes_ID_seq"
+CREATE SEQUENCE "EloadProviderPrefixes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1612,20 +1612,20 @@ CREATE SEQUENCE public."EloadProviderPrefixes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."EloadProviderPrefixes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "EloadProviderPrefixes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: EloadProviderPrefixes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."EloadProviderPrefixes_ID_seq" OWNED BY public."EloadProviderPrefixes"."ID";
+ALTER SEQUENCE "EloadProviderPrefixes_ID_seq" OWNED BY "EloadProviderPrefixes"."ID";
 
 
 --
 -- Name: EloadProvider_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."EloadProvider_ID_seq"
+CREATE SEQUENCE "EloadProvider_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1633,20 +1633,20 @@ CREATE SEQUENCE public."EloadProvider_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."EloadProvider_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "EloadProvider_ID_seq" OWNER TO postgres;
 
 --
 -- Name: EloadProvider_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."EloadProvider_ID_seq" OWNED BY public."EloadProvider"."ID";
+ALTER SEQUENCE "EloadProvider_ID_seq" OWNED BY "EloadProvider"."ID";
 
 
 --
 -- Name: ErrorTable; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ErrorTable" (
+CREATE TABLE "ErrorTable" (
     "ID" bigint NOT NULL,
     "ProcedureName" character varying(120),
     "DateCreated" time without time zone,
@@ -1654,13 +1654,13 @@ CREATE TABLE public."ErrorTable" (
 );
 
 
-ALTER TABLE public."ErrorTable" OWNER TO postgres;
+ALTER TABLE "ErrorTable" OWNER TO postgres;
 
 --
 -- Name: ErrorTable_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ErrorTable_ID_seq"
+CREATE SEQUENCE "ErrorTable_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1668,32 +1668,32 @@ CREATE SEQUENCE public."ErrorTable_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ErrorTable_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ErrorTable_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ErrorTable_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ErrorTable_ID_seq" OWNED BY public."ErrorTable"."ID";
+ALTER SEQUENCE "ErrorTable_ID_seq" OWNED BY "ErrorTable"."ID";
 
 
 --
 -- Name: ExternalAccountType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ExternalAccountType" (
+CREATE TABLE "ExternalAccountType" (
     "ID" bigint NOT NULL,
     "Name" character varying(255)
 );
 
 
-ALTER TABLE public."ExternalAccountType" OWNER TO postgres;
+ALTER TABLE "ExternalAccountType" OWNER TO postgres;
 
 --
 -- Name: ExternalAccountType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ExternalAccountType_ID_seq"
+CREATE SEQUENCE "ExternalAccountType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1701,20 +1701,20 @@ CREATE SEQUENCE public."ExternalAccountType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ExternalAccountType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ExternalAccountType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ExternalAccountType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ExternalAccountType_ID_seq" OWNED BY public."ExternalAccountType"."ID";
+ALTER SEQUENCE "ExternalAccountType_ID_seq" OWNED BY "ExternalAccountType"."ID";
 
 
 --
 -- Name: ExternalPersonLinkedAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ExternalPersonLinkedAccount" (
+CREATE TABLE "ExternalPersonLinkedAccount" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "InstitutionID" bigint,
@@ -1726,13 +1726,13 @@ CREATE TABLE public."ExternalPersonLinkedAccount" (
 );
 
 
-ALTER TABLE public."ExternalPersonLinkedAccount" OWNER TO postgres;
+ALTER TABLE "ExternalPersonLinkedAccount" OWNER TO postgres;
 
 --
 -- Name: ExternalPersonLinkedAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ExternalPersonLinkedAccount_ID_seq"
+CREATE SEQUENCE "ExternalPersonLinkedAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1740,20 +1740,20 @@ CREATE SEQUENCE public."ExternalPersonLinkedAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ExternalPersonLinkedAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ExternalPersonLinkedAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ExternalPersonLinkedAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ExternalPersonLinkedAccount_ID_seq" OWNED BY public."ExternalPersonLinkedAccount"."ID";
+ALTER SEQUENCE "ExternalPersonLinkedAccount_ID_seq" OWNED BY "ExternalPersonLinkedAccount"."ID";
 
 
 --
 -- Name: FundSourceType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."FundSourceType" (
+CREATE TABLE "FundSourceType" (
     "ID" bigint NOT NULL,
     "Code" character varying(10),
     "Name" character varying(150),
@@ -1761,13 +1761,13 @@ CREATE TABLE public."FundSourceType" (
 );
 
 
-ALTER TABLE public."FundSourceType" OWNER TO postgres;
+ALTER TABLE "FundSourceType" OWNER TO postgres;
 
 --
 -- Name: FundSourceType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."FundSourceType_ID_seq"
+CREATE SEQUENCE "FundSourceType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1775,33 +1775,33 @@ CREATE SEQUENCE public."FundSourceType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."FundSourceType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "FundSourceType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: FundSourceType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."FundSourceType_ID_seq" OWNED BY public."FundSourceType"."ID";
+ALTER SEQUENCE "FundSourceType_ID_seq" OWNED BY "FundSourceType"."ID";
 
 
 --
 -- Name: Identification; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Identification" (
+CREATE TABLE "Identification" (
     "ID" bigint NOT NULL,
     "Code" character varying(50),
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."Identification" OWNER TO postgres;
+ALTER TABLE "Identification" OWNER TO postgres;
 
 --
 -- Name: Identification_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Identification_ID_seq"
+CREATE SEQUENCE "Identification_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1809,32 +1809,32 @@ CREATE SEQUENCE public."Identification_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Identification_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Identification_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Identification_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Identification_ID_seq" OWNED BY public."Identification"."ID";
+ALTER SEQUENCE "Identification_ID_seq" OWNED BY "Identification"."ID";
 
 
 --
 -- Name: Industry; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Industry" (
+CREATE TABLE "Industry" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."Industry" OWNER TO postgres;
+ALTER TABLE "Industry" OWNER TO postgres;
 
 --
 -- Name: Industry_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Industry_ID_seq"
+CREATE SEQUENCE "Industry_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1842,20 +1842,20 @@ CREATE SEQUENCE public."Industry_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Industry_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Industry_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Industry_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Industry_ID_seq" OWNED BY public."Industry"."ID";
+ALTER SEQUENCE "Industry_ID_seq" OWNED BY "Industry"."ID";
 
 
 --
 -- Name: InstaPayTransactionLogs; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstaPayTransactionLogs" (
+CREATE TABLE "InstaPayTransactionLogs" (
     "ID" bigint NOT NULL,
     "TransactionID" bigint,
     "TransactionDetails" text,
@@ -1865,13 +1865,13 @@ CREATE TABLE public."InstaPayTransactionLogs" (
 );
 
 
-ALTER TABLE public."InstaPayTransactionLogs" OWNER TO postgres;
+ALTER TABLE "InstaPayTransactionLogs" OWNER TO postgres;
 
 --
 -- Name: InstaPayTransactionLogs_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstaPayTransactionLogs_ID_seq"
+CREATE SEQUENCE "InstaPayTransactionLogs_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1879,20 +1879,20 @@ CREATE SEQUENCE public."InstaPayTransactionLogs_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstaPayTransactionLogs_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstaPayTransactionLogs_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstaPayTransactionLogs_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstaPayTransactionLogs_ID_seq" OWNED BY public."InstaPayTransactionLogs"."ID";
+ALTER SEQUENCE "InstaPayTransactionLogs_ID_seq" OWNED BY "InstaPayTransactionLogs"."ID";
 
 
 --
 -- Name: Institution; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Institution" (
+CREATE TABLE "Institution" (
     "ID" bigint NOT NULL,
     "InstitutionCode" character varying(100),
     "Name" character varying(200),
@@ -1906,13 +1906,13 @@ CREATE TABLE public."Institution" (
 );
 
 
-ALTER TABLE public."Institution" OWNER TO postgres;
+ALTER TABLE "Institution" OWNER TO postgres;
 
 --
 -- Name: InstitutionAccountType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionAccountType" (
+CREATE TABLE "InstitutionAccountType" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "AccountCateryID" bigint,
@@ -1920,13 +1920,13 @@ CREATE TABLE public."InstitutionAccountType" (
 );
 
 
-ALTER TABLE public."InstitutionAccountType" OWNER TO postgres;
+ALTER TABLE "InstitutionAccountType" OWNER TO postgres;
 
 --
 -- Name: InstitutionAccountType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionAccountType_ID_seq"
+CREATE SEQUENCE "InstitutionAccountType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1934,33 +1934,33 @@ CREATE SEQUENCE public."InstitutionAccountType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionAccountType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionAccountType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionAccountType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionAccountType_ID_seq" OWNED BY public."InstitutionAccountType"."ID";
+ALTER SEQUENCE "InstitutionAccountType_ID_seq" OWNED BY "InstitutionAccountType"."ID";
 
 
 --
 -- Name: InstitutionAcronym; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionAcronym" (
+CREATE TABLE "InstitutionAcronym" (
     "ID" bigint NOT NULL,
     "BankAcronym" character varying(100),
     "InstitutionID" bigint
 );
 
 
-ALTER TABLE public."InstitutionAcronym" OWNER TO postgres;
+ALTER TABLE "InstitutionAcronym" OWNER TO postgres;
 
 --
 -- Name: InstitutionAcronym_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionAcronym_ID_seq"
+CREATE SEQUENCE "InstitutionAcronym_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1968,20 +1968,20 @@ CREATE SEQUENCE public."InstitutionAcronym_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionAcronym_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionAcronym_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionAcronym_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionAcronym_ID_seq" OWNED BY public."InstitutionAcronym"."ID";
+ALTER SEQUENCE "InstitutionAcronym_ID_seq" OWNED BY "InstitutionAcronym"."ID";
 
 
 --
 -- Name: InstitutionAggregator; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionAggregator" (
+CREATE TABLE "InstitutionAggregator" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "AggregatorID" bigint,
@@ -1994,13 +1994,13 @@ CREATE TABLE public."InstitutionAggregator" (
 );
 
 
-ALTER TABLE public."InstitutionAggregator" OWNER TO postgres;
+ALTER TABLE "InstitutionAggregator" OWNER TO postgres;
 
 --
 -- Name: InstitutionAggregatorFeeDividend; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionAggregatorFeeDividend" (
+CREATE TABLE "InstitutionAggregatorFeeDividend" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "AggregatorID" bigint,
@@ -2009,13 +2009,13 @@ CREATE TABLE public."InstitutionAggregatorFeeDividend" (
 );
 
 
-ALTER TABLE public."InstitutionAggregatorFeeDividend" OWNER TO postgres;
+ALTER TABLE "InstitutionAggregatorFeeDividend" OWNER TO postgres;
 
 --
 -- Name: InstitutionAggregatorFeeDividend_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionAggregatorFeeDividend_ID_seq"
+CREATE SEQUENCE "InstitutionAggregatorFeeDividend_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2023,20 +2023,20 @@ CREATE SEQUENCE public."InstitutionAggregatorFeeDividend_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionAggregatorFeeDividend_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionAggregatorFeeDividend_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionAggregatorFeeDividend_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionAggregatorFeeDividend_ID_seq" OWNED BY public."InstitutionAggregatorFeeDividend"."ID";
+ALTER SEQUENCE "InstitutionAggregatorFeeDividend_ID_seq" OWNED BY "InstitutionAggregatorFeeDividend"."ID";
 
 
 --
 -- Name: InstitutionAggregator_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionAggregator_ID_seq"
+CREATE SEQUENCE "InstitutionAggregator_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2044,20 +2044,20 @@ CREATE SEQUENCE public."InstitutionAggregator_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionAggregator_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionAggregator_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionAggregator_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionAggregator_ID_seq" OWNED BY public."InstitutionAggregator"."ID";
+ALTER SEQUENCE "InstitutionAggregator_ID_seq" OWNED BY "InstitutionAggregator"."ID";
 
 
 --
 -- Name: InstitutionQRPh; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionQRPh" (
+CREATE TABLE "InstitutionQRPh" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "IsQRPhAvailable" boolean,
@@ -2065,13 +2065,13 @@ CREATE TABLE public."InstitutionQRPh" (
 );
 
 
-ALTER TABLE public."InstitutionQRPh" OWNER TO postgres;
+ALTER TABLE "InstitutionQRPh" OWNER TO postgres;
 
 --
 -- Name: InstitutionQRPh_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionQRPh_ID_seq"
+CREATE SEQUENCE "InstitutionQRPh_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2079,32 +2079,32 @@ CREATE SEQUENCE public."InstitutionQRPh_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionQRPh_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionQRPh_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionQRPh_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionQRPh_ID_seq" OWNED BY public."InstitutionQRPh"."ID";
+ALTER SEQUENCE "InstitutionQRPh_ID_seq" OWNED BY "InstitutionQRPh"."ID";
 
 
 --
 -- Name: InstitutionType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."InstitutionType" (
+CREATE TABLE "InstitutionType" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."InstitutionType" OWNER TO postgres;
+ALTER TABLE "InstitutionType" OWNER TO postgres;
 
 --
 -- Name: InstitutionType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."InstitutionType_ID_seq"
+CREATE SEQUENCE "InstitutionType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2112,20 +2112,20 @@ CREATE SEQUENCE public."InstitutionType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."InstitutionType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "InstitutionType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: InstitutionType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."InstitutionType_ID_seq" OWNED BY public."InstitutionType"."ID";
+ALTER SEQUENCE "InstitutionType_ID_seq" OWNED BY "InstitutionType"."ID";
 
 
 --
 -- Name: Institution_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Institution_ID_seq"
+CREATE SEQUENCE "Institution_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2133,20 +2133,20 @@ CREATE SEQUENCE public."Institution_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Institution_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Institution_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Institution_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Institution_ID_seq" OWNED BY public."Institution"."ID";
+ALTER SEQUENCE "Institution_ID_seq" OWNED BY "Institution"."ID";
 
 
 --
 -- Name: KYCPerson; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."KYCPerson" (
+CREATE TABLE "KYCPerson" (
     "ID" bigint NOT NULL,
     "PersonCode" character varying(128),
     "FirstName" character varying(150),
@@ -2160,13 +2160,13 @@ CREATE TABLE public."KYCPerson" (
 );
 
 
-ALTER TABLE public."KYCPerson" OWNER TO postgres;
+ALTER TABLE "KYCPerson" OWNER TO postgres;
 
 --
 -- Name: KYCPersonAddress; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."KYCPersonAddress" (
+CREATE TABLE "KYCPersonAddress" (
     "ID" bigint NOT NULL,
     "KYCPersonID" bigint,
     "Address1" character varying(255),
@@ -2179,13 +2179,13 @@ CREATE TABLE public."KYCPersonAddress" (
 );
 
 
-ALTER TABLE public."KYCPersonAddress" OWNER TO postgres;
+ALTER TABLE "KYCPersonAddress" OWNER TO postgres;
 
 --
 -- Name: KYCPersonAddress_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."KYCPersonAddress_ID_seq"
+CREATE SEQUENCE "KYCPersonAddress_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2193,20 +2193,20 @@ CREATE SEQUENCE public."KYCPersonAddress_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."KYCPersonAddress_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "KYCPersonAddress_ID_seq" OWNER TO postgres;
 
 --
 -- Name: KYCPersonAddress_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."KYCPersonAddress_ID_seq" OWNED BY public."KYCPersonAddress"."ID";
+ALTER SEQUENCE "KYCPersonAddress_ID_seq" OWNED BY "KYCPersonAddress"."ID";
 
 
 --
 -- Name: KYCPersonContact; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."KYCPersonContact" (
+CREATE TABLE "KYCPersonContact" (
     "ID" bigint NOT NULL,
     "KYCPersonID" bigint,
     "ContactOptionID" bigint,
@@ -2216,13 +2216,13 @@ CREATE TABLE public."KYCPersonContact" (
 );
 
 
-ALTER TABLE public."KYCPersonContact" OWNER TO postgres;
+ALTER TABLE "KYCPersonContact" OWNER TO postgres;
 
 --
 -- Name: KYCPersonContact_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."KYCPersonContact_ID_seq"
+CREATE SEQUENCE "KYCPersonContact_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2230,20 +2230,20 @@ CREATE SEQUENCE public."KYCPersonContact_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."KYCPersonContact_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "KYCPersonContact_ID_seq" OWNER TO postgres;
 
 --
 -- Name: KYCPersonContact_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."KYCPersonContact_ID_seq" OWNED BY public."KYCPersonContact"."ID";
+ALTER SEQUENCE "KYCPersonContact_ID_seq" OWNED BY "KYCPersonContact"."ID";
 
 
 --
 -- Name: KYCPerson_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."KYCPerson_ID_seq"
+CREATE SEQUENCE "KYCPerson_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2251,20 +2251,20 @@ CREATE SEQUENCE public."KYCPerson_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."KYCPerson_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "KYCPerson_ID_seq" OWNER TO postgres;
 
 --
 -- Name: KYCPerson_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."KYCPerson_ID_seq" OWNED BY public."KYCPerson"."ID";
+ALTER SEQUENCE "KYCPerson_ID_seq" OWNED BY "KYCPerson"."ID";
 
 
 --
 -- Name: Ledger; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Ledger" (
+CREATE TABLE "Ledger" (
     "ID" bigint NOT NULL,
     "TransactionID" bigint,
     "ItemNumber" integer,
@@ -2276,13 +2276,13 @@ CREATE TABLE public."Ledger" (
 );
 
 
-ALTER TABLE public."Ledger" OWNER TO postgres;
+ALTER TABLE "Ledger" OWNER TO postgres;
 
 --
 -- Name: Ledger_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Ledger_ID_seq"
+CREATE SEQUENCE "Ledger_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2290,33 +2290,33 @@ CREATE SEQUENCE public."Ledger_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Ledger_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Ledger_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Ledger_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Ledger_ID_seq" OWNED BY public."Ledger"."ID";
+ALTER SEQUENCE "Ledger_ID_seq" OWNED BY "Ledger"."ID";
 
 
 --
 -- Name: LinkedAccountCatery; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."LinkedAccountCatery" (
+CREATE TABLE "LinkedAccountCatery" (
     "ID" bigint NOT NULL,
     "Name" character varying(50),
     "AccountCode" character varying(255)
 );
 
 
-ALTER TABLE public."LinkedAccountCatery" OWNER TO postgres;
+ALTER TABLE "LinkedAccountCatery" OWNER TO postgres;
 
 --
 -- Name: LinkedAccountCatery_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."LinkedAccountCatery_ID_seq"
+CREATE SEQUENCE "LinkedAccountCatery_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2324,20 +2324,20 @@ CREATE SEQUENCE public."LinkedAccountCatery_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."LinkedAccountCatery_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "LinkedAccountCatery_ID_seq" OWNER TO postgres;
 
 --
 -- Name: LinkedAccountCatery_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."LinkedAccountCatery_ID_seq" OWNED BY public."LinkedAccountCatery"."ID";
+ALTER SEQUENCE "LinkedAccountCatery_ID_seq" OWNED BY "LinkedAccountCatery"."ID";
 
 
 --
 -- Name: Menu; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Menu" (
+CREATE TABLE "Menu" (
     "ID" bigint NOT NULL,
     "MenuName" character varying(250),
     "MenuIcon" character varying(250),
@@ -2346,13 +2346,13 @@ CREATE TABLE public."Menu" (
 );
 
 
-ALTER TABLE public."Menu" OWNER TO postgres;
+ALTER TABLE "Menu" OWNER TO postgres;
 
 --
 -- Name: MenuPermission; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MenuPermission" (
+CREATE TABLE "MenuPermission" (
     "ID" bigint NOT NULL,
     "MenuID" bigint,
     "RoleID" bigint,
@@ -2361,13 +2361,13 @@ CREATE TABLE public."MenuPermission" (
 );
 
 
-ALTER TABLE public."MenuPermission" OWNER TO postgres;
+ALTER TABLE "MenuPermission" OWNER TO postgres;
 
 --
 -- Name: MenuPermission_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MenuPermission_ID_seq"
+CREATE SEQUENCE "MenuPermission_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2375,20 +2375,20 @@ CREATE SEQUENCE public."MenuPermission_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MenuPermission_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MenuPermission_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MenuPermission_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MenuPermission_ID_seq" OWNED BY public."MenuPermission"."ID";
+ALTER SEQUENCE "MenuPermission_ID_seq" OWNED BY "MenuPermission"."ID";
 
 
 --
 -- Name: Menu_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Menu_ID_seq"
+CREATE SEQUENCE "Menu_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2396,20 +2396,20 @@ CREATE SEQUENCE public."Menu_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Menu_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Menu_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Menu_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Menu_ID_seq" OWNED BY public."Menu"."ID";
+ALTER SEQUENCE "Menu_ID_seq" OWNED BY "Menu"."ID";
 
 
 --
 -- Name: Merchant; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Merchant" (
+CREATE TABLE "Merchant" (
     "ID" bigint NOT NULL,
     "MerchantCode" character varying(255),
     "PersonID" bigint,
@@ -2437,13 +2437,13 @@ CREATE TABLE public."Merchant" (
 );
 
 
-ALTER TABLE public."Merchant" OWNER TO postgres;
+ALTER TABLE "Merchant" OWNER TO postgres;
 
 --
 -- Name: MerchantAdditionalInformation; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantAdditionalInformation" (
+CREATE TABLE "MerchantAdditionalInformation" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "CompanyPosition" character varying(200),
@@ -2452,13 +2452,13 @@ CREATE TABLE public."MerchantAdditionalInformation" (
 );
 
 
-ALTER TABLE public."MerchantAdditionalInformation" OWNER TO postgres;
+ALTER TABLE "MerchantAdditionalInformation" OWNER TO postgres;
 
 --
 -- Name: MerchantAdditionalInformation_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantAdditionalInformation_ID_seq"
+CREATE SEQUENCE "MerchantAdditionalInformation_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2466,20 +2466,20 @@ CREATE SEQUENCE public."MerchantAdditionalInformation_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantAdditionalInformation_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantAdditionalInformation_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantAdditionalInformation_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantAdditionalInformation_ID_seq" OWNED BY public."MerchantAdditionalInformation"."ID";
+ALTER SEQUENCE "MerchantAdditionalInformation_ID_seq" OWNED BY "MerchantAdditionalInformation"."ID";
 
 
 --
 -- Name: MerchantApiCredential; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantApiCredential" (
+CREATE TABLE "MerchantApiCredential" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "APIKey" character varying(128),
@@ -2487,13 +2487,13 @@ CREATE TABLE public."MerchantApiCredential" (
 );
 
 
-ALTER TABLE public."MerchantApiCredential" OWNER TO postgres;
+ALTER TABLE "MerchantApiCredential" OWNER TO postgres;
 
 --
 -- Name: MerchantApiCredential_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantApiCredential_ID_seq"
+CREATE SEQUENCE "MerchantApiCredential_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2501,20 +2501,20 @@ CREATE SEQUENCE public."MerchantApiCredential_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantApiCredential_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantApiCredential_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantApiCredential_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantApiCredential_ID_seq" OWNED BY public."MerchantApiCredential"."ID";
+ALTER SEQUENCE "MerchantApiCredential_ID_seq" OWNED BY "MerchantApiCredential"."ID";
 
 
 --
 -- Name: MerchantAuthorizedPerson; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantAuthorizedPerson" (
+CREATE TABLE "MerchantAuthorizedPerson" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "FirstName" character varying(255),
@@ -2526,13 +2526,13 @@ CREATE TABLE public."MerchantAuthorizedPerson" (
 );
 
 
-ALTER TABLE public."MerchantAuthorizedPerson" OWNER TO postgres;
+ALTER TABLE "MerchantAuthorizedPerson" OWNER TO postgres;
 
 --
 -- Name: MerchantAuthorizedPerson_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantAuthorizedPerson_ID_seq"
+CREATE SEQUENCE "MerchantAuthorizedPerson_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2540,32 +2540,32 @@ CREATE SEQUENCE public."MerchantAuthorizedPerson_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantAuthorizedPerson_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantAuthorizedPerson_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantAuthorizedPerson_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantAuthorizedPerson_ID_seq" OWNED BY public."MerchantAuthorizedPerson"."ID";
+ALTER SEQUENCE "MerchantAuthorizedPerson_ID_seq" OWNED BY "MerchantAuthorizedPerson"."ID";
 
 
 --
 -- Name: MerchantBiller; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantBiller" (
+CREATE TABLE "MerchantBiller" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint NOT NULL
 );
 
 
-ALTER TABLE public."MerchantBiller" OWNER TO postgres;
+ALTER TABLE "MerchantBiller" OWNER TO postgres;
 
 --
 -- Name: MerchantBiller_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantBiller_ID_seq"
+CREATE SEQUENCE "MerchantBiller_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2573,20 +2573,20 @@ CREATE SEQUENCE public."MerchantBiller_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantBiller_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantBiller_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantBiller_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantBiller_ID_seq" OWNED BY public."MerchantBiller"."ID";
+ALTER SEQUENCE "MerchantBiller_ID_seq" OWNED BY "MerchantBiller"."ID";
 
 
 --
 -- Name: MerchantBranding; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantBranding" (
+CREATE TABLE "MerchantBranding" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "LoURL" character varying(255),
@@ -2598,13 +2598,13 @@ CREATE TABLE public."MerchantBranding" (
 );
 
 
-ALTER TABLE public."MerchantBranding" OWNER TO postgres;
+ALTER TABLE "MerchantBranding" OWNER TO postgres;
 
 --
 -- Name: MerchantBranding_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantBranding_ID_seq"
+CREATE SEQUENCE "MerchantBranding_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2612,20 +2612,20 @@ CREATE SEQUENCE public."MerchantBranding_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantBranding_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantBranding_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantBranding_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantBranding_ID_seq" OWNED BY public."MerchantBranding"."ID";
+ALTER SEQUENCE "MerchantBranding_ID_seq" OWNED BY "MerchantBranding"."ID";
 
 
 --
 -- Name: MerchantBusinessRule; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantBusinessRule" (
+CREATE TABLE "MerchantBusinessRule" (
     "ID" bigint NOT NULL,
     "BusinessRuleID" bigint,
     "MerchantID" bigint,
@@ -2636,13 +2636,13 @@ CREATE TABLE public."MerchantBusinessRule" (
 );
 
 
-ALTER TABLE public."MerchantBusinessRule" OWNER TO postgres;
+ALTER TABLE "MerchantBusinessRule" OWNER TO postgres;
 
 --
 -- Name: MerchantBusinessRule_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantBusinessRule_ID_seq"
+CREATE SEQUENCE "MerchantBusinessRule_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2650,20 +2650,20 @@ CREATE SEQUENCE public."MerchantBusinessRule_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantBusinessRule_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantBusinessRule_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantBusinessRule_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantBusinessRule_ID_seq" OWNED BY public."MerchantBusinessRule"."ID";
+ALTER SEQUENCE "MerchantBusinessRule_ID_seq" OWNED BY "MerchantBusinessRule"."ID";
 
 
 --
 -- Name: MerchantCooperative; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantCooperative" (
+CREATE TABLE "MerchantCooperative" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "CooperativeCode" character varying(50),
@@ -2671,13 +2671,13 @@ CREATE TABLE public."MerchantCooperative" (
 );
 
 
-ALTER TABLE public."MerchantCooperative" OWNER TO postgres;
+ALTER TABLE "MerchantCooperative" OWNER TO postgres;
 
 --
 -- Name: MerchantCooperative_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantCooperative_ID_seq"
+CREATE SEQUENCE "MerchantCooperative_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2685,20 +2685,20 @@ CREATE SEQUENCE public."MerchantCooperative_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantCooperative_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantCooperative_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantCooperative_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantCooperative_ID_seq" OWNED BY public."MerchantCooperative"."ID";
+ALTER SEQUENCE "MerchantCooperative_ID_seq" OWNED BY "MerchantCooperative"."ID";
 
 
 --
 -- Name: MerchantInfo; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantInfo" (
+CREATE TABLE "MerchantInfo" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "MerchantCode" character varying(50),
@@ -2710,13 +2710,13 @@ CREATE TABLE public."MerchantInfo" (
 );
 
 
-ALTER TABLE public."MerchantInfo" OWNER TO postgres;
+ALTER TABLE "MerchantInfo" OWNER TO postgres;
 
 --
 -- Name: MerchantInfo_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantInfo_ID_seq"
+CREATE SEQUENCE "MerchantInfo_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2724,20 +2724,20 @@ CREATE SEQUENCE public."MerchantInfo_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantInfo_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantInfo_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantInfo_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantInfo_ID_seq" OWNED BY public."MerchantInfo"."ID";
+ALTER SEQUENCE "MerchantInfo_ID_seq" OWNED BY "MerchantInfo"."ID";
 
 
 --
 -- Name: MerchantInstitution; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantInstitution" (
+CREATE TABLE "MerchantInstitution" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "InstitutionID" bigint,
@@ -2745,13 +2745,13 @@ CREATE TABLE public."MerchantInstitution" (
 );
 
 
-ALTER TABLE public."MerchantInstitution" OWNER TO postgres;
+ALTER TABLE "MerchantInstitution" OWNER TO postgres;
 
 --
 -- Name: MerchantInstitution_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantInstitution_ID_seq"
+CREATE SEQUENCE "MerchantInstitution_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2759,33 +2759,33 @@ CREATE SEQUENCE public."MerchantInstitution_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantInstitution_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantInstitution_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantInstitution_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantInstitution_ID_seq" OWNED BY public."MerchantInstitution"."ID";
+ALTER SEQUENCE "MerchantInstitution_ID_seq" OWNED BY "MerchantInstitution"."ID";
 
 
 --
 -- Name: MerchantIntegration; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantIntegration" (
+CREATE TABLE "MerchantIntegration" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "MerchantIntegrationCode" character varying(128)
 );
 
 
-ALTER TABLE public."MerchantIntegration" OWNER TO postgres;
+ALTER TABLE "MerchantIntegration" OWNER TO postgres;
 
 --
 -- Name: MerchantIntegration_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantIntegration_ID_seq"
+CREATE SEQUENCE "MerchantIntegration_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2793,20 +2793,20 @@ CREATE SEQUENCE public."MerchantIntegration_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantIntegration_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantIntegration_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantIntegration_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantIntegration_ID_seq" OWNED BY public."MerchantIntegration"."ID";
+ALTER SEQUENCE "MerchantIntegration_ID_seq" OWNED BY "MerchantIntegration"."ID";
 
 
 --
 -- Name: MerchantMDR; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantMDR" (
+CREATE TABLE "MerchantMDR" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "TransactionCodeID" bigint,
@@ -2815,13 +2815,13 @@ CREATE TABLE public."MerchantMDR" (
 );
 
 
-ALTER TABLE public."MerchantMDR" OWNER TO postgres;
+ALTER TABLE "MerchantMDR" OWNER TO postgres;
 
 --
 -- Name: MerchantMDRRule; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantMDRRule" (
+CREATE TABLE "MerchantMDRRule" (
     "ID" bigint NOT NULL,
     "MerchantMDRID" bigint NOT NULL,
     "Start" integer,
@@ -2833,13 +2833,13 @@ CREATE TABLE public."MerchantMDRRule" (
 );
 
 
-ALTER TABLE public."MerchantMDRRule" OWNER TO postgres;
+ALTER TABLE "MerchantMDRRule" OWNER TO postgres;
 
 --
 -- Name: MerchantMDRRule_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantMDRRule_ID_seq"
+CREATE SEQUENCE "MerchantMDRRule_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2847,20 +2847,20 @@ CREATE SEQUENCE public."MerchantMDRRule_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantMDRRule_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantMDRRule_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantMDRRule_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantMDRRule_ID_seq" OWNED BY public."MerchantMDRRule"."ID";
+ALTER SEQUENCE "MerchantMDRRule_ID_seq" OWNED BY "MerchantMDRRule"."ID";
 
 
 --
 -- Name: MerchantMDR_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantMDR_ID_seq"
+CREATE SEQUENCE "MerchantMDR_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2868,20 +2868,20 @@ CREATE SEQUENCE public."MerchantMDR_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantMDR_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantMDR_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantMDR_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantMDR_ID_seq" OWNED BY public."MerchantMDR"."ID";
+ALTER SEQUENCE "MerchantMDR_ID_seq" OWNED BY "MerchantMDR"."ID";
 
 
 --
 -- Name: MerchantPayoutBank; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantPayoutBank" (
+CREATE TABLE "MerchantPayoutBank" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "InstitutionID" bigint,
@@ -2892,13 +2892,13 @@ CREATE TABLE public."MerchantPayoutBank" (
 );
 
 
-ALTER TABLE public."MerchantPayoutBank" OWNER TO postgres;
+ALTER TABLE "MerchantPayoutBank" OWNER TO postgres;
 
 --
 -- Name: MerchantPayoutBank_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantPayoutBank_ID_seq"
+CREATE SEQUENCE "MerchantPayoutBank_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2906,45 +2906,45 @@ CREATE SEQUENCE public."MerchantPayoutBank_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantPayoutBank_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantPayoutBank_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantPayoutBank_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantPayoutBank_ID_seq" OWNED BY public."MerchantPayoutBank"."ID";
+ALTER SEQUENCE "MerchantPayoutBank_ID_seq" OWNED BY "MerchantPayoutBank"."ID";
 
 
 --
 -- Name: MerchantRequirement; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantRequirement" (
+CREATE TABLE "MerchantRequirement" (
     "ID" bigint NOT NULL,
     "Description" character varying(255)
 );
 
 
-ALTER TABLE public."MerchantRequirement" OWNER TO postgres;
+ALTER TABLE "MerchantRequirement" OWNER TO postgres;
 
 --
 -- Name: MerchantRequirementPerBusinessType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantRequirementPerBusinessType" (
+CREATE TABLE "MerchantRequirementPerBusinessType" (
     "ID" bigint NOT NULL,
     "BusinessTypeID" bigint,
     "RequirementID" bigint
 );
 
 
-ALTER TABLE public."MerchantRequirementPerBusinessType" OWNER TO postgres;
+ALTER TABLE "MerchantRequirementPerBusinessType" OWNER TO postgres;
 
 --
 -- Name: MerchantRequirementPerBusinessType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantRequirementPerBusinessType_ID_seq"
+CREATE SEQUENCE "MerchantRequirementPerBusinessType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2952,20 +2952,20 @@ CREATE SEQUENCE public."MerchantRequirementPerBusinessType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantRequirementPerBusinessType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantRequirementPerBusinessType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantRequirementPerBusinessType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantRequirementPerBusinessType_ID_seq" OWNED BY public."MerchantRequirementPerBusinessType"."ID";
+ALTER SEQUENCE "MerchantRequirementPerBusinessType_ID_seq" OWNED BY "MerchantRequirementPerBusinessType"."ID";
 
 
 --
 -- Name: MerchantRequirement_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantRequirement_ID_seq"
+CREATE SEQUENCE "MerchantRequirement_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2973,20 +2973,20 @@ CREATE SEQUENCE public."MerchantRequirement_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantRequirement_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantRequirement_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantRequirement_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantRequirement_ID_seq" OWNED BY public."MerchantRequirement"."ID";
+ALTER SEQUENCE "MerchantRequirement_ID_seq" OWNED BY "MerchantRequirement"."ID";
 
 
 --
 -- Name: MerchantSubmittedRequirement; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantSubmittedRequirement" (
+CREATE TABLE "MerchantSubmittedRequirement" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "RequirementID" bigint,
@@ -2998,13 +2998,13 @@ CREATE TABLE public."MerchantSubmittedRequirement" (
 );
 
 
-ALTER TABLE public."MerchantSubmittedRequirement" OWNER TO postgres;
+ALTER TABLE "MerchantSubmittedRequirement" OWNER TO postgres;
 
 --
 -- Name: MerchantSubmittedRequirement_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantSubmittedRequirement_ID_seq"
+CREATE SEQUENCE "MerchantSubmittedRequirement_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3012,20 +3012,20 @@ CREATE SEQUENCE public."MerchantSubmittedRequirement_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantSubmittedRequirement_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantSubmittedRequirement_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantSubmittedRequirement_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantSubmittedRequirement_ID_seq" OWNED BY public."MerchantSubmittedRequirement"."ID";
+ALTER SEQUENCE "MerchantSubmittedRequirement_ID_seq" OWNED BY "MerchantSubmittedRequirement"."ID";
 
 
 --
 -- Name: MerchantTransactionFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantTransactionFee" (
+CREATE TABLE "MerchantTransactionFee" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "TransactionCodeID" bigint,
@@ -3042,13 +3042,13 @@ CREATE TABLE public."MerchantTransactionFee" (
 );
 
 
-ALTER TABLE public."MerchantTransactionFee" OWNER TO postgres;
+ALTER TABLE "MerchantTransactionFee" OWNER TO postgres;
 
 --
 -- Name: MerchantTransactionFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantTransactionFee_ID_seq"
+CREATE SEQUENCE "MerchantTransactionFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3056,20 +3056,20 @@ CREATE SEQUENCE public."MerchantTransactionFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantTransactionFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantTransactionFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantTransactionFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantTransactionFee_ID_seq" OWNED BY public."MerchantTransactionFee"."ID";
+ALTER SEQUENCE "MerchantTransactionFee_ID_seq" OWNED BY "MerchantTransactionFee"."ID";
 
 
 --
 -- Name: MerchantTransactionPermission; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantTransactionPermission" (
+CREATE TABLE "MerchantTransactionPermission" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "TransactionCodeID" bigint,
@@ -3078,13 +3078,13 @@ CREATE TABLE public."MerchantTransactionPermission" (
 );
 
 
-ALTER TABLE public."MerchantTransactionPermission" OWNER TO postgres;
+ALTER TABLE "MerchantTransactionPermission" OWNER TO postgres;
 
 --
 -- Name: MerchantTransactionPermission_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantTransactionPermission_ID_seq"
+CREATE SEQUENCE "MerchantTransactionPermission_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3092,32 +3092,32 @@ CREATE SEQUENCE public."MerchantTransactionPermission_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantTransactionPermission_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantTransactionPermission_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantTransactionPermission_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantTransactionPermission_ID_seq" OWNED BY public."MerchantTransactionPermission"."ID";
+ALTER SEQUENCE "MerchantTransactionPermission_ID_seq" OWNED BY "MerchantTransactionPermission"."ID";
 
 
 --
 -- Name: MerchantType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantType" (
+CREATE TABLE "MerchantType" (
     "ID" bigint NOT NULL,
     "Name" character varying(255)
 );
 
 
-ALTER TABLE public."MerchantType" OWNER TO postgres;
+ALTER TABLE "MerchantType" OWNER TO postgres;
 
 --
 -- Name: MerchantType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantType_ID_seq"
+CREATE SEQUENCE "MerchantType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3125,33 +3125,33 @@ CREATE SEQUENCE public."MerchantType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantType_ID_seq" OWNED BY public."MerchantType"."ID";
+ALTER SEQUENCE "MerchantType_ID_seq" OWNED BY "MerchantType"."ID";
 
 
 --
 -- Name: MerchantUser; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantUser" (
+CREATE TABLE "MerchantUser" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "UserID" bigint
 );
 
 
-ALTER TABLE public."MerchantUser" OWNER TO postgres;
+ALTER TABLE "MerchantUser" OWNER TO postgres;
 
 --
 -- Name: MerchantUser_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantUser_ID_seq"
+CREATE SEQUENCE "MerchantUser_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3159,33 +3159,33 @@ CREATE SEQUENCE public."MerchantUser_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantUser_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantUser_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantUser_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantUser_ID_seq" OWNED BY public."MerchantUser"."ID";
+ALTER SEQUENCE "MerchantUser_ID_seq" OWNED BY "MerchantUser"."ID";
 
 
 --
 -- Name: MerchantWallet; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MerchantWallet" (
+CREATE TABLE "MerchantWallet" (
     "ID" bigint NOT NULL,
     "MerchantID" bigint,
     "WalletID" bigint
 );
 
 
-ALTER TABLE public."MerchantWallet" OWNER TO postgres;
+ALTER TABLE "MerchantWallet" OWNER TO postgres;
 
 --
 -- Name: MerchantWallet_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MerchantWallet_ID_seq"
+CREATE SEQUENCE "MerchantWallet_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3193,20 +3193,20 @@ CREATE SEQUENCE public."MerchantWallet_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MerchantWallet_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MerchantWallet_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MerchantWallet_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MerchantWallet_ID_seq" OWNED BY public."MerchantWallet"."ID";
+ALTER SEQUENCE "MerchantWallet_ID_seq" OWNED BY "MerchantWallet"."ID";
 
 
 --
 -- Name: Merchant_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Merchant_ID_seq"
+CREATE SEQUENCE "Merchant_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3214,33 +3214,33 @@ CREATE SEQUENCE public."Merchant_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Merchant_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Merchant_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Merchant_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Merchant_ID_seq" OWNED BY public."Merchant"."ID";
+ALTER SEQUENCE "Merchant_ID_seq" OWNED BY "Merchant"."ID";
 
 
 --
 -- Name: MigratedAccounts; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."MigratedAccounts" (
+CREATE TABLE "MigratedAccounts" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "Validator" integer
 );
 
 
-ALTER TABLE public."MigratedAccounts" OWNER TO postgres;
+ALTER TABLE "MigratedAccounts" OWNER TO postgres;
 
 --
 -- Name: MigratedAccounts_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."MigratedAccounts_ID_seq"
+CREATE SEQUENCE "MigratedAccounts_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3248,32 +3248,32 @@ CREATE SEQUENCE public."MigratedAccounts_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."MigratedAccounts_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "MigratedAccounts_ID_seq" OWNER TO postgres;
 
 --
 -- Name: MigratedAccounts_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."MigratedAccounts_ID_seq" OWNED BY public."MigratedAccounts"."ID";
+ALTER SEQUENCE "MigratedAccounts_ID_seq" OWNED BY "MigratedAccounts"."ID";
 
 
 --
 -- Name: NatureOfWork; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."NatureOfWork" (
+CREATE TABLE "NatureOfWork" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."NatureOfWork" OWNER TO postgres;
+ALTER TABLE "NatureOfWork" OWNER TO postgres;
 
 --
 -- Name: NatureOfWork_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."NatureOfWork_ID_seq"
+CREATE SEQUENCE "NatureOfWork_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3281,20 +3281,20 @@ CREATE SEQUENCE public."NatureOfWork_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."NatureOfWork_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "NatureOfWork_ID_seq" OWNER TO postgres;
 
 --
 -- Name: NatureOfWork_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."NatureOfWork_ID_seq" OWNED BY public."NatureOfWork"."ID";
+ALTER SEQUENCE "NatureOfWork_ID_seq" OWNED BY "NatureOfWork"."ID";
 
 
 --
 -- Name: Navigation; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Navigation" (
+CREATE TABLE "Navigation" (
     "ID" bigint NOT NULL,
     "MenuItemCode" character varying(50) NOT NULL,
     "MenuName" character varying(50),
@@ -3320,13 +3320,13 @@ CREATE TABLE public."Navigation" (
 );
 
 
-ALTER TABLE public."Navigation" OWNER TO postgres;
+ALTER TABLE "Navigation" OWNER TO postgres;
 
 --
 -- Name: Navigation_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Navigation_ID_seq"
+CREATE SEQUENCE "Navigation_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3334,20 +3334,20 @@ CREATE SEQUENCE public."Navigation_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Navigation_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Navigation_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Navigation_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Navigation_ID_seq" OWNED BY public."Navigation"."ID";
+ALTER SEQUENCE "Navigation_ID_seq" OWNED BY "Navigation"."ID";
 
 
 --
 -- Name: Notifcation; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Notifcation" (
+CREATE TABLE "Notifcation" (
     "ID" bigint NOT NULL,
     "PersonCode" character varying(128),
     "Title" character varying(255),
@@ -3360,13 +3360,13 @@ CREATE TABLE public."Notifcation" (
 );
 
 
-ALTER TABLE public."Notifcation" OWNER TO postgres;
+ALTER TABLE "Notifcation" OWNER TO postgres;
 
 --
 -- Name: Notifcation_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Notifcation_ID_seq"
+CREATE SEQUENCE "Notifcation_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3374,20 +3374,20 @@ CREATE SEQUENCE public."Notifcation_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Notifcation_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Notifcation_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Notifcation_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Notifcation_ID_seq" OWNED BY public."Notifcation"."ID";
+ALTER SEQUENCE "Notifcation_ID_seq" OWNED BY "Notifcation"."ID";
 
 
 --
 -- Name: OTCInstruction; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."OTCInstruction" (
+CREATE TABLE "OTCInstruction" (
     "ID" bigint NOT NULL,
     "OverTheCounterID" integer,
     "Instruction" character varying(255),
@@ -3396,13 +3396,13 @@ CREATE TABLE public."OTCInstruction" (
 );
 
 
-ALTER TABLE public."OTCInstruction" OWNER TO postgres;
+ALTER TABLE "OTCInstruction" OWNER TO postgres;
 
 --
 -- Name: OTCInstruction_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."OTCInstruction_ID_seq"
+CREATE SEQUENCE "OTCInstruction_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3410,20 +3410,20 @@ CREATE SEQUENCE public."OTCInstruction_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."OTCInstruction_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "OTCInstruction_ID_seq" OWNER TO postgres;
 
 --
 -- Name: OTCInstruction_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."OTCInstruction_ID_seq" OWNED BY public."OTCInstruction"."ID";
+ALTER SEQUENCE "OTCInstruction_ID_seq" OWNED BY "OTCInstruction"."ID";
 
 
 --
 -- Name: OTP; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."OTP" (
+CREATE TABLE "OTP" (
     "ID" bigint NOT NULL,
     "PersonCode" character varying(128),
     "OTP" character(6),
@@ -3443,13 +3443,13 @@ CREATE TABLE public."OTP" (
 );
 
 
-ALTER TABLE public."OTP" OWNER TO postgres;
+ALTER TABLE "OTP" OWNER TO postgres;
 
 --
 -- Name: OTP_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."OTP_ID_seq"
+CREATE SEQUENCE "OTP_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3457,20 +3457,20 @@ CREATE SEQUENCE public."OTP_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."OTP_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "OTP_ID_seq" OWNER TO postgres;
 
 --
 -- Name: OTP_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."OTP_ID_seq" OWNED BY public."OTP"."ID";
+ALTER SEQUENCE "OTP_ID_seq" OWNED BY "OTP"."ID";
 
 
 --
 -- Name: OverTheCounter; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."OverTheCounter" (
+CREATE TABLE "OverTheCounter" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "Status" integer,
@@ -3478,13 +3478,13 @@ CREATE TABLE public."OverTheCounter" (
 );
 
 
-ALTER TABLE public."OverTheCounter" OWNER TO postgres;
+ALTER TABLE "OverTheCounter" OWNER TO postgres;
 
 --
 -- Name: OverTheCounter_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."OverTheCounter_ID_seq"
+CREATE SEQUENCE "OverTheCounter_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3492,20 +3492,20 @@ CREATE SEQUENCE public."OverTheCounter_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."OverTheCounter_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "OverTheCounter_ID_seq" OWNER TO postgres;
 
 --
 -- Name: OverTheCounter_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."OverTheCounter_ID_seq" OWNED BY public."OverTheCounter"."ID";
+ALTER SEQUENCE "OverTheCounter_ID_seq" OWNED BY "OverTheCounter"."ID";
 
 
 --
 -- Name: ParticipantBankTypes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ParticipantBankTypes" (
+CREATE TABLE "ParticipantBankTypes" (
     "ID" bigint NOT NULL,
     "ParticipantBanksID" bigint,
     "ParticipantCategoryID" bigint,
@@ -3513,13 +3513,13 @@ CREATE TABLE public."ParticipantBankTypes" (
 );
 
 
-ALTER TABLE public."ParticipantBankTypes" OWNER TO postgres;
+ALTER TABLE "ParticipantBankTypes" OWNER TO postgres;
 
 --
 -- Name: ParticipantBankTypes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ParticipantBankTypes_ID_seq"
+CREATE SEQUENCE "ParticipantBankTypes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3527,20 +3527,20 @@ CREATE SEQUENCE public."ParticipantBankTypes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ParticipantBankTypes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ParticipantBankTypes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ParticipantBankTypes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ParticipantBankTypes_ID_seq" OWNED BY public."ParticipantBankTypes"."ID";
+ALTER SEQUENCE "ParticipantBankTypes_ID_seq" OWNED BY "ParticipantBankTypes"."ID";
 
 
 --
 -- Name: ParticipantBanks; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ParticipantBanks" (
+CREATE TABLE "ParticipantBanks" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "IsActive" boolean,
@@ -3548,13 +3548,13 @@ CREATE TABLE public."ParticipantBanks" (
 );
 
 
-ALTER TABLE public."ParticipantBanks" OWNER TO postgres;
+ALTER TABLE "ParticipantBanks" OWNER TO postgres;
 
 --
 -- Name: ParticipantBanks_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ParticipantBanks_ID_seq"
+CREATE SEQUENCE "ParticipantBanks_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3562,32 +3562,32 @@ CREATE SEQUENCE public."ParticipantBanks_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ParticipantBanks_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ParticipantBanks_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ParticipantBanks_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ParticipantBanks_ID_seq" OWNED BY public."ParticipantBanks"."ID";
+ALTER SEQUENCE "ParticipantBanks_ID_seq" OWNED BY "ParticipantBanks"."ID";
 
 
 --
 -- Name: ParticipantCategory; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ParticipantCategory" (
+CREATE TABLE "ParticipantCategory" (
     "ID" bigint NOT NULL,
     "Description" character varying(120)
 );
 
 
-ALTER TABLE public."ParticipantCategory" OWNER TO postgres;
+ALTER TABLE "ParticipantCategory" OWNER TO postgres;
 
 --
 -- Name: ParticipantCategory_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ParticipantCategory_ID_seq"
+CREATE SEQUENCE "ParticipantCategory_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3595,32 +3595,32 @@ CREATE SEQUENCE public."ParticipantCategory_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ParticipantCategory_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ParticipantCategory_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ParticipantCategory_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ParticipantCategory_ID_seq" OWNED BY public."ParticipantCategory"."ID";
+ALTER SEQUENCE "ParticipantCategory_ID_seq" OWNED BY "ParticipantCategory"."ID";
 
 
 --
 -- Name: PaymeAccountStatus; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymeAccountStatus" (
+CREATE TABLE "PaymeAccountStatus" (
     "ID" bigint NOT NULL,
     "Description" character varying(200)
 );
 
 
-ALTER TABLE public."PaymeAccountStatus" OWNER TO postgres;
+ALTER TABLE "PaymeAccountStatus" OWNER TO postgres;
 
 --
 -- Name: PaymeAccountStatus_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymeAccountStatus_ID_seq"
+CREATE SEQUENCE "PaymeAccountStatus_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3628,20 +3628,20 @@ CREATE SEQUENCE public."PaymeAccountStatus_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymeAccountStatus_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymeAccountStatus_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymeAccountStatus_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymeAccountStatus_ID_seq" OWNED BY public."PaymeAccountStatus"."ID";
+ALTER SEQUENCE "PaymeAccountStatus_ID_seq" OWNED BY "PaymeAccountStatus"."ID";
 
 
 --
 -- Name: PaymeBankAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymeBankAccount" (
+CREATE TABLE "PaymeBankAccount" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "AccountNumber" character varying(200),
@@ -3649,13 +3649,13 @@ CREATE TABLE public."PaymeBankAccount" (
 );
 
 
-ALTER TABLE public."PaymeBankAccount" OWNER TO postgres;
+ALTER TABLE "PaymeBankAccount" OWNER TO postgres;
 
 --
 -- Name: PaymeBankAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymeBankAccount_ID_seq"
+CREATE SEQUENCE "PaymeBankAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3663,20 +3663,20 @@ CREATE SEQUENCE public."PaymeBankAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymeBankAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymeBankAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymeBankAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymeBankAccount_ID_seq" OWNED BY public."PaymeBankAccount"."ID";
+ALTER SEQUENCE "PaymeBankAccount_ID_seq" OWNED BY "PaymeBankAccount"."ID";
 
 
 --
 -- Name: PaymeLink; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymeLink" (
+CREATE TABLE "PaymeLink" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "Description" character varying(255),
@@ -3691,25 +3691,25 @@ CREATE TABLE public."PaymeLink" (
 );
 
 
-ALTER TABLE public."PaymeLink" OWNER TO postgres;
+ALTER TABLE "PaymeLink" OWNER TO postgres;
 
 --
 -- Name: PaymeLinkPurpose; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymeLinkPurpose" (
+CREATE TABLE "PaymeLinkPurpose" (
     "ID" bigint NOT NULL,
     "PurposeName" character varying(255)
 );
 
 
-ALTER TABLE public."PaymeLinkPurpose" OWNER TO postgres;
+ALTER TABLE "PaymeLinkPurpose" OWNER TO postgres;
 
 --
 -- Name: PaymeLinkPurpose_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymeLinkPurpose_ID_seq"
+CREATE SEQUENCE "PaymeLinkPurpose_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3717,20 +3717,20 @@ CREATE SEQUENCE public."PaymeLinkPurpose_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymeLinkPurpose_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymeLinkPurpose_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymeLinkPurpose_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymeLinkPurpose_ID_seq" OWNED BY public."PaymeLinkPurpose"."ID";
+ALTER SEQUENCE "PaymeLinkPurpose_ID_seq" OWNED BY "PaymeLinkPurpose"."ID";
 
 
 --
 -- Name: PaymeLinkTransactionData; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymeLinkTransactionData" (
+CREATE TABLE "PaymeLinkTransactionData" (
     "ID" bigint NOT NULL,
     "PaymeLinkID" bigint,
     "RequestPayload" text,
@@ -3742,13 +3742,13 @@ CREATE TABLE public."PaymeLinkTransactionData" (
 );
 
 
-ALTER TABLE public."PaymeLinkTransactionData" OWNER TO postgres;
+ALTER TABLE "PaymeLinkTransactionData" OWNER TO postgres;
 
 --
 -- Name: PaymeLinkTransactionData_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymeLinkTransactionData_ID_seq"
+CREATE SEQUENCE "PaymeLinkTransactionData_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3756,20 +3756,20 @@ CREATE SEQUENCE public."PaymeLinkTransactionData_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymeLinkTransactionData_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymeLinkTransactionData_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymeLinkTransactionData_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymeLinkTransactionData_ID_seq" OWNED BY public."PaymeLinkTransactionData"."ID";
+ALTER SEQUENCE "PaymeLinkTransactionData_ID_seq" OWNED BY "PaymeLinkTransactionData"."ID";
 
 
 --
 -- Name: PaymeLink_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymeLink_ID_seq"
+CREATE SEQUENCE "PaymeLink_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3777,33 +3777,33 @@ CREATE SEQUENCE public."PaymeLink_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymeLink_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymeLink_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymeLink_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymeLink_ID_seq" OWNED BY public."PaymeLink"."ID";
+ALTER SEQUENCE "PaymeLink_ID_seq" OWNED BY "PaymeLink"."ID";
 
 
 --
 -- Name: PaymePaymentCategory; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymePaymentCategory" (
+CREATE TABLE "PaymePaymentCategory" (
     "ID" bigint NOT NULL,
     "Description" character varying(255),
     "Lo" character varying(250)
 );
 
 
-ALTER TABLE public."PaymePaymentCategory" OWNER TO postgres;
+ALTER TABLE "PaymePaymentCategory" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentCategoryFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymePaymentCategoryFee" (
+CREATE TABLE "PaymePaymentCategoryFee" (
     "ID" bigint NOT NULL,
     "PaymePaymentCateryID" bigint,
     "FeeAmount" integer,
@@ -3812,13 +3812,13 @@ CREATE TABLE public."PaymePaymentCategoryFee" (
 );
 
 
-ALTER TABLE public."PaymePaymentCategoryFee" OWNER TO postgres;
+ALTER TABLE "PaymePaymentCategoryFee" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentCategoryFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymePaymentCategoryFee_ID_seq"
+CREATE SEQUENCE "PaymePaymentCategoryFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3826,20 +3826,20 @@ CREATE SEQUENCE public."PaymePaymentCategoryFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymePaymentCategoryFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymePaymentCategoryFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentCategoryFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymePaymentCategoryFee_ID_seq" OWNED BY public."PaymePaymentCategoryFee"."ID";
+ALTER SEQUENCE "PaymePaymentCategoryFee_ID_seq" OWNED BY "PaymePaymentCategoryFee"."ID";
 
 
 --
 -- Name: PaymePaymentCategory_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymePaymentCategory_ID_seq"
+CREATE SEQUENCE "PaymePaymentCategory_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3847,20 +3847,20 @@ CREATE SEQUENCE public."PaymePaymentCategory_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymePaymentCategory_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymePaymentCategory_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentCategory_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymePaymentCategory_ID_seq" OWNED BY public."PaymePaymentCategory"."ID";
+ALTER SEQUENCE "PaymePaymentCategory_ID_seq" OWNED BY "PaymePaymentCategory"."ID";
 
 
 --
 -- Name: PaymePaymentMethod; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymePaymentMethod" (
+CREATE TABLE "PaymePaymentMethod" (
     "ID" bigint NOT NULL,
     "InstitutionID" bigint,
     "PaymePaymentCategoryID" bigint,
@@ -3868,13 +3868,13 @@ CREATE TABLE public."PaymePaymentMethod" (
 );
 
 
-ALTER TABLE public."PaymePaymentMethod" OWNER TO postgres;
+ALTER TABLE "PaymePaymentMethod" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentMethod_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymePaymentMethod_ID_seq"
+CREATE SEQUENCE "PaymePaymentMethod_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3882,33 +3882,33 @@ CREATE SEQUENCE public."PaymePaymentMethod_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymePaymentMethod_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymePaymentMethod_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymePaymentMethod_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymePaymentMethod_ID_seq" OWNED BY public."PaymePaymentMethod"."ID";
+ALTER SEQUENCE "PaymePaymentMethod_ID_seq" OWNED BY "PaymePaymentMethod"."ID";
 
 
 --
 -- Name: PaymentCategory; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymentCategory" (
+CREATE TABLE "PaymentCategory" (
     "ID" bigint NOT NULL,
     "Name" character varying(250),
     "Logo" character varying(250)
 );
 
 
-ALTER TABLE public."PaymentCategory" OWNER TO postgres;
+ALTER TABLE "PaymentCategory" OWNER TO postgres;
 
 --
 -- Name: PaymentCategory_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymentCategory_ID_seq"
+CREATE SEQUENCE "PaymentCategory_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3916,20 +3916,20 @@ CREATE SEQUENCE public."PaymentCategory_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymentCategory_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymentCategory_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymentCategory_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymentCategory_ID_seq" OWNED BY public."PaymentCategory"."ID";
+ALTER SEQUENCE "PaymentCategory_ID_seq" OWNED BY "PaymentCategory"."ID";
 
 
 --
 -- Name: PaymentMethod; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymentMethod" (
+CREATE TABLE "PaymentMethod" (
     "ID" bigint NOT NULL,
     "PaymentCateryID" bigint,
     "InstitutionID" bigint,
@@ -3937,13 +3937,13 @@ CREATE TABLE public."PaymentMethod" (
 );
 
 
-ALTER TABLE public."PaymentMethod" OWNER TO postgres;
+ALTER TABLE "PaymentMethod" OWNER TO postgres;
 
 --
 -- Name: PaymentMethodCategoryFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PaymentMethodCategoryFee" (
+CREATE TABLE "PaymentMethodCategoryFee" (
     "ID" bigint NOT NULL,
     "PaymentCategoryID" bigint,
     "FeeAmount" integer,
@@ -3952,13 +3952,13 @@ CREATE TABLE public."PaymentMethodCategoryFee" (
 );
 
 
-ALTER TABLE public."PaymentMethodCategoryFee" OWNER TO postgres;
+ALTER TABLE "PaymentMethodCategoryFee" OWNER TO postgres;
 
 --
 -- Name: PaymentMethodCategoryFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymentMethodCategoryFee_ID_seq"
+CREATE SEQUENCE "PaymentMethodCategoryFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3966,20 +3966,20 @@ CREATE SEQUENCE public."PaymentMethodCategoryFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymentMethodCategoryFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymentMethodCategoryFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymentMethodCategoryFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymentMethodCategoryFee_ID_seq" OWNED BY public."PaymentMethodCategoryFee"."ID";
+ALTER SEQUENCE "PaymentMethodCategoryFee_ID_seq" OWNED BY "PaymentMethodCategoryFee"."ID";
 
 
 --
 -- Name: PaymentMethod_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PaymentMethod_ID_seq"
+CREATE SEQUENCE "PaymentMethod_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -3987,33 +3987,33 @@ CREATE SEQUENCE public."PaymentMethod_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PaymentMethod_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PaymentMethod_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PaymentMethod_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PaymentMethod_ID_seq" OWNED BY public."PaymentMethod"."ID";
+ALTER SEQUENCE "PaymentMethod_ID_seq" OWNED BY "PaymentMethod"."ID";
 
 
 --
 -- Name: Person; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Person" (
+CREATE TABLE "Person" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "PersonCode" character varying(128)
 );
 
 
-ALTER TABLE public."Person" OWNER TO postgres;
+ALTER TABLE "Person" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonAAIRequestBody" (
+CREATE TABLE "PersonAAIRequestBody" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "TransactionAAIID" character varying(250),
@@ -4022,13 +4022,13 @@ CREATE TABLE public."PersonAAIRequestBody" (
 );
 
 
-ALTER TABLE public."PersonAAIRequestBody" OWNER TO postgres;
+ALTER TABLE "PersonAAIRequestBody" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_Archive; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonAAIRequestBody_Archive" (
+CREATE TABLE "PersonAAIRequestBody_Archive" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "TransactionAAIID" character varying(250),
@@ -4037,13 +4037,13 @@ CREATE TABLE public."PersonAAIRequestBody_Archive" (
 );
 
 
-ALTER TABLE public."PersonAAIRequestBody_Archive" OWNER TO postgres;
+ALTER TABLE "PersonAAIRequestBody_Archive" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_Archive_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonAAIRequestBody_Archive_ID_seq"
+CREATE SEQUENCE "PersonAAIRequestBody_Archive_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4051,20 +4051,20 @@ CREATE SEQUENCE public."PersonAAIRequestBody_Archive_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonAAIRequestBody_Archive_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonAAIRequestBody_Archive_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_Archive_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonAAIRequestBody_Archive_ID_seq" OWNED BY public."PersonAAIRequestBody_Archive"."ID";
+ALTER SEQUENCE "PersonAAIRequestBody_Archive_ID_seq" OWNED BY "PersonAAIRequestBody_Archive"."ID";
 
 
 --
 -- Name: PersonAAIRequestBody_Backup20240220; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonAAIRequestBody_Backup20240220" (
+CREATE TABLE "PersonAAIRequestBody_Backup20240220" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "TransactionAAIID" character varying(250),
@@ -4073,13 +4073,13 @@ CREATE TABLE public."PersonAAIRequestBody_Backup20240220" (
 );
 
 
-ALTER TABLE public."PersonAAIRequestBody_Backup20240220" OWNER TO postgres;
+ALTER TABLE "PersonAAIRequestBody_Backup20240220" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_Backup20240220_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonAAIRequestBody_Backup20240220_ID_seq"
+CREATE SEQUENCE "PersonAAIRequestBody_Backup20240220_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4087,20 +4087,20 @@ CREATE SEQUENCE public."PersonAAIRequestBody_Backup20240220_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonAAIRequestBody_Backup20240220_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonAAIRequestBody_Backup20240220_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_Backup20240220_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonAAIRequestBody_Backup20240220_ID_seq" OWNED BY public."PersonAAIRequestBody_Backup20240220"."ID";
+ALTER SEQUENCE "PersonAAIRequestBody_Backup20240220_ID_seq" OWNED BY "PersonAAIRequestBody_Backup20240220"."ID";
 
 
 --
 -- Name: PersonAAIRequestBody_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonAAIRequestBody_ID_seq"
+CREATE SEQUENCE "PersonAAIRequestBody_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4108,20 +4108,20 @@ CREATE SEQUENCE public."PersonAAIRequestBody_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonAAIRequestBody_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonAAIRequestBody_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonAAIRequestBody_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonAAIRequestBody_ID_seq" OWNED BY public."PersonAAIRequestBody"."ID";
+ALTER SEQUENCE "PersonAAIRequestBody_ID_seq" OWNED BY "PersonAAIRequestBody"."ID";
 
 
 --
 -- Name: PersonAddress; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonAddress" (
+CREATE TABLE "PersonAddress" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "Address1" character varying(255),
@@ -4135,13 +4135,13 @@ CREATE TABLE public."PersonAddress" (
 );
 
 
-ALTER TABLE public."PersonAddress" OWNER TO postgres;
+ALTER TABLE "PersonAddress" OWNER TO postgres;
 
 --
 -- Name: PersonAddress_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonAddress_ID_seq"
+CREATE SEQUENCE "PersonAddress_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4149,20 +4149,20 @@ CREATE SEQUENCE public."PersonAddress_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonAddress_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonAddress_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonAddress_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonAddress_ID_seq" OWNED BY public."PersonAddress"."ID";
+ALTER SEQUENCE "PersonAddress_ID_seq" OWNED BY "PersonAddress"."ID";
 
 
 --
 -- Name: PersonApplication; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonApplication" (
+CREATE TABLE "PersonApplication" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "ApplicationID" bigint,
@@ -4171,13 +4171,13 @@ CREATE TABLE public."PersonApplication" (
 );
 
 
-ALTER TABLE public."PersonApplication" OWNER TO postgres;
+ALTER TABLE "PersonApplication" OWNER TO postgres;
 
 --
 -- Name: PersonApplication_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonApplication_ID_seq"
+CREATE SEQUENCE "PersonApplication_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4185,33 +4185,33 @@ CREATE SEQUENCE public."PersonApplication_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonApplication_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonApplication_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonApplication_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonApplication_ID_seq" OWNED BY public."PersonApplication"."ID";
+ALTER SEQUENCE "PersonApplication_ID_seq" OWNED BY "PersonApplication"."ID";
 
 
 --
 -- Name: PersonCBSCode; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonCBSCode" (
+CREATE TABLE "PersonCBSCode" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "CBSCode" character varying(50)
 );
 
 
-ALTER TABLE public."PersonCBSCode" OWNER TO postgres;
+ALTER TABLE "PersonCBSCode" OWNER TO postgres;
 
 --
 -- Name: PersonCBSCode_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonCBSCode_ID_seq"
+CREATE SEQUENCE "PersonCBSCode_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4219,20 +4219,20 @@ CREATE SEQUENCE public."PersonCBSCode_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonCBSCode_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonCBSCode_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonCBSCode_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonCBSCode_ID_seq" OWNED BY public."PersonCBSCode"."ID";
+ALTER SEQUENCE "PersonCBSCode_ID_seq" OWNED BY "PersonCBSCode"."ID";
 
 
 --
 -- Name: PersonContact; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonContact" (
+CREATE TABLE "PersonContact" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "ContactOptionID" bigint,
@@ -4243,13 +4243,13 @@ CREATE TABLE public."PersonContact" (
 );
 
 
-ALTER TABLE public."PersonContact" OWNER TO postgres;
+ALTER TABLE "PersonContact" OWNER TO postgres;
 
 --
 -- Name: PersonContact_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonContact_ID_seq"
+CREATE SEQUENCE "PersonContact_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4257,20 +4257,20 @@ CREATE SEQUENCE public."PersonContact_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonContact_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonContact_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonContact_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonContact_ID_seq" OWNED BY public."PersonContact"."ID";
+ALTER SEQUENCE "PersonContact_ID_seq" OWNED BY "PersonContact"."ID";
 
 
 --
 -- Name: PersonDevice; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonDevice" (
+CREATE TABLE "PersonDevice" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "DeviceTypeID" bigint,
@@ -4278,13 +4278,13 @@ CREATE TABLE public."PersonDevice" (
 );
 
 
-ALTER TABLE public."PersonDevice" OWNER TO postgres;
+ALTER TABLE "PersonDevice" OWNER TO postgres;
 
 --
 -- Name: PersonDevice_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonDevice_ID_seq"
+CREATE SEQUENCE "PersonDevice_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4292,20 +4292,20 @@ CREATE SEQUENCE public."PersonDevice_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonDevice_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonDevice_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonDevice_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonDevice_ID_seq" OWNED BY public."PersonDevice"."ID";
+ALTER SEQUENCE "PersonDevice_ID_seq" OWNED BY "PersonDevice"."ID";
 
 
 --
 -- Name: PersonIdentification; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonIdentification" (
+CREATE TABLE "PersonIdentification" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "IdentificationId" bigint,
@@ -4315,13 +4315,13 @@ CREATE TABLE public."PersonIdentification" (
 );
 
 
-ALTER TABLE public."PersonIdentification" OWNER TO postgres;
+ALTER TABLE "PersonIdentification" OWNER TO postgres;
 
 --
 -- Name: PersonIdentificationMedia; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonIdentificationMedia" (
+CREATE TABLE "PersonIdentificationMedia" (
     "ID" bigint NOT NULL,
     "PersonIdentificationId" bigint,
     "Facade" smallint,
@@ -4330,13 +4330,13 @@ CREATE TABLE public."PersonIdentificationMedia" (
 );
 
 
-ALTER TABLE public."PersonIdentificationMedia" OWNER TO postgres;
+ALTER TABLE "PersonIdentificationMedia" OWNER TO postgres;
 
 --
 -- Name: PersonIdentificationMedia_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonIdentificationMedia_ID_seq"
+CREATE SEQUENCE "PersonIdentificationMedia_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4344,20 +4344,20 @@ CREATE SEQUENCE public."PersonIdentificationMedia_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonIdentificationMedia_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonIdentificationMedia_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonIdentificationMedia_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonIdentificationMedia_ID_seq" OWNED BY public."PersonIdentificationMedia"."ID";
+ALTER SEQUENCE "PersonIdentificationMedia_ID_seq" OWNED BY "PersonIdentificationMedia"."ID";
 
 
 --
 -- Name: PersonIdentification_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonIdentification_ID_seq"
+CREATE SEQUENCE "PersonIdentification_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4365,33 +4365,33 @@ CREATE SEQUENCE public."PersonIdentification_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonIdentification_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonIdentification_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonIdentification_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonIdentification_ID_seq" OWNED BY public."PersonIdentification"."ID";
+ALTER SEQUENCE "PersonIdentification_ID_seq" OWNED BY "PersonIdentification"."ID";
 
 
 --
 -- Name: PersonKey; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonKey" (
+CREATE TABLE "PersonKey" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "SecretKey" character varying(128)
 );
 
 
-ALTER TABLE public."PersonKey" OWNER TO postgres;
+ALTER TABLE "PersonKey" OWNER TO postgres;
 
 --
 -- Name: PersonKey_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonKey_ID_seq"
+CREATE SEQUENCE "PersonKey_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4399,20 +4399,20 @@ CREATE SEQUENCE public."PersonKey_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonKey_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonKey_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonKey_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonKey_ID_seq" OWNED BY public."PersonKey"."ID";
+ALTER SEQUENCE "PersonKey_ID_seq" OWNED BY "PersonKey"."ID";
 
 
 --
 -- Name: PersonLinkedAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonLinkedAccount" (
+CREATE TABLE "PersonLinkedAccount" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "InstitutionID" bigint,
@@ -4426,13 +4426,13 @@ CREATE TABLE public."PersonLinkedAccount" (
 );
 
 
-ALTER TABLE public."PersonLinkedAccount" OWNER TO postgres;
+ALTER TABLE "PersonLinkedAccount" OWNER TO postgres;
 
 --
 -- Name: PersonLinkedAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonLinkedAccount_ID_seq"
+CREATE SEQUENCE "PersonLinkedAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4440,20 +4440,20 @@ CREATE SEQUENCE public."PersonLinkedAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonLinkedAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonLinkedAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonLinkedAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonLinkedAccount_ID_seq" OWNED BY public."PersonLinkedAccount"."ID";
+ALTER SEQUENCE "PersonLinkedAccount_ID_seq" OWNED BY "PersonLinkedAccount"."ID";
 
 
 --
 -- Name: PersonLinkedLoanAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonLinkedLoanAccount" (
+CREATE TABLE "PersonLinkedLoanAccount" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "InstitutionID" bigint,
@@ -4468,13 +4468,13 @@ CREATE TABLE public."PersonLinkedLoanAccount" (
 );
 
 
-ALTER TABLE public."PersonLinkedLoanAccount" OWNER TO postgres;
+ALTER TABLE "PersonLinkedLoanAccount" OWNER TO postgres;
 
 --
 -- Name: PersonLinkedLoanAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonLinkedLoanAccount_ID_seq"
+CREATE SEQUENCE "PersonLinkedLoanAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4482,20 +4482,20 @@ CREATE SEQUENCE public."PersonLinkedLoanAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonLinkedLoanAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonLinkedLoanAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonLinkedLoanAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonLinkedLoanAccount_ID_seq" OWNED BY public."PersonLinkedLoanAccount"."ID";
+ALTER SEQUENCE "PersonLinkedLoanAccount_ID_seq" OWNED BY "PersonLinkedLoanAccount"."ID";
 
 
 --
 -- Name: PersonReferral; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonReferral" (
+CREATE TABLE "PersonReferral" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "ReferralCode" character varying(250) NOT NULL,
@@ -4505,13 +4505,13 @@ CREATE TABLE public."PersonReferral" (
 );
 
 
-ALTER TABLE public."PersonReferral" OWNER TO postgres;
+ALTER TABLE "PersonReferral" OWNER TO postgres;
 
 --
 -- Name: PersonReferral_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonReferral_ID_seq"
+CREATE SEQUENCE "PersonReferral_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4519,20 +4519,20 @@ CREATE SEQUENCE public."PersonReferral_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonReferral_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonReferral_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonReferral_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonReferral_ID_seq" OWNED BY public."PersonReferral"."ID";
+ALTER SEQUENCE "PersonReferral_ID_seq" OWNED BY "PersonReferral"."ID";
 
 
 --
 -- Name: PersonSettlementAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonSettlementAccount" (
+CREATE TABLE "PersonSettlementAccount" (
     "ID" bigint NOT NULL,
     "PersonCode" character varying(128),
     "InstitutionCode" character varying(10),
@@ -4542,13 +4542,13 @@ CREATE TABLE public."PersonSettlementAccount" (
 );
 
 
-ALTER TABLE public."PersonSettlementAccount" OWNER TO postgres;
+ALTER TABLE "PersonSettlementAccount" OWNER TO postgres;
 
 --
 -- Name: PersonSettlementAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonSettlementAccount_ID_seq"
+CREATE SEQUENCE "PersonSettlementAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4556,20 +4556,20 @@ CREATE SEQUENCE public."PersonSettlementAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonSettlementAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonSettlementAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonSettlementAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonSettlementAccount_ID_seq" OWNED BY public."PersonSettlementAccount"."ID";
+ALTER SEQUENCE "PersonSettlementAccount_ID_seq" OWNED BY "PersonSettlementAccount"."ID";
 
 
 --
 -- Name: PersonTransactionType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonTransactionType" (
+CREATE TABLE "PersonTransactionType" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "TransactionCodeID" bigint,
@@ -4577,13 +4577,13 @@ CREATE TABLE public."PersonTransactionType" (
 );
 
 
-ALTER TABLE public."PersonTransactionType" OWNER TO postgres;
+ALTER TABLE "PersonTransactionType" OWNER TO postgres;
 
 --
 -- Name: PersonTransactionType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonTransactionType_ID_seq"
+CREATE SEQUENCE "PersonTransactionType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4591,20 +4591,20 @@ CREATE SEQUENCE public."PersonTransactionType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonTransactionType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonTransactionType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonTransactionType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonTransactionType_ID_seq" OWNED BY public."PersonTransactionType"."ID";
+ALTER SEQUENCE "PersonTransactionType_ID_seq" OWNED BY "PersonTransactionType"."ID";
 
 
 --
 -- Name: PersonWork; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."PersonWork" (
+CREATE TABLE "PersonWork" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "NatureofWorkID" bigint,
@@ -4615,13 +4615,13 @@ CREATE TABLE public."PersonWork" (
 );
 
 
-ALTER TABLE public."PersonWork" OWNER TO postgres;
+ALTER TABLE "PersonWork" OWNER TO postgres;
 
 --
 -- Name: PersonWork_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."PersonWork_ID_seq"
+CREATE SEQUENCE "PersonWork_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4629,20 +4629,20 @@ CREATE SEQUENCE public."PersonWork_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."PersonWork_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "PersonWork_ID_seq" OWNER TO postgres;
 
 --
 -- Name: PersonWork_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."PersonWork_ID_seq" OWNED BY public."PersonWork"."ID";
+ALTER SEQUENCE "PersonWork_ID_seq" OWNED BY "PersonWork"."ID";
 
 
 --
 -- Name: Person_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Person_ID_seq"
+CREATE SEQUENCE "Person_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4650,20 +4650,20 @@ CREATE SEQUENCE public."Person_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Person_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Person_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Person_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Person_ID_seq" OWNED BY public."Person"."ID";
+ALTER SEQUENCE "Person_ID_seq" OWNED BY "Person"."ID";
 
 
 --
 -- Name: Product; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Product" (
+CREATE TABLE "Product" (
     "ID" bigint NOT NULL,
     "ProductCode" character varying(255),
     "Name1" character varying(255),
@@ -4678,26 +4678,26 @@ CREATE TABLE public."Product" (
 );
 
 
-ALTER TABLE public."Product" OWNER TO postgres;
+ALTER TABLE "Product" OWNER TO postgres;
 
 --
 -- Name: ProductAggregator; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProductAggregator" (
+CREATE TABLE "ProductAggregator" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "AggregatorID" bigint
 );
 
 
-ALTER TABLE public."ProductAggregator" OWNER TO postgres;
+ALTER TABLE "ProductAggregator" OWNER TO postgres;
 
 --
 -- Name: ProductAggregator_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProductAggregator_ID_seq"
+CREATE SEQUENCE "ProductAggregator_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4705,33 +4705,33 @@ CREATE SEQUENCE public."ProductAggregator_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProductAggregator_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProductAggregator_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProductAggregator_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProductAggregator_ID_seq" OWNED BY public."ProductAggregator"."ID";
+ALTER SEQUENCE "ProductAggregator_ID_seq" OWNED BY "ProductAggregator"."ID";
 
 
 --
 -- Name: ProductCatery; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProductCatery" (
+CREATE TABLE "ProductCatery" (
     "ID" bigint NOT NULL,
     "Name" character varying(150),
     "ProductTypeID" bigint
 );
 
 
-ALTER TABLE public."ProductCatery" OWNER TO postgres;
+ALTER TABLE "ProductCatery" OWNER TO postgres;
 
 --
 -- Name: ProductCatery_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProductCatery_ID_seq"
+CREATE SEQUENCE "ProductCatery_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4739,20 +4739,20 @@ CREATE SEQUENCE public."ProductCatery_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProductCatery_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProductCatery_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProductCatery_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProductCatery_ID_seq" OWNED BY public."ProductCatery"."ID";
+ALTER SEQUENCE "ProductCatery_ID_seq" OWNED BY "ProductCatery"."ID";
 
 
 --
 -- Name: ProductDiscountRate; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProductDiscountRate" (
+CREATE TABLE "ProductDiscountRate" (
     "ID" bigint NOT NULL,
     "ProductID" bigint,
     "DiscountType" integer,
@@ -4761,13 +4761,13 @@ CREATE TABLE public."ProductDiscountRate" (
 );
 
 
-ALTER TABLE public."ProductDiscountRate" OWNER TO postgres;
+ALTER TABLE "ProductDiscountRate" OWNER TO postgres;
 
 --
 -- Name: ProductDiscountRate_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProductDiscountRate_ID_seq"
+CREATE SEQUENCE "ProductDiscountRate_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4775,20 +4775,20 @@ CREATE SEQUENCE public."ProductDiscountRate_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProductDiscountRate_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProductDiscountRate_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProductDiscountRate_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProductDiscountRate_ID_seq" OWNED BY public."ProductDiscountRate"."ID";
+ALTER SEQUENCE "ProductDiscountRate_ID_seq" OWNED BY "ProductDiscountRate"."ID";
 
 
 --
 -- Name: ProductTransactionFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProductTransactionFee" (
+CREATE TABLE "ProductTransactionFee" (
     "ID" bigint NOT NULL,
     "ProductID" bigint,
     "Floor" integer,
@@ -4801,13 +4801,13 @@ CREATE TABLE public."ProductTransactionFee" (
 );
 
 
-ALTER TABLE public."ProductTransactionFee" OWNER TO postgres;
+ALTER TABLE "ProductTransactionFee" OWNER TO postgres;
 
 --
 -- Name: ProductTransactionFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProductTransactionFee_ID_seq"
+CREATE SEQUENCE "ProductTransactionFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4815,33 +4815,33 @@ CREATE SEQUENCE public."ProductTransactionFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProductTransactionFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProductTransactionFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProductTransactionFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProductTransactionFee_ID_seq" OWNED BY public."ProductTransactionFee"."ID";
+ALTER SEQUENCE "ProductTransactionFee_ID_seq" OWNED BY "ProductTransactionFee"."ID";
 
 
 --
 -- Name: ProductType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProductType" (
+CREATE TABLE "ProductType" (
     "ID" bigint NOT NULL,
     "Name" character varying(255),
     "Description" character varying(255)
 );
 
 
-ALTER TABLE public."ProductType" OWNER TO postgres;
+ALTER TABLE "ProductType" OWNER TO postgres;
 
 --
 -- Name: ProductType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProductType_ID_seq"
+CREATE SEQUENCE "ProductType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4849,20 +4849,20 @@ CREATE SEQUENCE public."ProductType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProductType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProductType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProductType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProductType_ID_seq" OWNED BY public."ProductType"."ID";
+ALTER SEQUENCE "ProductType_ID_seq" OWNED BY "ProductType"."ID";
 
 
 --
 -- Name: Product_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Product_ID_seq"
+CREATE SEQUENCE "Product_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4870,33 +4870,33 @@ CREATE SEQUENCE public."Product_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Product_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Product_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Product_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Product_ID_seq" OWNED BY public."Product"."ID";
+ALTER SEQUENCE "Product_ID_seq" OWNED BY "Product"."ID";
 
 
 --
 -- Name: ProviderSelectType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProviderSelectType" (
+CREATE TABLE "ProviderSelectType" (
     "ID" bigint NOT NULL,
     "ProviderTypeID" bigint,
     "ProviderSelectID" bigint
 );
 
 
-ALTER TABLE public."ProviderSelectType" OWNER TO postgres;
+ALTER TABLE "ProviderSelectType" OWNER TO postgres;
 
 --
 -- Name: ProviderSelectType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProviderSelectType_ID_seq"
+CREATE SEQUENCE "ProviderSelectType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4904,44 +4904,44 @@ CREATE SEQUENCE public."ProviderSelectType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProviderSelectType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProviderSelectType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProviderSelectType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProviderSelectType_ID_seq" OWNED BY public."ProviderSelectType"."ID";
+ALTER SEQUENCE "ProviderSelectType_ID_seq" OWNED BY "ProviderSelectType"."ID";
 
 
 --
 -- Name: ProviderType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProviderType" (
+CREATE TABLE "ProviderType" (
     "ID" bigint NOT NULL,
     "Description" character varying(255)
 );
 
 
-ALTER TABLE public."ProviderType" OWNER TO postgres;
+ALTER TABLE "ProviderType" OWNER TO postgres;
 
 --
 -- Name: ProviderTypeSelectModule; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ProviderTypeSelectModule" (
+CREATE TABLE "ProviderTypeSelectModule" (
     "ID" bigint NOT NULL,
     "Description" character varying(150)
 );
 
 
-ALTER TABLE public."ProviderTypeSelectModule" OWNER TO postgres;
+ALTER TABLE "ProviderTypeSelectModule" OWNER TO postgres;
 
 --
 -- Name: ProviderTypeSelectModule_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProviderTypeSelectModule_ID_seq"
+CREATE SEQUENCE "ProviderTypeSelectModule_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4949,20 +4949,20 @@ CREATE SEQUENCE public."ProviderTypeSelectModule_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProviderTypeSelectModule_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProviderTypeSelectModule_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProviderTypeSelectModule_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProviderTypeSelectModule_ID_seq" OWNED BY public."ProviderTypeSelectModule"."ID";
+ALTER SEQUENCE "ProviderTypeSelectModule_ID_seq" OWNED BY "ProviderTypeSelectModule"."ID";
 
 
 --
 -- Name: ProviderType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ProviderType_ID_seq"
+CREATE SEQUENCE "ProviderType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -4970,33 +4970,33 @@ CREATE SEQUENCE public."ProviderType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ProviderType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ProviderType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ProviderType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ProviderType_ID_seq" OWNED BY public."ProviderType"."ID";
+ALTER SEQUENCE "ProviderType_ID_seq" OWNED BY "ProviderType"."ID";
 
 
 --
 -- Name: Province; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Province" (
+CREATE TABLE "Province" (
     "ID" bigint NOT NULL,
     "Province" character varying(100),
     "RegionID" bigint
 );
 
 
-ALTER TABLE public."Province" OWNER TO postgres;
+ALTER TABLE "Province" OWNER TO postgres;
 
 --
 -- Name: Province_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Province_ID_seq"
+CREATE SEQUENCE "Province_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5004,20 +5004,20 @@ CREATE SEQUENCE public."Province_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Province_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Province_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Province_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Province_ID_seq" OWNED BY public."Province"."ID";
+ALTER SEQUENCE "Province_ID_seq" OWNED BY "Province"."ID";
 
 
 --
 -- Name: QRPHReferenceLabel; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."QRPHReferenceLabel" (
+CREATE TABLE "QRPHReferenceLabel" (
     "ID" bigint NOT NULL,
     "PersonID" bigint,
     "ReferenceLabel" character varying(255),
@@ -5026,13 +5026,13 @@ CREATE TABLE public."QRPHReferenceLabel" (
 );
 
 
-ALTER TABLE public."QRPHReferenceLabel" OWNER TO postgres;
+ALTER TABLE "QRPHReferenceLabel" OWNER TO postgres;
 
 --
 -- Name: QRPHReferenceLabel_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."QRPHReferenceLabel_ID_seq"
+CREATE SEQUENCE "QRPHReferenceLabel_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5040,33 +5040,33 @@ CREATE SEQUENCE public."QRPHReferenceLabel_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."QRPHReferenceLabel_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "QRPHReferenceLabel_ID_seq" OWNER TO postgres;
 
 --
 -- Name: QRPHReferenceLabel_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."QRPHReferenceLabel_ID_seq" OWNED BY public."QRPHReferenceLabel"."ID";
+ALTER SEQUENCE "QRPHReferenceLabel_ID_seq" OWNED BY "QRPHReferenceLabel"."ID";
 
 
 --
 -- Name: Region; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Region" (
+CREATE TABLE "Region" (
     "ID" bigint NOT NULL,
     "RegionName" character varying(50),
     "Description" character varying(50)
 );
 
 
-ALTER TABLE public."Region" OWNER TO postgres;
+ALTER TABLE "Region" OWNER TO postgres;
 
 --
 -- Name: Region_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Region_ID_seq"
+CREATE SEQUENCE "Region_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5074,20 +5074,20 @@ CREATE SEQUENCE public."Region_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Region_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Region_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Region_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Region_ID_seq" OWNED BY public."Region"."ID";
+ALTER SEQUENCE "Region_ID_seq" OWNED BY "Region"."ID";
 
 
 --
 -- Name: Role; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Role" (
+CREATE TABLE "Role" (
     "ID" bigint NOT NULL,
     "Name" character varying(50),
     "FriendlyName" character varying(50),
@@ -5095,13 +5095,13 @@ CREATE TABLE public."Role" (
 );
 
 
-ALTER TABLE public."Role" OWNER TO postgres;
+ALTER TABLE "Role" OWNER TO postgres;
 
 --
 -- Name: Role_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Role_ID_seq"
+CREATE SEQUENCE "Role_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5109,32 +5109,32 @@ CREATE SEQUENCE public."Role_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Role_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Role_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Role_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Role_ID_seq" OWNED BY public."Role"."ID";
+ALTER SEQUENCE "Role_ID_seq" OWNED BY "Role"."ID";
 
 
 --
 -- Name: SenderReceiverType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."SenderReceiverType" (
+CREATE TABLE "SenderReceiverType" (
     "ID" bigint NOT NULL,
     "Description" character varying(120)
 );
 
 
-ALTER TABLE public."SenderReceiverType" OWNER TO postgres;
+ALTER TABLE "SenderReceiverType" OWNER TO postgres;
 
 --
 -- Name: SenderReceiverType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."SenderReceiverType_ID_seq"
+CREATE SEQUENCE "SenderReceiverType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5142,20 +5142,20 @@ CREATE SEQUENCE public."SenderReceiverType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."SenderReceiverType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "SenderReceiverType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: SenderReceiverType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."SenderReceiverType_ID_seq" OWNED BY public."SenderReceiverType"."ID";
+ALTER SEQUENCE "SenderReceiverType_ID_seq" OWNED BY "SenderReceiverType"."ID";
 
 
 --
 -- Name: SettlementBank; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."SettlementBank" (
+CREATE TABLE "SettlementBank" (
     "ID" bigint NOT NULL,
     "SettlementBankName" character varying(200),
     "InstitutionID" bigint,
@@ -5163,13 +5163,13 @@ CREATE TABLE public."SettlementBank" (
 );
 
 
-ALTER TABLE public."SettlementBank" OWNER TO postgres;
+ALTER TABLE "SettlementBank" OWNER TO postgres;
 
 --
 -- Name: SettlementBank_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."SettlementBank_ID_seq"
+CREATE SEQUENCE "SettlementBank_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5177,32 +5177,32 @@ CREATE SEQUENCE public."SettlementBank_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."SettlementBank_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "SettlementBank_ID_seq" OWNER TO postgres;
 
 --
 -- Name: SettlementBank_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."SettlementBank_ID_seq" OWNED BY public."SettlementBank"."ID";
+ALTER SEQUENCE "SettlementBank_ID_seq" OWNED BY "SettlementBank"."ID";
 
 
 --
 -- Name: SourceOfIncome; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."SourceOfIncome" (
+CREATE TABLE "SourceOfIncome" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."SourceOfIncome" OWNER TO postgres;
+ALTER TABLE "SourceOfIncome" OWNER TO postgres;
 
 --
 -- Name: SourceOfIncome_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."SourceOfIncome_ID_seq"
+CREATE SEQUENCE "SourceOfIncome_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5210,32 +5210,32 @@ CREATE SEQUENCE public."SourceOfIncome_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."SourceOfIncome_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "SourceOfIncome_ID_seq" OWNER TO postgres;
 
 --
 -- Name: SourceOfIncome_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."SourceOfIncome_ID_seq" OWNED BY public."SourceOfIncome"."ID";
+ALTER SEQUENCE "SourceOfIncome_ID_seq" OWNED BY "SourceOfIncome"."ID";
 
 
 --
 -- Name: Tender; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Tender" (
+CREATE TABLE "Tender" (
     "ID" bigint NOT NULL,
     "Name" character varying(150)
 );
 
 
-ALTER TABLE public."Tender" OWNER TO postgres;
+ALTER TABLE "Tender" OWNER TO postgres;
 
 --
 -- Name: Tender_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Tender_ID_seq"
+CREATE SEQUENCE "Tender_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5243,20 +5243,20 @@ CREATE SEQUENCE public."Tender_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Tender_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Tender_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Tender_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Tender_ID_seq" OWNED BY public."Tender"."ID";
+ALTER SEQUENCE "Tender_ID_seq" OWNED BY "Tender"."ID";
 
 
 --
 -- Name: ThirdPartyCost; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."ThirdPartyCost" (
+CREATE TABLE "ThirdPartyCost" (
     "ID" bigint NOT NULL,
     "InstitutionAggregatorID" bigint,
     "Floor" integer,
@@ -5268,13 +5268,13 @@ CREATE TABLE public."ThirdPartyCost" (
 );
 
 
-ALTER TABLE public."ThirdPartyCost" OWNER TO postgres;
+ALTER TABLE "ThirdPartyCost" OWNER TO postgres;
 
 --
 -- Name: ThirdPartyCost_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."ThirdPartyCost_ID_seq"
+CREATE SEQUENCE "ThirdPartyCost_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5282,20 +5282,20 @@ CREATE SEQUENCE public."ThirdPartyCost_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."ThirdPartyCost_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "ThirdPartyCost_ID_seq" OWNER TO postgres;
 
 --
 -- Name: ThirdPartyCost_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."ThirdPartyCost_ID_seq" OWNED BY public."ThirdPartyCost"."ID";
+ALTER SEQUENCE "ThirdPartyCost_ID_seq" OWNED BY "ThirdPartyCost"."ID";
 
 
 --
 -- Name: Token; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Token" (
+CREATE TABLE "Token" (
     "ID" bigint NOT NULL,
     "ApplicationID" bigint,
     "UserID" bigint,
@@ -5307,13 +5307,13 @@ CREATE TABLE public."Token" (
 );
 
 
-ALTER TABLE public."Token" OWNER TO postgres;
+ALTER TABLE "Token" OWNER TO postgres;
 
 --
 -- Name: TokenThirdParty; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TokenThirdParty" (
+CREATE TABLE "TokenThirdParty" (
     "ID" bigint NOT NULL,
     "AggregatorID" bigint,
     "ExpirationDate" time without time zone,
@@ -5322,13 +5322,13 @@ CREATE TABLE public."TokenThirdParty" (
 );
 
 
-ALTER TABLE public."TokenThirdParty" OWNER TO postgres;
+ALTER TABLE "TokenThirdParty" OWNER TO postgres;
 
 --
 -- Name: TokenThirdParty_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TokenThirdParty_ID_seq"
+CREATE SEQUENCE "TokenThirdParty_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5336,20 +5336,20 @@ CREATE SEQUENCE public."TokenThirdParty_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TokenThirdParty_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TokenThirdParty_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TokenThirdParty_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TokenThirdParty_ID_seq" OWNED BY public."TokenThirdParty"."ID";
+ALTER SEQUENCE "TokenThirdParty_ID_seq" OWNED BY "TokenThirdParty"."ID";
 
 
 --
 -- Name: Token_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Token_ID_seq"
+CREATE SEQUENCE "Token_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5357,20 +5357,20 @@ CREATE SEQUENCE public."Token_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Token_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Token_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Token_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Token_ID_seq" OWNED BY public."Token"."ID";
+ALTER SEQUENCE "Token_ID_seq" OWNED BY "Token"."ID";
 
 
 --
 -- Name: TransactionCategory; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionCategory" (
+CREATE TABLE "TransactionCategory" (
     "ID" bigint NOT NULL,
     "Code" character varying(10),
     "Name" character varying(150),
@@ -5378,13 +5378,13 @@ CREATE TABLE public."TransactionCategory" (
 );
 
 
-ALTER TABLE public."TransactionCategory" OWNER TO postgres;
+ALTER TABLE "TransactionCategory" OWNER TO postgres;
 
 --
 -- Name: TransactionCategory_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionCategory_ID_seq"
+CREATE SEQUENCE "TransactionCategory_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5392,20 +5392,20 @@ CREATE SEQUENCE public."TransactionCategory_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionCategory_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionCategory_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionCategory_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionCategory_ID_seq" OWNED BY public."TransactionCategory"."ID";
+ALTER SEQUENCE "TransactionCategory_ID_seq" OWNED BY "TransactionCategory"."ID";
 
 
 --
 -- Name: TransactionCode; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionCode" (
+CREATE TABLE "TransactionCode" (
     "ID" bigint NOT NULL,
     "TransactionCode" character varying(30),
     "Name" character varying(150),
@@ -5417,26 +5417,26 @@ CREATE TABLE public."TransactionCode" (
 );
 
 
-ALTER TABLE public."TransactionCode" OWNER TO postgres;
+ALTER TABLE "TransactionCode" OWNER TO postgres;
 
 --
 -- Name: TransactionCodeDetail; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionCodeDetail" (
+CREATE TABLE "TransactionCodeDetail" (
     "ID" bigint NOT NULL,
     "TransactionCodeID" bigint,
     "TransactionTypeID" bigint
 );
 
 
-ALTER TABLE public."TransactionCodeDetail" OWNER TO postgres;
+ALTER TABLE "TransactionCodeDetail" OWNER TO postgres;
 
 --
 -- Name: TransactionCodeDetail_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionCodeDetail_ID_seq"
+CREATE SEQUENCE "TransactionCodeDetail_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5444,33 +5444,33 @@ CREATE SEQUENCE public."TransactionCodeDetail_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionCodeDetail_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionCodeDetail_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionCodeDetail_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionCodeDetail_ID_seq" OWNED BY public."TransactionCodeDetail"."ID";
+ALTER SEQUENCE "TransactionCodeDetail_ID_seq" OWNED BY "TransactionCodeDetail"."ID";
 
 
 --
 -- Name: TransactionCodeFeeTPAY; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionCodeFeeTPAY" (
+CREATE TABLE "TransactionCodeFeeTPAY" (
     "ID" bigint NOT NULL,
     "TransactionCodeID" bigint,
     "FeeAmount" integer
 );
 
 
-ALTER TABLE public."TransactionCodeFeeTPAY" OWNER TO postgres;
+ALTER TABLE "TransactionCodeFeeTPAY" OWNER TO postgres;
 
 --
 -- Name: TransactionCodeFeeTPAY_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionCodeFeeTPAY_ID_seq"
+CREATE SEQUENCE "TransactionCodeFeeTPAY_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5478,20 +5478,20 @@ CREATE SEQUENCE public."TransactionCodeFeeTPAY_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionCodeFeeTPAY_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionCodeFeeTPAY_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionCodeFeeTPAY_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionCodeFeeTPAY_ID_seq" OWNED BY public."TransactionCodeFeeTPAY"."ID";
+ALTER SEQUENCE "TransactionCodeFeeTPAY_ID_seq" OWNED BY "TransactionCodeFeeTPAY"."ID";
 
 
 --
 -- Name: TransactionCode_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionCode_ID_seq"
+CREATE SEQUENCE "TransactionCode_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5499,20 +5499,20 @@ CREATE SEQUENCE public."TransactionCode_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionCode_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionCode_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionCode_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionCode_ID_seq" OWNED BY public."TransactionCode"."ID";
+ALTER SEQUENCE "TransactionCode_ID_seq" OWNED BY "TransactionCode"."ID";
 
 
 --
 -- Name: TransactionDetailBillsPayment; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionDetailBillsPayment" (
+CREATE TABLE "TransactionDetailBillsPayment" (
     "ID" bigint NOT NULL,
     "TransactionID" bigint,
     "Attribute" character varying(255),
@@ -5520,13 +5520,13 @@ CREATE TABLE public."TransactionDetailBillsPayment" (
 );
 
 
-ALTER TABLE public."TransactionDetailBillsPayment" OWNER TO postgres;
+ALTER TABLE "TransactionDetailBillsPayment" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailBillsPayment_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionDetailBillsPayment_ID_seq"
+CREATE SEQUENCE "TransactionDetailBillsPayment_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5534,20 +5534,20 @@ CREATE SEQUENCE public."TransactionDetailBillsPayment_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionDetailBillsPayment_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionDetailBillsPayment_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailBillsPayment_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionDetailBillsPayment_ID_seq" OWNED BY public."TransactionDetailBillsPayment"."ID";
+ALTER SEQUENCE "TransactionDetailBillsPayment_ID_seq" OWNED BY "TransactionDetailBillsPayment"."ID";
 
 
 --
 -- Name: TransactionDetailPayment; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionDetailPayment" (
+CREATE TABLE "TransactionDetailPayment" (
     "ID" bigint NOT NULL,
     "TransactionReferenceNumber" character varying(30),
     "ItemNumber" character(4),
@@ -5565,13 +5565,13 @@ CREATE TABLE public."TransactionDetailPayment" (
 );
 
 
-ALTER TABLE public."TransactionDetailPayment" OWNER TO postgres;
+ALTER TABLE "TransactionDetailPayment" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailPayment_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionDetailPayment_ID_seq"
+CREATE SEQUENCE "TransactionDetailPayment_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5579,20 +5579,20 @@ CREATE SEQUENCE public."TransactionDetailPayment_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionDetailPayment_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionDetailPayment_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailPayment_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionDetailPayment_ID_seq" OWNED BY public."TransactionDetailPayment"."ID";
+ALTER SEQUENCE "TransactionDetailPayment_ID_seq" OWNED BY "TransactionDetailPayment"."ID";
 
 
 --
 -- Name: TransactionDetails; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionDetails" (
+CREATE TABLE "TransactionDetails" (
     "ID" bigint NOT NULL,
     "BatchReferenceID" bigint,
     "TransactionReferenceNumber" character varying(50),
@@ -5616,13 +5616,13 @@ CREATE TABLE public."TransactionDetails" (
 );
 
 
-ALTER TABLE public."TransactionDetails" OWNER TO postgres;
+ALTER TABLE "TransactionDetails" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailsTransfer; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionDetailsTransfer" (
+CREATE TABLE "TransactionDetailsTransfer" (
     "ID" bigint NOT NULL,
     "TransactionReferenceNumber" character varying(30),
     "ItemNumber" character(4),
@@ -5643,13 +5643,13 @@ CREATE TABLE public."TransactionDetailsTransfer" (
 );
 
 
-ALTER TABLE public."TransactionDetailsTransfer" OWNER TO postgres;
+ALTER TABLE "TransactionDetailsTransfer" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailsTransfer_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionDetailsTransfer_ID_seq"
+CREATE SEQUENCE "TransactionDetailsTransfer_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5657,20 +5657,20 @@ CREATE SEQUENCE public."TransactionDetailsTransfer_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionDetailsTransfer_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionDetailsTransfer_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionDetailsTransfer_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionDetailsTransfer_ID_seq" OWNED BY public."TransactionDetailsTransfer"."ID";
+ALTER SEQUENCE "TransactionDetailsTransfer_ID_seq" OWNED BY "TransactionDetailsTransfer"."ID";
 
 
 --
 -- Name: TransactionDetails_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionDetails_ID_seq"
+CREATE SEQUENCE "TransactionDetails_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5678,20 +5678,20 @@ CREATE SEQUENCE public."TransactionDetails_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionDetails_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionDetails_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionDetails_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionDetails_ID_seq" OWNED BY public."TransactionDetails"."ID";
+ALTER SEQUENCE "TransactionDetails_ID_seq" OWNED BY "TransactionDetails"."ID";
 
 
 --
 -- Name: TransactionFee; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionFee" (
+CREATE TABLE "TransactionFee" (
     "ID" bigint NOT NULL,
     "TransactionCodeID" bigint,
     "InstitutionID" bigint,
@@ -5707,13 +5707,13 @@ CREATE TABLE public."TransactionFee" (
 );
 
 
-ALTER TABLE public."TransactionFee" OWNER TO postgres;
+ALTER TABLE "TransactionFee" OWNER TO postgres;
 
 --
 -- Name: TransactionFee_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionFee_ID_seq"
+CREATE SEQUENCE "TransactionFee_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5721,20 +5721,20 @@ CREATE SEQUENCE public."TransactionFee_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionFee_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionFee_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionFee_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionFee_ID_seq" OWNED BY public."TransactionFee"."ID";
+ALTER SEQUENCE "TransactionFee_ID_seq" OWNED BY "TransactionFee"."ID";
 
 
 --
 -- Name: TransactionHeader; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionHeader" (
+CREATE TABLE "TransactionHeader" (
     "ID" bigint NOT NULL,
     "BatchReferenceNumber" character varying(30),
     "TransactionCodeID" bigint,
@@ -5748,13 +5748,13 @@ CREATE TABLE public."TransactionHeader" (
 );
 
 
-ALTER TABLE public."TransactionHeader" OWNER TO postgres;
+ALTER TABLE "TransactionHeader" OWNER TO postgres;
 
 --
 -- Name: TransactionHeader_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionHeader_ID_seq"
+CREATE SEQUENCE "TransactionHeader_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5762,33 +5762,33 @@ CREATE SEQUENCE public."TransactionHeader_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionHeader_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionHeader_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionHeader_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionHeader_ID_seq" OWNED BY public."TransactionHeader"."ID";
+ALTER SEQUENCE "TransactionHeader_ID_seq" OWNED BY "TransactionHeader"."ID";
 
 
 --
 -- Name: TransactionReference; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionReference" (
+CREATE TABLE "TransactionReference" (
     "ID" bigint NOT NULL,
     ref_no character varying(7) NOT NULL,
     "isUsed" boolean NOT NULL
 );
 
 
-ALTER TABLE public."TransactionReference" OWNER TO postgres;
+ALTER TABLE "TransactionReference" OWNER TO postgres;
 
 --
 -- Name: TransactionReference_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionReference_ID_seq"
+CREATE SEQUENCE "TransactionReference_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5796,20 +5796,20 @@ CREATE SEQUENCE public."TransactionReference_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionReference_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionReference_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionReference_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionReference_ID_seq" OWNED BY public."TransactionReference"."ID";
+ALTER SEQUENCE "TransactionReference_ID_seq" OWNED BY "TransactionReference"."ID";
 
 
 --
 -- Name: TransactionSave; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionSave" (
+CREATE TABLE "TransactionSave" (
     "ID" bigint NOT NULL,
     "TransactionCodeID" bigint,
     "TrailsID" bigint,
@@ -5819,13 +5819,13 @@ CREATE TABLE public."TransactionSave" (
 );
 
 
-ALTER TABLE public."TransactionSave" OWNER TO postgres;
+ALTER TABLE "TransactionSave" OWNER TO postgres;
 
 --
 -- Name: TransactionSaveAttributes; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionSaveAttributes" (
+CREATE TABLE "TransactionSaveAttributes" (
     "ID" bigint NOT NULL,
     "TransactionSaveID" bigint,
     "Attribute" text,
@@ -5834,13 +5834,13 @@ CREATE TABLE public."TransactionSaveAttributes" (
 );
 
 
-ALTER TABLE public."TransactionSaveAttributes" OWNER TO postgres;
+ALTER TABLE "TransactionSaveAttributes" OWNER TO postgres;
 
 --
 -- Name: TransactionSaveAttributes_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionSaveAttributes_ID_seq"
+CREATE SEQUENCE "TransactionSaveAttributes_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5848,33 +5848,33 @@ CREATE SEQUENCE public."TransactionSaveAttributes_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionSaveAttributes_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionSaveAttributes_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionSaveAttributes_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionSaveAttributes_ID_seq" OWNED BY public."TransactionSaveAttributes"."ID";
+ALTER SEQUENCE "TransactionSaveAttributes_ID_seq" OWNED BY "TransactionSaveAttributes"."ID";
 
 
 --
 -- Name: TransactionSaveStatus; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionSaveStatus" (
+CREATE TABLE "TransactionSaveStatus" (
     "ID" bigint NOT NULL,
     "TransactionSaveID" bigint,
     "Status" integer
 );
 
 
-ALTER TABLE public."TransactionSaveStatus" OWNER TO postgres;
+ALTER TABLE "TransactionSaveStatus" OWNER TO postgres;
 
 --
 -- Name: TransactionSaveStatus_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionSaveStatus_ID_seq"
+CREATE SEQUENCE "TransactionSaveStatus_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5882,20 +5882,20 @@ CREATE SEQUENCE public."TransactionSaveStatus_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionSaveStatus_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionSaveStatus_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionSaveStatus_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionSaveStatus_ID_seq" OWNED BY public."TransactionSaveStatus"."ID";
+ALTER SEQUENCE "TransactionSaveStatus_ID_seq" OWNED BY "TransactionSaveStatus"."ID";
 
 
 --
 -- Name: TransactionSave_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionSave_ID_seq"
+CREATE SEQUENCE "TransactionSave_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5903,20 +5903,20 @@ CREATE SEQUENCE public."TransactionSave_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionSave_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionSave_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionSave_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionSave_ID_seq" OWNED BY public."TransactionSave"."ID";
+ALTER SEQUENCE "TransactionSave_ID_seq" OWNED BY "TransactionSave"."ID";
 
 
 --
 -- Name: TransactionType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TransactionType" (
+CREATE TABLE "TransactionType" (
     "ID" bigint NOT NULL,
     "Description" character varying(255),
     "CommonDescription" character varying(50),
@@ -5925,13 +5925,13 @@ CREATE TABLE public."TransactionType" (
 );
 
 
-ALTER TABLE public."TransactionType" OWNER TO postgres;
+ALTER TABLE "TransactionType" OWNER TO postgres;
 
 --
 -- Name: TransactionType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TransactionType_ID_seq"
+CREATE SEQUENCE "TransactionType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5939,20 +5939,20 @@ CREATE SEQUENCE public."TransactionType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TransactionType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TransactionType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TransactionType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TransactionType_ID_seq" OWNED BY public."TransactionType"."ID";
+ALTER SEQUENCE "TransactionType_ID_seq" OWNED BY "TransactionType"."ID";
 
 
 --
 -- Name: TriggerWebhook; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."TriggerWebhook" (
+CREATE TABLE "TriggerWebhook" (
     "ID" bigint NOT NULL,
     "ReferenceNumber" character varying(120),
     "JsonPayload" text,
@@ -5961,13 +5961,13 @@ CREATE TABLE public."TriggerWebhook" (
 );
 
 
-ALTER TABLE public."TriggerWebhook" OWNER TO postgres;
+ALTER TABLE "TriggerWebhook" OWNER TO postgres;
 
 --
 -- Name: TriggerWebhook_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."TriggerWebhook_ID_seq"
+CREATE SEQUENCE "TriggerWebhook_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -5975,20 +5975,20 @@ CREATE SEQUENCE public."TriggerWebhook_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."TriggerWebhook_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "TriggerWebhook_ID_seq" OWNER TO postgres;
 
 --
 -- Name: TriggerWebhook_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."TriggerWebhook_ID_seq" OWNED BY public."TriggerWebhook"."ID";
+ALTER SEQUENCE "TriggerWebhook_ID_seq" OWNED BY "TriggerWebhook"."ID";
 
 
 --
 -- Name: UploadedFile; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."UploadedFile" (
+CREATE TABLE "UploadedFile" (
     "ID" bigint NOT NULL,
     "Filename" character varying(50),
     "MerchantID" bigint,
@@ -6009,13 +6009,13 @@ CREATE TABLE public."UploadedFile" (
 );
 
 
-ALTER TABLE public."UploadedFile" OWNER TO postgres;
+ALTER TABLE "UploadedFile" OWNER TO postgres;
 
 --
 -- Name: UploadedFileDetails; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."UploadedFileDetails" (
+CREATE TABLE "UploadedFileDetails" (
     "ID" bigint NOT NULL,
     "FileUploadID" bigint,
     "FileBodyDetails" text,
@@ -6024,13 +6024,13 @@ CREATE TABLE public."UploadedFileDetails" (
 );
 
 
-ALTER TABLE public."UploadedFileDetails" OWNER TO postgres;
+ALTER TABLE "UploadedFileDetails" OWNER TO postgres;
 
 --
 -- Name: UploadedFileDetailsLinkedAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."UploadedFileDetailsLinkedAccount" (
+CREATE TABLE "UploadedFileDetailsLinkedAccount" (
     "ID" bigint NOT NULL,
     "FileUploadID" bigint,
     "PersonLinkedAccountID" bigint,
@@ -6039,13 +6039,13 @@ CREATE TABLE public."UploadedFileDetailsLinkedAccount" (
 );
 
 
-ALTER TABLE public."UploadedFileDetailsLinkedAccount" OWNER TO postgres;
+ALTER TABLE "UploadedFileDetailsLinkedAccount" OWNER TO postgres;
 
 --
 -- Name: UploadedFileDetailsLinkedAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."UploadedFileDetailsLinkedAccount_ID_seq"
+CREATE SEQUENCE "UploadedFileDetailsLinkedAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6053,20 +6053,20 @@ CREATE SEQUENCE public."UploadedFileDetailsLinkedAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."UploadedFileDetailsLinkedAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "UploadedFileDetailsLinkedAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: UploadedFileDetailsLinkedAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."UploadedFileDetailsLinkedAccount_ID_seq" OWNED BY public."UploadedFileDetailsLinkedAccount"."ID";
+ALTER SEQUENCE "UploadedFileDetailsLinkedAccount_ID_seq" OWNED BY "UploadedFileDetailsLinkedAccount"."ID";
 
 
 --
 -- Name: UploadedFileDetails_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."UploadedFileDetails_ID_seq"
+CREATE SEQUENCE "UploadedFileDetails_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6074,20 +6074,20 @@ CREATE SEQUENCE public."UploadedFileDetails_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."UploadedFileDetails_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "UploadedFileDetails_ID_seq" OWNER TO postgres;
 
 --
 -- Name: UploadedFileDetails_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."UploadedFileDetails_ID_seq" OWNED BY public."UploadedFileDetails"."ID";
+ALTER SEQUENCE "UploadedFileDetails_ID_seq" OWNED BY "UploadedFileDetails"."ID";
 
 
 --
 -- Name: UploadedFile_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."UploadedFile_ID_seq"
+CREATE SEQUENCE "UploadedFile_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6095,20 +6095,20 @@ CREATE SEQUENCE public."UploadedFile_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."UploadedFile_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "UploadedFile_ID_seq" OWNER TO postgres;
 
 --
 -- Name: UploadedFile_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."UploadedFile_ID_seq" OWNED BY public."UploadedFile"."ID";
+ALTER SEQUENCE "UploadedFile_ID_seq" OWNED BY "UploadedFile"."ID";
 
 
 --
 -- Name: User; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."User" (
+CREATE TABLE "User" (
     "ID" bigint NOT NULL,
     "UserID" bigint,
     "UserCode" character varying(128),
@@ -6117,13 +6117,13 @@ CREATE TABLE public."User" (
 );
 
 
-ALTER TABLE public."User" OWNER TO postgres;
+ALTER TABLE "User" OWNER TO postgres;
 
 --
 -- Name: UserConfig; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."UserConfig" (
+CREATE TABLE "UserConfig" (
     "ID" bigint NOT NULL,
     "UserID" bigint,
     "Key" character varying(255),
@@ -6133,13 +6133,13 @@ CREATE TABLE public."UserConfig" (
 );
 
 
-ALTER TABLE public."UserConfig" OWNER TO postgres;
+ALTER TABLE "UserConfig" OWNER TO postgres;
 
 --
 -- Name: UserConfig_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."UserConfig_ID_seq"
+CREATE SEQUENCE "UserConfig_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6147,20 +6147,20 @@ CREATE SEQUENCE public."UserConfig_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."UserConfig_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "UserConfig_ID_seq" OWNER TO postgres;
 
 --
 -- Name: UserConfig_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."UserConfig_ID_seq" OWNED BY public."UserConfig"."ID";
+ALTER SEQUENCE "UserConfig_ID_seq" OWNED BY "UserConfig"."ID";
 
 
 --
 -- Name: User_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."User_ID_seq"
+CREATE SEQUENCE "User_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6168,32 +6168,32 @@ CREATE SEQUENCE public."User_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."User_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "User_ID_seq" OWNER TO postgres;
 
 --
 -- Name: User_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."User_ID_seq" OWNED BY public."User"."ID";
+ALTER SEQUENCE "User_ID_seq" OWNED BY "User"."ID";
 
 
 --
 -- Name: VerificationStatus; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."VerificationStatus" (
+CREATE TABLE "VerificationStatus" (
     "ID" bigint NOT NULL,
     "Description" character varying(200)
 );
 
 
-ALTER TABLE public."VerificationStatus" OWNER TO postgres;
+ALTER TABLE "VerificationStatus" OWNER TO postgres;
 
 --
 -- Name: VerificationStatus_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."VerificationStatus_ID_seq"
+CREATE SEQUENCE "VerificationStatus_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6201,20 +6201,20 @@ CREATE SEQUENCE public."VerificationStatus_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."VerificationStatus_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "VerificationStatus_ID_seq" OWNER TO postgres;
 
 --
 -- Name: VerificationStatus_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."VerificationStatus_ID_seq" OWNED BY public."VerificationStatus"."ID";
+ALTER SEQUENCE "VerificationStatus_ID_seq" OWNED BY "VerificationStatus"."ID";
 
 
 --
 -- Name: Wallet; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."Wallet" (
+CREATE TABLE "Wallet" (
     "ID" bigint NOT NULL,
     "WalletCode" character varying(50) NOT NULL,
     "PersonID" bigint,
@@ -6230,25 +6230,25 @@ CREATE TABLE public."Wallet" (
 );
 
 
-ALTER TABLE public."Wallet" OWNER TO postgres;
+ALTER TABLE "Wallet" OWNER TO postgres;
 
 --
 -- Name: WalletAccountType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletAccountType" (
+CREATE TABLE "WalletAccountType" (
     "ID" bigint NOT NULL,
     "Name" character varying(50)
 );
 
 
-ALTER TABLE public."WalletAccountType" OWNER TO postgres;
+ALTER TABLE "WalletAccountType" OWNER TO postgres;
 
 --
 -- Name: WalletAccountType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletAccountType_ID_seq"
+CREATE SEQUENCE "WalletAccountType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6256,20 +6256,20 @@ CREATE SEQUENCE public."WalletAccountType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletAccountType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletAccountType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletAccountType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletAccountType_ID_seq" OWNED BY public."WalletAccountType"."ID";
+ALTER SEQUENCE "WalletAccountType_ID_seq" OWNED BY "WalletAccountType"."ID";
 
 
 --
 -- Name: WalletBankAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletBankAccount" (
+CREATE TABLE "WalletBankAccount" (
     "ID" bigint NOT NULL,
     "WalletID" bigint,
     "Status" integer,
@@ -6282,13 +6282,13 @@ CREATE TABLE public."WalletBankAccount" (
 );
 
 
-ALTER TABLE public."WalletBankAccount" OWNER TO postgres;
+ALTER TABLE "WalletBankAccount" OWNER TO postgres;
 
 --
 -- Name: WalletBankAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletBankAccount_ID_seq"
+CREATE SEQUENCE "WalletBankAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6296,32 +6296,32 @@ CREATE SEQUENCE public."WalletBankAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletBankAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletBankAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletBankAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletBankAccount_ID_seq" OWNED BY public."WalletBankAccount"."ID";
+ALTER SEQUENCE "WalletBankAccount_ID_seq" OWNED BY "WalletBankAccount"."ID";
 
 
 --
 -- Name: WalletLinkedAccountType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletLinkedAccountType" (
+CREATE TABLE "WalletLinkedAccountType" (
     "ID" bigint NOT NULL,
     "Description" character varying(255)
 );
 
 
-ALTER TABLE public."WalletLinkedAccountType" OWNER TO postgres;
+ALTER TABLE "WalletLinkedAccountType" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedAccountType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletLinkedAccountType_ID_seq"
+CREATE SEQUENCE "WalletLinkedAccountType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6329,20 +6329,20 @@ CREATE SEQUENCE public."WalletLinkedAccountType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletLinkedAccountType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletLinkedAccountType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedAccountType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletLinkedAccountType_ID_seq" OWNED BY public."WalletLinkedAccountType"."ID";
+ALTER SEQUENCE "WalletLinkedAccountType_ID_seq" OWNED BY "WalletLinkedAccountType"."ID";
 
 
 --
 -- Name: WalletLinkedAccounts; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletLinkedAccounts" (
+CREATE TABLE "WalletLinkedAccounts" (
     "ID" bigint NOT NULL,
     "WalletID" bigint,
     "InstitutionID" bigint,
@@ -6353,13 +6353,13 @@ CREATE TABLE public."WalletLinkedAccounts" (
 );
 
 
-ALTER TABLE public."WalletLinkedAccounts" OWNER TO postgres;
+ALTER TABLE "WalletLinkedAccounts" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedAccounts_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletLinkedAccounts_ID_seq"
+CREATE SEQUENCE "WalletLinkedAccounts_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6367,20 +6367,20 @@ CREATE SEQUENCE public."WalletLinkedAccounts_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletLinkedAccounts_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletLinkedAccounts_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedAccounts_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletLinkedAccounts_ID_seq" OWNED BY public."WalletLinkedAccounts"."ID";
+ALTER SEQUENCE "WalletLinkedAccounts_ID_seq" OWNED BY "WalletLinkedAccounts"."ID";
 
 
 --
 -- Name: WalletLinkedBankAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletLinkedBankAccount" (
+CREATE TABLE "WalletLinkedBankAccount" (
     "ID" bigint NOT NULL,
     "BankAccountName" character varying(255),
     "BankAccountAlternateName" character varying(255),
@@ -6390,13 +6390,13 @@ CREATE TABLE public."WalletLinkedBankAccount" (
 );
 
 
-ALTER TABLE public."WalletLinkedBankAccount" OWNER TO postgres;
+ALTER TABLE "WalletLinkedBankAccount" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedBankAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletLinkedBankAccount_ID_seq"
+CREATE SEQUENCE "WalletLinkedBankAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6404,20 +6404,20 @@ CREATE SEQUENCE public."WalletLinkedBankAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletLinkedBankAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletLinkedBankAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedBankAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletLinkedBankAccount_ID_seq" OWNED BY public."WalletLinkedBankAccount"."ID";
+ALTER SEQUENCE "WalletLinkedBankAccount_ID_seq" OWNED BY "WalletLinkedBankAccount"."ID";
 
 
 --
 -- Name: WalletLinkedEloadAccount; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletLinkedEloadAccount" (
+CREATE TABLE "WalletLinkedEloadAccount" (
     "ID" bigint NOT NULL,
     "FirstName" character varying(100),
     "MiddleName" character varying(100),
@@ -6431,13 +6431,13 @@ CREATE TABLE public."WalletLinkedEloadAccount" (
 );
 
 
-ALTER TABLE public."WalletLinkedEloadAccount" OWNER TO postgres;
+ALTER TABLE "WalletLinkedEloadAccount" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedEloadAccount_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletLinkedEloadAccount_ID_seq"
+CREATE SEQUENCE "WalletLinkedEloadAccount_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6445,20 +6445,20 @@ CREATE SEQUENCE public."WalletLinkedEloadAccount_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletLinkedEloadAccount_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletLinkedEloadAccount_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletLinkedEloadAccount_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletLinkedEloadAccount_ID_seq" OWNED BY public."WalletLinkedEloadAccount"."ID";
+ALTER SEQUENCE "WalletLinkedEloadAccount_ID_seq" OWNED BY "WalletLinkedEloadAccount"."ID";
 
 
 --
 -- Name: WalletPermission; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletPermission" (
+CREATE TABLE "WalletPermission" (
     "ID" bigint NOT NULL,
     "Name" character varying(200),
     "Description" character varying(200),
@@ -6466,13 +6466,13 @@ CREATE TABLE public."WalletPermission" (
 );
 
 
-ALTER TABLE public."WalletPermission" OWNER TO postgres;
+ALTER TABLE "WalletPermission" OWNER TO postgres;
 
 --
 -- Name: WalletPermissionPerVerifyType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletPermissionPerVerifyType" (
+CREATE TABLE "WalletPermissionPerVerifyType" (
     "ID" bigint NOT NULL,
     "VerificationStatusID" bigint,
     "WalletPermissionID" bigint,
@@ -6480,13 +6480,13 @@ CREATE TABLE public."WalletPermissionPerVerifyType" (
 );
 
 
-ALTER TABLE public."WalletPermissionPerVerifyType" OWNER TO postgres;
+ALTER TABLE "WalletPermissionPerVerifyType" OWNER TO postgres;
 
 --
 -- Name: WalletPermissionPerVerifyType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletPermissionPerVerifyType_ID_seq"
+CREATE SEQUENCE "WalletPermissionPerVerifyType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6494,20 +6494,20 @@ CREATE SEQUENCE public."WalletPermissionPerVerifyType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletPermissionPerVerifyType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletPermissionPerVerifyType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletPermissionPerVerifyType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletPermissionPerVerifyType_ID_seq" OWNED BY public."WalletPermissionPerVerifyType"."ID";
+ALTER SEQUENCE "WalletPermissionPerVerifyType_ID_seq" OWNED BY "WalletPermissionPerVerifyType"."ID";
 
 
 --
 -- Name: WalletPermission_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletPermission_ID_seq"
+CREATE SEQUENCE "WalletPermission_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6515,32 +6515,32 @@ CREATE SEQUENCE public."WalletPermission_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletPermission_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletPermission_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletPermission_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletPermission_ID_seq" OWNED BY public."WalletPermission"."ID";
+ALTER SEQUENCE "WalletPermission_ID_seq" OWNED BY "WalletPermission"."ID";
 
 
 --
 -- Name: WalletScope; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletScope" (
+CREATE TABLE "WalletScope" (
     "ID" bigint NOT NULL,
     "Description" character varying(250)
 );
 
 
-ALTER TABLE public."WalletScope" OWNER TO postgres;
+ALTER TABLE "WalletScope" OWNER TO postgres;
 
 --
 -- Name: WalletScopePerType; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletScopePerType" (
+CREATE TABLE "WalletScopePerType" (
     "ID" bigint NOT NULL,
     "WalletScopeID" bigint,
     "WalletScopeRulesID" bigint,
@@ -6548,13 +6548,13 @@ CREATE TABLE public."WalletScopePerType" (
 );
 
 
-ALTER TABLE public."WalletScopePerType" OWNER TO postgres;
+ALTER TABLE "WalletScopePerType" OWNER TO postgres;
 
 --
 -- Name: WalletScopePerType_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletScopePerType_ID_seq"
+CREATE SEQUENCE "WalletScopePerType_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6562,33 +6562,33 @@ CREATE SEQUENCE public."WalletScopePerType_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletScopePerType_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletScopePerType_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletScopePerType_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletScopePerType_ID_seq" OWNED BY public."WalletScopePerType"."ID";
+ALTER SEQUENCE "WalletScopePerType_ID_seq" OWNED BY "WalletScopePerType"."ID";
 
 
 --
 -- Name: WalletScopeRules; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletScopeRules" (
+CREATE TABLE "WalletScopeRules" (
     "ID" bigint NOT NULL,
     "Name" character varying(250),
     "ScopeAmount" integer
 );
 
 
-ALTER TABLE public."WalletScopeRules" OWNER TO postgres;
+ALTER TABLE "WalletScopeRules" OWNER TO postgres;
 
 --
 -- Name: WalletScopeRules_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletScopeRules_ID_seq"
+CREATE SEQUENCE "WalletScopeRules_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6596,20 +6596,20 @@ CREATE SEQUENCE public."WalletScopeRules_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletScopeRules_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletScopeRules_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletScopeRules_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletScopeRules_ID_seq" OWNED BY public."WalletScopeRules"."ID";
+ALTER SEQUENCE "WalletScopeRules_ID_seq" OWNED BY "WalletScopeRules"."ID";
 
 
 --
 -- Name: WalletScope_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletScope_ID_seq"
+CREATE SEQUENCE "WalletScope_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6617,20 +6617,20 @@ CREATE SEQUENCE public."WalletScope_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletScope_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletScope_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletScope_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletScope_ID_seq" OWNED BY public."WalletScope"."ID";
+ALTER SEQUENCE "WalletScope_ID_seq" OWNED BY "WalletScope"."ID";
 
 
 --
 -- Name: WalletUserBiller; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletUserBiller" (
+CREATE TABLE "WalletUserBiller" (
     "ID" bigint NOT NULL,
     "WalletID" bigint,
     "BillerID" bigint,
@@ -6640,13 +6640,13 @@ CREATE TABLE public."WalletUserBiller" (
 );
 
 
-ALTER TABLE public."WalletUserBiller" OWNER TO postgres;
+ALTER TABLE "WalletUserBiller" OWNER TO postgres;
 
 --
 -- Name: WalletUserBiller_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletUserBiller_ID_seq"
+CREATE SEQUENCE "WalletUserBiller_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6654,20 +6654,20 @@ CREATE SEQUENCE public."WalletUserBiller_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletUserBiller_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletUserBiller_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletUserBiller_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletUserBiller_ID_seq" OWNED BY public."WalletUserBiller"."ID";
+ALTER SEQUENCE "WalletUserBiller_ID_seq" OWNED BY "WalletUserBiller"."ID";
 
 
 --
 -- Name: WalletUserSaveBiller; Type: TABLE; Schema: public; Owner: postgres
 --
 
-CREATE TABLE public."WalletUserSaveBiller" (
+CREATE TABLE "WalletUserSaveBiller" (
     "ID" bigint NOT NULL,
     "WalletUserBillerID" bigint,
     "Attribute" integer,
@@ -6675,13 +6675,13 @@ CREATE TABLE public."WalletUserSaveBiller" (
 );
 
 
-ALTER TABLE public."WalletUserSaveBiller" OWNER TO postgres;
+ALTER TABLE "WalletUserSaveBiller" OWNER TO postgres;
 
 --
 -- Name: WalletUserSaveBiller_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."WalletUserSaveBiller_ID_seq"
+CREATE SEQUENCE "WalletUserSaveBiller_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6689,20 +6689,20 @@ CREATE SEQUENCE public."WalletUserSaveBiller_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."WalletUserSaveBiller_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "WalletUserSaveBiller_ID_seq" OWNER TO postgres;
 
 --
 -- Name: WalletUserSaveBiller_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."WalletUserSaveBiller_ID_seq" OWNED BY public."WalletUserSaveBiller"."ID";
+ALTER SEQUENCE "WalletUserSaveBiller_ID_seq" OWNED BY "WalletUserSaveBiller"."ID";
 
 
 --
 -- Name: Wallet_ID_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public."Wallet_ID_seq"
+CREATE SEQUENCE "Wallet_ID_seq"
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6710,1294 +6710,1294 @@ CREATE SEQUENCE public."Wallet_ID_seq"
     CACHE 1;
 
 
-ALTER SEQUENCE public."Wallet_ID_seq" OWNER TO postgres;
+ALTER SEQUENCE "Wallet_ID_seq" OWNER TO postgres;
 
 --
 -- Name: Wallet_ID_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public."Wallet_ID_seq" OWNED BY public."Wallet"."ID";
+ALTER SEQUENCE "Wallet_ID_seq" OWNED BY "Wallet"."ID";
 
 
 --
 -- Name: AccountType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AccountType" ALTER COLUMN "ID" SET DEFAULT nextval('public."AccountType_ID_seq"'::regclass);
+ALTER TABLE ONLY "AccountType" ALTER COLUMN "ID" SET DEFAULT nextval('"AccountType_ID_seq"'::regclass);
 
 
 --
 -- Name: AdditiveFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AdditiveFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."AdditiveFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "AdditiveFee" ALTER COLUMN "ID" SET DEFAULT nextval('"AdditiveFee_ID_seq"'::regclass);
 
 
 --
 -- Name: Aggregator ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Aggregator" ALTER COLUMN "ID" SET DEFAULT nextval('public."Aggregator_ID_seq"'::regclass);
+ALTER TABLE ONLY "Aggregator" ALTER COLUMN "ID" SET DEFAULT nextval('"Aggregator_ID_seq"'::regclass);
 
 
 --
 -- Name: AggregatorInquiry ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorInquiry" ALTER COLUMN "ID" SET DEFAULT nextval('public."AggregatorInquiry_ID_seq"'::regclass);
+ALTER TABLE ONLY "AggregatorInquiry" ALTER COLUMN "ID" SET DEFAULT nextval('"AggregatorInquiry_ID_seq"'::regclass);
 
 
 --
 -- Name: AggregatorTrails ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorTrails" ALTER COLUMN "ID" SET DEFAULT nextval('public."AggregatorTrails_ID_seq"'::regclass);
+ALTER TABLE ONLY "AggregatorTrails" ALTER COLUMN "ID" SET DEFAULT nextval('"AggregatorTrails_ID_seq"'::regclass);
 
 
 --
 -- Name: AggregatorType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorType" ALTER COLUMN "ID" SET DEFAULT nextval('public."AggregatorType_ID_seq"'::regclass);
+ALTER TABLE ONLY "AggregatorType" ALTER COLUMN "ID" SET DEFAULT nextval('"AggregatorType_ID_seq"'::regclass);
 
 
 --
 -- Name: AggregatorWallet ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorWallet" ALTER COLUMN "ID" SET DEFAULT nextval('public."AggregatorWallet_ID_seq"'::regclass);
+ALTER TABLE ONLY "AggregatorWallet" ALTER COLUMN "ID" SET DEFAULT nextval('"AggregatorWallet_ID_seq"'::regclass);
 
 
 --
 -- Name: Aggregator_AggregatorType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Aggregator_AggregatorType" ALTER COLUMN "ID" SET DEFAULT nextval('public."Aggregator_AggregatorType_ID_seq"'::regclass);
+ALTER TABLE ONLY "Aggregator_AggregatorType" ALTER COLUMN "ID" SET DEFAULT nextval('"Aggregator_AggregatorType_ID_seq"'::regclass);
 
 
 --
 -- Name: AppConfig ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AppConfig" ALTER COLUMN "ID" SET DEFAULT nextval('public."AppConfig_ID_seq"'::regclass);
+ALTER TABLE ONLY "AppConfig" ALTER COLUMN "ID" SET DEFAULT nextval('"AppConfig_ID_seq"'::regclass);
 
 
 --
 -- Name: Application ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Application" ALTER COLUMN "ID" SET DEFAULT nextval('public."Application_ID_seq"'::regclass);
+ALTER TABLE ONLY "Application" ALTER COLUMN "ID" SET DEFAULT nextval('"Application_ID_seq"'::regclass);
 
 
 --
 -- Name: ApplicationKey ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationKey" ALTER COLUMN "ID" SET DEFAULT nextval('public."ApplicationKey_ID_seq"'::regclass);
+ALTER TABLE ONLY "ApplicationKey" ALTER COLUMN "ID" SET DEFAULT nextval('"ApplicationKey_ID_seq"'::regclass);
 
 
 --
 -- Name: ApplicationLogs ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationLogs" ALTER COLUMN "ID" SET DEFAULT nextval('public."ApplicationLogs_ID_seq"'::regclass);
+ALTER TABLE ONLY "ApplicationLogs" ALTER COLUMN "ID" SET DEFAULT nextval('"ApplicationLogs_ID_seq"'::regclass);
 
 
 --
 -- Name: ApplicationOSVersion ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationOSVersion" ALTER COLUMN "ID" SET DEFAULT nextval('public."ApplicationOSVersion_ID_seq"'::regclass);
+ALTER TABLE ONLY "ApplicationOSVersion" ALTER COLUMN "ID" SET DEFAULT nextval('"ApplicationOSVersion_ID_seq"'::regclass);
 
 
 --
 -- Name: ApplicationTransactionFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."ApplicationTransactionFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "ApplicationTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('"ApplicationTransactionFee_ID_seq"'::regclass);
 
 
 --
 -- Name: BancnetCancellationCode ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetCancellationCode" ALTER COLUMN "ID" SET DEFAULT nextval('public."BancnetCancellationCode_ID_seq"'::regclass);
+ALTER TABLE ONLY "BancnetCancellationCode" ALTER COLUMN "ID" SET DEFAULT nextval('"BancnetCancellationCode_ID_seq"'::regclass);
 
 
 --
 -- Name: BancnetFI ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetFI" ALTER COLUMN "ID" SET DEFAULT nextval('public."BancnetFI_ID_seq"'::regclass);
+ALTER TABLE ONLY "BancnetFI" ALTER COLUMN "ID" SET DEFAULT nextval('"BancnetFI_ID_seq"'::regclass);
 
 
 --
 -- Name: BancnetISO20022Message ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetISO20022Message" ALTER COLUMN "ID" SET DEFAULT nextval('public."BancnetISO20022Message_ID_seq"'::regclass);
+ALTER TABLE ONLY "BancnetISO20022Message" ALTER COLUMN "ID" SET DEFAULT nextval('"BancnetISO20022Message_ID_seq"'::regclass);
 
 
 --
 -- Name: BancnetProprietaryCode ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetProprietaryCode" ALTER COLUMN "ID" SET DEFAULT nextval('public."BancnetProprietaryCode_ID_seq"'::regclass);
+ALTER TABLE ONLY "BancnetProprietaryCode" ALTER COLUMN "ID" SET DEFAULT nextval('"BancnetProprietaryCode_ID_seq"'::regclass);
 
 
 --
 -- Name: BankTypes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BankTypes" ALTER COLUMN "ID" SET DEFAULT nextval('public."BankTypes_ID_seq"'::regclass);
+ALTER TABLE ONLY "BankTypes" ALTER COLUMN "ID" SET DEFAULT nextval('"BankTypes_ID_seq"'::regclass);
 
 
 --
 -- Name: Biller ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Biller" ALTER COLUMN "ID" SET DEFAULT nextval('public."Biller_ID_seq"'::regclass);
+ALTER TABLE ONLY "Biller" ALTER COLUMN "ID" SET DEFAULT nextval('"Biller_ID_seq"'::regclass);
 
 
 --
 -- Name: BillerAttributeOption ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributeOption" ALTER COLUMN "ID" SET DEFAULT nextval('public."BillerAttributeOption_ID_seq"'::regclass);
+ALTER TABLE ONLY "BillerAttributeOption" ALTER COLUMN "ID" SET DEFAULT nextval('"BillerAttributeOption_ID_seq"'::regclass);
 
 
 --
 -- Name: BillerAttributeRules ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributeRules" ALTER COLUMN "ID" SET DEFAULT nextval('public."BillerAttributeRules_ID_seq"'::regclass);
+ALTER TABLE ONLY "BillerAttributeRules" ALTER COLUMN "ID" SET DEFAULT nextval('"BillerAttributeRules_ID_seq"'::regclass);
 
 
 --
 -- Name: BillerAttributes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('public."BillerAttributes_ID_seq"'::regclass);
+ALTER TABLE ONLY "BillerAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('"BillerAttributes_ID_seq"'::regclass);
 
 
 --
 -- Name: BillerCatery ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerCatery" ALTER COLUMN "ID" SET DEFAULT nextval('public."BillerCatery_ID_seq"'::regclass);
+ALTER TABLE ONLY "BillerCatery" ALTER COLUMN "ID" SET DEFAULT nextval('"BillerCatery_ID_seq"'::regclass);
 
 
 --
 -- Name: Brand ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Brand" ALTER COLUMN "ID" SET DEFAULT nextval('public."Brand_ID_seq"'::regclass);
+ALTER TABLE ONLY "Brand" ALTER COLUMN "ID" SET DEFAULT nextval('"Brand_ID_seq"'::regclass);
 
 
 --
 -- Name: BrandAttributeOption ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandAttributeOption" ALTER COLUMN "ID" SET DEFAULT nextval('public."BrandAttributeOption_ID_seq"'::regclass);
+ALTER TABLE ONLY "BrandAttributeOption" ALTER COLUMN "ID" SET DEFAULT nextval('"BrandAttributeOption_ID_seq"'::regclass);
 
 
 --
 -- Name: BrandAttributes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('public."BrandAttributes_ID_seq"'::regclass);
+ALTER TABLE ONLY "BrandAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('"BrandAttributes_ID_seq"'::regclass);
 
 
 --
 -- Name: BrandCatery ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandCatery" ALTER COLUMN "ID" SET DEFAULT nextval('public."BrandCatery_ID_seq"'::regclass);
+ALTER TABLE ONLY "BrandCatery" ALTER COLUMN "ID" SET DEFAULT nextval('"BrandCatery_ID_seq"'::regclass);
 
 
 --
 -- Name: BrandRevenue ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandRevenue" ALTER COLUMN "ID" SET DEFAULT nextval('public."BrandRevenue_ID_seq"'::regclass);
+ALTER TABLE ONLY "BrandRevenue" ALTER COLUMN "ID" SET DEFAULT nextval('"BrandRevenue_ID_seq"'::regclass);
 
 
 --
 -- Name: BrandType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandType" ALTER COLUMN "ID" SET DEFAULT nextval('public."BrandType_ID_seq"'::regclass);
+ALTER TABLE ONLY "BrandType" ALTER COLUMN "ID" SET DEFAULT nextval('"BrandType_ID_seq"'::regclass);
 
 
 --
 -- Name: BusinessRule ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessRule" ALTER COLUMN "ID" SET DEFAULT nextval('public."BusinessRule_ID_seq"'::regclass);
+ALTER TABLE ONLY "BusinessRule" ALTER COLUMN "ID" SET DEFAULT nextval('"BusinessRule_ID_seq"'::regclass);
 
 
 --
 -- Name: BusinessRulePerMerchantType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessRulePerMerchantType" ALTER COLUMN "ID" SET DEFAULT nextval('public."BusinessRulePerMerchantType_ID_seq"'::regclass);
+ALTER TABLE ONLY "BusinessRulePerMerchantType" ALTER COLUMN "ID" SET DEFAULT nextval('"BusinessRulePerMerchantType_ID_seq"'::regclass);
 
 
 --
 -- Name: BusinessType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessType" ALTER COLUMN "ID" SET DEFAULT nextval('public."BusinessType_ID_seq"'::regclass);
+ALTER TABLE ONLY "BusinessType" ALTER COLUMN "ID" SET DEFAULT nextval('"BusinessType_ID_seq"'::regclass);
 
 
 --
 -- Name: CheckOut ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CheckOut" ALTER COLUMN "ID" SET DEFAULT nextval('public."CheckOut_ID_seq"'::regclass);
+ALTER TABLE ONLY "CheckOut" ALTER COLUMN "ID" SET DEFAULT nextval('"CheckOut_ID_seq"'::regclass);
 
 
 --
 -- Name: City ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."City" ALTER COLUMN "ID" SET DEFAULT nextval('public."City_ID_seq"'::regclass);
+ALTER TABLE ONLY "City" ALTER COLUMN "ID" SET DEFAULT nextval('"City_ID_seq"'::regclass);
 
 
 --
 -- Name: Config ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Config" ALTER COLUMN "ID" SET DEFAULT nextval('public."Config_ID_seq"'::regclass);
+ALTER TABLE ONLY "Config" ALTER COLUMN "ID" SET DEFAULT nextval('"Config_ID_seq"'::regclass);
 
 
 --
 -- Name: ContactOption ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ContactOption" ALTER COLUMN "ID" SET DEFAULT nextval('public."ContactOption_ID_seq"'::regclass);
+ALTER TABLE ONLY "ContactOption" ALTER COLUMN "ID" SET DEFAULT nextval('"ContactOption_ID_seq"'::regclass);
 
 
 --
 -- Name: CoopDeposit ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CoopDeposit" ALTER COLUMN "ID" SET DEFAULT nextval('public."CoopDeposit_ID_seq"'::regclass);
+ALTER TABLE ONLY "CoopDeposit" ALTER COLUMN "ID" SET DEFAULT nextval('"CoopDeposit_ID_seq"'::regclass);
 
 
 --
 -- Name: Country ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Country" ALTER COLUMN "ID" SET DEFAULT nextval('public."Country_ID_seq"'::regclass);
+ALTER TABLE ONLY "Country" ALTER COLUMN "ID" SET DEFAULT nextval('"Country_ID_seq"'::regclass);
 
 
 --
 -- Name: CustomReport ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CustomReport" ALTER COLUMN "ID" SET DEFAULT nextval('public."CustomReport_ID_seq"'::regclass);
+ALTER TABLE ONLY "CustomReport" ALTER COLUMN "ID" SET DEFAULT nextval('"CustomReport_ID_seq"'::regclass);
 
 
 --
 -- Name: DeviceType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."DeviceType" ALTER COLUMN "ID" SET DEFAULT nextval('public."DeviceType_ID_seq"'::regclass);
+ALTER TABLE ONLY "DeviceType" ALTER COLUMN "ID" SET DEFAULT nextval('"DeviceType_ID_seq"'::regclass);
 
 
 --
 -- Name: EasyPadalaMessageQueue ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EasyPadalaMessageQueue" ALTER COLUMN "ID" SET DEFAULT nextval('public."EasyPadalaMessageQueue_ID_seq"'::regclass);
+ALTER TABLE ONLY "EasyPadalaMessageQueue" ALTER COLUMN "ID" SET DEFAULT nextval('"EasyPadalaMessageQueue_ID_seq"'::regclass);
 
 
 --
 -- Name: EloadProvider ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EloadProvider" ALTER COLUMN "ID" SET DEFAULT nextval('public."EloadProvider_ID_seq"'::regclass);
+ALTER TABLE ONLY "EloadProvider" ALTER COLUMN "ID" SET DEFAULT nextval('"EloadProvider_ID_seq"'::regclass);
 
 
 --
 -- Name: EloadProviderPrefixes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EloadProviderPrefixes" ALTER COLUMN "ID" SET DEFAULT nextval('public."EloadProviderPrefixes_ID_seq"'::regclass);
+ALTER TABLE ONLY "EloadProviderPrefixes" ALTER COLUMN "ID" SET DEFAULT nextval('"EloadProviderPrefixes_ID_seq"'::regclass);
 
 
 --
 -- Name: ErrorTable ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ErrorTable" ALTER COLUMN "ID" SET DEFAULT nextval('public."ErrorTable_ID_seq"'::regclass);
+ALTER TABLE ONLY "ErrorTable" ALTER COLUMN "ID" SET DEFAULT nextval('"ErrorTable_ID_seq"'::regclass);
 
 
 --
 -- Name: ExternalAccountType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ExternalAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('public."ExternalAccountType_ID_seq"'::regclass);
+ALTER TABLE ONLY "ExternalAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('"ExternalAccountType_ID_seq"'::regclass);
 
 
 --
 -- Name: ExternalPersonLinkedAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ExternalPersonLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."ExternalPersonLinkedAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "ExternalPersonLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"ExternalPersonLinkedAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: FundSourceType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."FundSourceType" ALTER COLUMN "ID" SET DEFAULT nextval('public."FundSourceType_ID_seq"'::regclass);
+ALTER TABLE ONLY "FundSourceType" ALTER COLUMN "ID" SET DEFAULT nextval('"FundSourceType_ID_seq"'::regclass);
 
 
 --
 -- Name: Identification ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Identification" ALTER COLUMN "ID" SET DEFAULT nextval('public."Identification_ID_seq"'::regclass);
+ALTER TABLE ONLY "Identification" ALTER COLUMN "ID" SET DEFAULT nextval('"Identification_ID_seq"'::regclass);
 
 
 --
 -- Name: Industry ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Industry" ALTER COLUMN "ID" SET DEFAULT nextval('public."Industry_ID_seq"'::regclass);
+ALTER TABLE ONLY "Industry" ALTER COLUMN "ID" SET DEFAULT nextval('"Industry_ID_seq"'::regclass);
 
 
 --
 -- Name: InstaPayTransactionLogs ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstaPayTransactionLogs" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstaPayTransactionLogs_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstaPayTransactionLogs" ALTER COLUMN "ID" SET DEFAULT nextval('"InstaPayTransactionLogs_ID_seq"'::regclass);
 
 
 --
 -- Name: Institution ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Institution" ALTER COLUMN "ID" SET DEFAULT nextval('public."Institution_ID_seq"'::regclass);
+ALTER TABLE ONLY "Institution" ALTER COLUMN "ID" SET DEFAULT nextval('"Institution_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionAccountType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionAccountType_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionAccountType_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionAcronym ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAcronym" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionAcronym_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionAcronym" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionAcronym_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionAggregator ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAggregator" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionAggregator_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionAggregator" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionAggregator_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionAggregatorFeeDividend ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAggregatorFeeDividend" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionAggregatorFeeDividend_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionAggregatorFeeDividend" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionAggregatorFeeDividend_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionQRPh ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionQRPh" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionQRPh_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionQRPh" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionQRPh_ID_seq"'::regclass);
 
 
 --
 -- Name: InstitutionType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionType" ALTER COLUMN "ID" SET DEFAULT nextval('public."InstitutionType_ID_seq"'::regclass);
+ALTER TABLE ONLY "InstitutionType" ALTER COLUMN "ID" SET DEFAULT nextval('"InstitutionType_ID_seq"'::regclass);
 
 
 --
 -- Name: KYCPerson ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPerson" ALTER COLUMN "ID" SET DEFAULT nextval('public."KYCPerson_ID_seq"'::regclass);
+ALTER TABLE ONLY "KYCPerson" ALTER COLUMN "ID" SET DEFAULT nextval('"KYCPerson_ID_seq"'::regclass);
 
 
 --
 -- Name: KYCPersonAddress ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPersonAddress" ALTER COLUMN "ID" SET DEFAULT nextval('public."KYCPersonAddress_ID_seq"'::regclass);
+ALTER TABLE ONLY "KYCPersonAddress" ALTER COLUMN "ID" SET DEFAULT nextval('"KYCPersonAddress_ID_seq"'::regclass);
 
 
 --
 -- Name: KYCPersonContact ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPersonContact" ALTER COLUMN "ID" SET DEFAULT nextval('public."KYCPersonContact_ID_seq"'::regclass);
+ALTER TABLE ONLY "KYCPersonContact" ALTER COLUMN "ID" SET DEFAULT nextval('"KYCPersonContact_ID_seq"'::regclass);
 
 
 --
 -- Name: Ledger ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Ledger" ALTER COLUMN "ID" SET DEFAULT nextval('public."Ledger_ID_seq"'::regclass);
+ALTER TABLE ONLY "Ledger" ALTER COLUMN "ID" SET DEFAULT nextval('"Ledger_ID_seq"'::regclass);
 
 
 --
 -- Name: LinkedAccountCatery ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."LinkedAccountCatery" ALTER COLUMN "ID" SET DEFAULT nextval('public."LinkedAccountCatery_ID_seq"'::regclass);
+ALTER TABLE ONLY "LinkedAccountCatery" ALTER COLUMN "ID" SET DEFAULT nextval('"LinkedAccountCatery_ID_seq"'::regclass);
 
 
 --
 -- Name: Menu ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Menu" ALTER COLUMN "ID" SET DEFAULT nextval('public."Menu_ID_seq"'::regclass);
+ALTER TABLE ONLY "Menu" ALTER COLUMN "ID" SET DEFAULT nextval('"Menu_ID_seq"'::regclass);
 
 
 --
 -- Name: MenuPermission ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MenuPermission" ALTER COLUMN "ID" SET DEFAULT nextval('public."MenuPermission_ID_seq"'::regclass);
+ALTER TABLE ONLY "MenuPermission" ALTER COLUMN "ID" SET DEFAULT nextval('"MenuPermission_ID_seq"'::regclass);
 
 
 --
 -- Name: Merchant ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Merchant" ALTER COLUMN "ID" SET DEFAULT nextval('public."Merchant_ID_seq"'::regclass);
+ALTER TABLE ONLY "Merchant" ALTER COLUMN "ID" SET DEFAULT nextval('"Merchant_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantAdditionalInformation ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantAdditionalInformation" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantAdditionalInformation_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantAdditionalInformation" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantAdditionalInformation_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantApiCredential ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantApiCredential" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantApiCredential_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantApiCredential" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantApiCredential_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantAuthorizedPerson ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantAuthorizedPerson" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantAuthorizedPerson_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantAuthorizedPerson" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantAuthorizedPerson_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantBiller ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBiller" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantBiller_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantBiller" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantBiller_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantBranding ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBranding" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantBranding_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantBranding" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantBranding_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantBusinessRule ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBusinessRule" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantBusinessRule_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantBusinessRule" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantBusinessRule_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantCooperative ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantCooperative" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantCooperative_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantCooperative" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantCooperative_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantInfo ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantInfo" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantInfo_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantInfo" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantInfo_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantInstitution ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantInstitution" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantInstitution_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantInstitution" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantInstitution_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantIntegration ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantIntegration" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantIntegration_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantIntegration" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantIntegration_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantMDR ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantMDR" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantMDR_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantMDR" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantMDR_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantMDRRule ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantMDRRule" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantMDRRule_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantMDRRule" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantMDRRule_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantPayoutBank ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantPayoutBank" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantPayoutBank_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantPayoutBank" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantPayoutBank_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantRequirement ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantRequirement" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantRequirement_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantRequirement" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantRequirement_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantRequirementPerBusinessType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantRequirementPerBusinessType" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantRequirementPerBusinessType_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantRequirementPerBusinessType" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantRequirementPerBusinessType_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantSubmittedRequirement ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantSubmittedRequirement" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantSubmittedRequirement_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantSubmittedRequirement" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantSubmittedRequirement_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantTransactionFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantTransactionFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantTransactionFee_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantTransactionPermission ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantTransactionPermission" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantTransactionPermission_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantTransactionPermission" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantTransactionPermission_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantType" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantType_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantType" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantType_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantUser ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantUser" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantUser_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantUser" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantUser_ID_seq"'::regclass);
 
 
 --
 -- Name: MerchantWallet ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantWallet" ALTER COLUMN "ID" SET DEFAULT nextval('public."MerchantWallet_ID_seq"'::regclass);
+ALTER TABLE ONLY "MerchantWallet" ALTER COLUMN "ID" SET DEFAULT nextval('"MerchantWallet_ID_seq"'::regclass);
 
 
 --
 -- Name: MigratedAccounts ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MigratedAccounts" ALTER COLUMN "ID" SET DEFAULT nextval('public."MigratedAccounts_ID_seq"'::regclass);
+ALTER TABLE ONLY "MigratedAccounts" ALTER COLUMN "ID" SET DEFAULT nextval('"MigratedAccounts_ID_seq"'::regclass);
 
 
 --
 -- Name: NatureOfWork ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."NatureOfWork" ALTER COLUMN "ID" SET DEFAULT nextval('public."NatureOfWork_ID_seq"'::regclass);
+ALTER TABLE ONLY "NatureOfWork" ALTER COLUMN "ID" SET DEFAULT nextval('"NatureOfWork_ID_seq"'::regclass);
 
 
 --
 -- Name: Navigation ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Navigation" ALTER COLUMN "ID" SET DEFAULT nextval('public."Navigation_ID_seq"'::regclass);
+ALTER TABLE ONLY "Navigation" ALTER COLUMN "ID" SET DEFAULT nextval('"Navigation_ID_seq"'::regclass);
 
 
 --
 -- Name: Notifcation ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Notifcation" ALTER COLUMN "ID" SET DEFAULT nextval('public."Notifcation_ID_seq"'::regclass);
+ALTER TABLE ONLY "Notifcation" ALTER COLUMN "ID" SET DEFAULT nextval('"Notifcation_ID_seq"'::regclass);
 
 
 --
 -- Name: OTCInstruction ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OTCInstruction" ALTER COLUMN "ID" SET DEFAULT nextval('public."OTCInstruction_ID_seq"'::regclass);
+ALTER TABLE ONLY "OTCInstruction" ALTER COLUMN "ID" SET DEFAULT nextval('"OTCInstruction_ID_seq"'::regclass);
 
 
 --
 -- Name: OTP ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OTP" ALTER COLUMN "ID" SET DEFAULT nextval('public."OTP_ID_seq"'::regclass);
+ALTER TABLE ONLY "OTP" ALTER COLUMN "ID" SET DEFAULT nextval('"OTP_ID_seq"'::regclass);
 
 
 --
 -- Name: OverTheCounter ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OverTheCounter" ALTER COLUMN "ID" SET DEFAULT nextval('public."OverTheCounter_ID_seq"'::regclass);
+ALTER TABLE ONLY "OverTheCounter" ALTER COLUMN "ID" SET DEFAULT nextval('"OverTheCounter_ID_seq"'::regclass);
 
 
 --
 -- Name: ParticipantBankTypes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantBankTypes" ALTER COLUMN "ID" SET DEFAULT nextval('public."ParticipantBankTypes_ID_seq"'::regclass);
+ALTER TABLE ONLY "ParticipantBankTypes" ALTER COLUMN "ID" SET DEFAULT nextval('"ParticipantBankTypes_ID_seq"'::regclass);
 
 
 --
 -- Name: ParticipantBanks ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantBanks" ALTER COLUMN "ID" SET DEFAULT nextval('public."ParticipantBanks_ID_seq"'::regclass);
+ALTER TABLE ONLY "ParticipantBanks" ALTER COLUMN "ID" SET DEFAULT nextval('"ParticipantBanks_ID_seq"'::regclass);
 
 
 --
 -- Name: ParticipantCategory ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantCategory" ALTER COLUMN "ID" SET DEFAULT nextval('public."ParticipantCategory_ID_seq"'::regclass);
+ALTER TABLE ONLY "ParticipantCategory" ALTER COLUMN "ID" SET DEFAULT nextval('"ParticipantCategory_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymeAccountStatus ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeAccountStatus" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymeAccountStatus_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymeAccountStatus" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymeAccountStatus_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymeBankAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymeBankAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymeBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymeBankAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymeLink ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLink" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymeLink_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymeLink" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymeLink_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymeLinkPurpose ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLinkPurpose" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymeLinkPurpose_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymeLinkPurpose" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymeLinkPurpose_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymeLinkTransactionData ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLinkTransactionData" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymeLinkTransactionData_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymeLinkTransactionData" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymeLinkTransactionData_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymePaymentCategory ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentCategory" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymePaymentCategory_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymePaymentCategory" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymePaymentCategory_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymePaymentCategoryFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentCategoryFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymePaymentCategoryFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymePaymentCategoryFee" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymePaymentCategoryFee_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymePaymentMethod ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentMethod" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymePaymentMethod_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymePaymentMethod" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymePaymentMethod_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymentCategory ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentCategory" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymentCategory_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymentCategory" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymentCategory_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymentMethod ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentMethod" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymentMethod_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymentMethod" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymentMethod_ID_seq"'::regclass);
 
 
 --
 -- Name: PaymentMethodCategoryFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentMethodCategoryFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."PaymentMethodCategoryFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "PaymentMethodCategoryFee" ALTER COLUMN "ID" SET DEFAULT nextval('"PaymentMethodCategoryFee_ID_seq"'::regclass);
 
 
 --
 -- Name: Person ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Person" ALTER COLUMN "ID" SET DEFAULT nextval('public."Person_ID_seq"'::regclass);
+ALTER TABLE ONLY "Person" ALTER COLUMN "ID" SET DEFAULT nextval('"Person_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonAAIRequestBody ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonAAIRequestBody_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonAAIRequestBody" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonAAIRequestBody_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonAAIRequestBody_Archive ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody_Archive" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonAAIRequestBody_Archive_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonAAIRequestBody_Archive" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonAAIRequestBody_Archive_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonAAIRequestBody_Backup20240220 ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody_Backup20240220" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonAAIRequestBody_Backup20240220_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonAAIRequestBody_Backup20240220" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonAAIRequestBody_Backup20240220_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonAddress ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAddress" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonAddress_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonAddress" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonAddress_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonApplication ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonApplication" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonApplication_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonApplication" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonApplication_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonCBSCode ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonCBSCode" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonCBSCode_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonCBSCode" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonCBSCode_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonContact ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonContact" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonContact_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonContact" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonContact_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonDevice ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonDevice" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonDevice_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonDevice" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonDevice_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonIdentification ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonIdentification" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonIdentification_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonIdentification" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonIdentification_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonIdentificationMedia ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonIdentificationMedia" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonIdentificationMedia_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonIdentificationMedia" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonIdentificationMedia_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonKey ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonKey" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonKey_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonKey" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonKey_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonLinkedAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonLinkedAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonLinkedAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonLinkedLoanAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonLinkedLoanAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonLinkedLoanAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonLinkedLoanAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonLinkedLoanAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonReferral ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonReferral" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonReferral_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonReferral" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonReferral_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonSettlementAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonSettlementAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonSettlementAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonSettlementAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonSettlementAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonTransactionType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonTransactionType" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonTransactionType_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonTransactionType" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonTransactionType_ID_seq"'::regclass);
 
 
 --
 -- Name: PersonWork ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonWork" ALTER COLUMN "ID" SET DEFAULT nextval('public."PersonWork_ID_seq"'::regclass);
+ALTER TABLE ONLY "PersonWork" ALTER COLUMN "ID" SET DEFAULT nextval('"PersonWork_ID_seq"'::regclass);
 
 
 --
 -- Name: Product ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Product" ALTER COLUMN "ID" SET DEFAULT nextval('public."Product_ID_seq"'::regclass);
+ALTER TABLE ONLY "Product" ALTER COLUMN "ID" SET DEFAULT nextval('"Product_ID_seq"'::regclass);
 
 
 --
 -- Name: ProductAggregator ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductAggregator" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProductAggregator_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProductAggregator" ALTER COLUMN "ID" SET DEFAULT nextval('"ProductAggregator_ID_seq"'::regclass);
 
 
 --
 -- Name: ProductCatery ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductCatery" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProductCatery_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProductCatery" ALTER COLUMN "ID" SET DEFAULT nextval('"ProductCatery_ID_seq"'::regclass);
 
 
 --
 -- Name: ProductDiscountRate ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductDiscountRate" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProductDiscountRate_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProductDiscountRate" ALTER COLUMN "ID" SET DEFAULT nextval('"ProductDiscountRate_ID_seq"'::regclass);
 
 
 --
 -- Name: ProductTransactionFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProductTransactionFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProductTransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('"ProductTransactionFee_ID_seq"'::regclass);
 
 
 --
 -- Name: ProductType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductType" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProductType_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProductType" ALTER COLUMN "ID" SET DEFAULT nextval('"ProductType_ID_seq"'::regclass);
 
 
 --
 -- Name: ProviderSelectType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderSelectType" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProviderSelectType_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProviderSelectType" ALTER COLUMN "ID" SET DEFAULT nextval('"ProviderSelectType_ID_seq"'::regclass);
 
 
 --
 -- Name: ProviderType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderType" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProviderType_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProviderType" ALTER COLUMN "ID" SET DEFAULT nextval('"ProviderType_ID_seq"'::regclass);
 
 
 --
 -- Name: ProviderTypeSelectModule ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderTypeSelectModule" ALTER COLUMN "ID" SET DEFAULT nextval('public."ProviderTypeSelectModule_ID_seq"'::regclass);
+ALTER TABLE ONLY "ProviderTypeSelectModule" ALTER COLUMN "ID" SET DEFAULT nextval('"ProviderTypeSelectModule_ID_seq"'::regclass);
 
 
 --
 -- Name: Province ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Province" ALTER COLUMN "ID" SET DEFAULT nextval('public."Province_ID_seq"'::regclass);
+ALTER TABLE ONLY "Province" ALTER COLUMN "ID" SET DEFAULT nextval('"Province_ID_seq"'::regclass);
 
 
 --
 -- Name: QRPHReferenceLabel ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."QRPHReferenceLabel" ALTER COLUMN "ID" SET DEFAULT nextval('public."QRPHReferenceLabel_ID_seq"'::regclass);
+ALTER TABLE ONLY "QRPHReferenceLabel" ALTER COLUMN "ID" SET DEFAULT nextval('"QRPHReferenceLabel_ID_seq"'::regclass);
 
 
 --
 -- Name: Region ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Region" ALTER COLUMN "ID" SET DEFAULT nextval('public."Region_ID_seq"'::regclass);
+ALTER TABLE ONLY "Region" ALTER COLUMN "ID" SET DEFAULT nextval('"Region_ID_seq"'::regclass);
 
 
 --
 -- Name: Role ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Role" ALTER COLUMN "ID" SET DEFAULT nextval('public."Role_ID_seq"'::regclass);
+ALTER TABLE ONLY "Role" ALTER COLUMN "ID" SET DEFAULT nextval('"Role_ID_seq"'::regclass);
 
 
 --
 -- Name: SenderReceiverType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SenderReceiverType" ALTER COLUMN "ID" SET DEFAULT nextval('public."SenderReceiverType_ID_seq"'::regclass);
+ALTER TABLE ONLY "SenderReceiverType" ALTER COLUMN "ID" SET DEFAULT nextval('"SenderReceiverType_ID_seq"'::regclass);
 
 
 --
 -- Name: SettlementBank ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SettlementBank" ALTER COLUMN "ID" SET DEFAULT nextval('public."SettlementBank_ID_seq"'::regclass);
+ALTER TABLE ONLY "SettlementBank" ALTER COLUMN "ID" SET DEFAULT nextval('"SettlementBank_ID_seq"'::regclass);
 
 
 --
 -- Name: SourceOfIncome ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SourceOfIncome" ALTER COLUMN "ID" SET DEFAULT nextval('public."SourceOfIncome_ID_seq"'::regclass);
+ALTER TABLE ONLY "SourceOfIncome" ALTER COLUMN "ID" SET DEFAULT nextval('"SourceOfIncome_ID_seq"'::regclass);
 
 
 --
 -- Name: Tender ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Tender" ALTER COLUMN "ID" SET DEFAULT nextval('public."Tender_ID_seq"'::regclass);
+ALTER TABLE ONLY "Tender" ALTER COLUMN "ID" SET DEFAULT nextval('"Tender_ID_seq"'::regclass);
 
 
 --
 -- Name: ThirdPartyCost ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ThirdPartyCost" ALTER COLUMN "ID" SET DEFAULT nextval('public."ThirdPartyCost_ID_seq"'::regclass);
+ALTER TABLE ONLY "ThirdPartyCost" ALTER COLUMN "ID" SET DEFAULT nextval('"ThirdPartyCost_ID_seq"'::regclass);
 
 
 --
 -- Name: Token ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Token" ALTER COLUMN "ID" SET DEFAULT nextval('public."Token_ID_seq"'::regclass);
+ALTER TABLE ONLY "Token" ALTER COLUMN "ID" SET DEFAULT nextval('"Token_ID_seq"'::regclass);
 
 
 --
 -- Name: TokenThirdParty ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TokenThirdParty" ALTER COLUMN "ID" SET DEFAULT nextval('public."TokenThirdParty_ID_seq"'::regclass);
+ALTER TABLE ONLY "TokenThirdParty" ALTER COLUMN "ID" SET DEFAULT nextval('"TokenThirdParty_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionCategory ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCategory" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionCategory_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionCategory" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionCategory_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionCode ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCode" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionCode_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionCode" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionCode_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionCodeDetail ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCodeDetail" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionCodeDetail_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionCodeDetail" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionCodeDetail_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionCodeFeeTPAY ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCodeFeeTPAY" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionCodeFeeTPAY_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionCodeFeeTPAY" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionCodeFeeTPAY_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionDetailBillsPayment ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailBillsPayment" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionDetailBillsPayment_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionDetailBillsPayment" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionDetailBillsPayment_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionDetailPayment ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailPayment" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionDetailPayment_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionDetailPayment" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionDetailPayment_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionDetails ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetails" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionDetails_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionDetails" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionDetails_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionDetailsTransfer ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailsTransfer" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionDetailsTransfer_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionDetailsTransfer" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionDetailsTransfer_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionFee ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionFee_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionFee" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionFee_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionHeader ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionHeader" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionHeader_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionHeader" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionHeader_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionReference ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionReference" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionReference_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionReference" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionReference_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionSave ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSave" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionSave_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionSave" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionSave_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionSaveAttributes ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSaveAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionSaveAttributes_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionSaveAttributes" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionSaveAttributes_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionSaveStatus ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSaveStatus" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionSaveStatus_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionSaveStatus" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionSaveStatus_ID_seq"'::regclass);
 
 
 --
 -- Name: TransactionType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionType" ALTER COLUMN "ID" SET DEFAULT nextval('public."TransactionType_ID_seq"'::regclass);
+ALTER TABLE ONLY "TransactionType" ALTER COLUMN "ID" SET DEFAULT nextval('"TransactionType_ID_seq"'::regclass);
 
 
 --
 -- Name: TriggerWebhook ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TriggerWebhook" ALTER COLUMN "ID" SET DEFAULT nextval('public."TriggerWebhook_ID_seq"'::regclass);
+ALTER TABLE ONLY "TriggerWebhook" ALTER COLUMN "ID" SET DEFAULT nextval('"TriggerWebhook_ID_seq"'::regclass);
 
 
 --
 -- Name: UploadedFile ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFile" ALTER COLUMN "ID" SET DEFAULT nextval('public."UploadedFile_ID_seq"'::regclass);
+ALTER TABLE ONLY "UploadedFile" ALTER COLUMN "ID" SET DEFAULT nextval('"UploadedFile_ID_seq"'::regclass);
 
 
 --
 -- Name: UploadedFileDetails ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFileDetails" ALTER COLUMN "ID" SET DEFAULT nextval('public."UploadedFileDetails_ID_seq"'::regclass);
+ALTER TABLE ONLY "UploadedFileDetails" ALTER COLUMN "ID" SET DEFAULT nextval('"UploadedFileDetails_ID_seq"'::regclass);
 
 
 --
 -- Name: UploadedFileDetailsLinkedAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFileDetailsLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."UploadedFileDetailsLinkedAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "UploadedFileDetailsLinkedAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"UploadedFileDetailsLinkedAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: User ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."User" ALTER COLUMN "ID" SET DEFAULT nextval('public."User_ID_seq"'::regclass);
+ALTER TABLE ONLY "User" ALTER COLUMN "ID" SET DEFAULT nextval('"User_ID_seq"'::regclass);
 
 
 --
 -- Name: UserConfig ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UserConfig" ALTER COLUMN "ID" SET DEFAULT nextval('public."UserConfig_ID_seq"'::regclass);
+ALTER TABLE ONLY "UserConfig" ALTER COLUMN "ID" SET DEFAULT nextval('"UserConfig_ID_seq"'::regclass);
 
 
 --
 -- Name: VerificationStatus ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."VerificationStatus" ALTER COLUMN "ID" SET DEFAULT nextval('public."VerificationStatus_ID_seq"'::regclass);
+ALTER TABLE ONLY "VerificationStatus" ALTER COLUMN "ID" SET DEFAULT nextval('"VerificationStatus_ID_seq"'::regclass);
 
 
 --
 -- Name: Wallet ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Wallet" ALTER COLUMN "ID" SET DEFAULT nextval('public."Wallet_ID_seq"'::regclass);
+ALTER TABLE ONLY "Wallet" ALTER COLUMN "ID" SET DEFAULT nextval('"Wallet_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletAccountType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletAccountType_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletAccountType_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletBankAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletBankAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletBankAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletLinkedAccountType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletLinkedAccountType_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletLinkedAccountType" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletLinkedAccountType_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletLinkedAccounts ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedAccounts" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletLinkedAccounts_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletLinkedAccounts" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletLinkedAccounts_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletLinkedBankAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletLinkedBankAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletLinkedBankAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletLinkedBankAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletLinkedEloadAccount ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedEloadAccount" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletLinkedEloadAccount_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletLinkedEloadAccount" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletLinkedEloadAccount_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletPermission ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletPermission" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletPermission_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletPermission" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletPermission_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletPermissionPerVerifyType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletPermissionPerVerifyType" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletPermissionPerVerifyType_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletPermissionPerVerifyType" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletPermissionPerVerifyType_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletScope ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScope" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletScope_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletScope" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletScope_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletScopePerType ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScopePerType" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletScopePerType_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletScopePerType" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletScopePerType_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletScopeRules ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScopeRules" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletScopeRules_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletScopeRules" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletScopeRules_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletUserBiller ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletUserBiller" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletUserBiller_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletUserBiller" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletUserBiller_ID_seq"'::regclass);
 
 
 --
 -- Name: WalletUserSaveBiller ID; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletUserSaveBiller" ALTER COLUMN "ID" SET DEFAULT nextval('public."WalletUserSaveBiller_ID_seq"'::regclass);
+ALTER TABLE ONLY "WalletUserSaveBiller" ALTER COLUMN "ID" SET DEFAULT nextval('"WalletUserSaveBiller_ID_seq"'::regclass);
 
 
 --
 -- Data for Name: AccountType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AccountType" ("ID", "Name") FROM stdin;
+COPY "AccountType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -8005,7 +8005,7 @@ COPY public."AccountType" ("ID", "Name") FROM stdin;
 -- Data for Name: AdditiveFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AdditiveFee" ("ID", "FeeID", "Amount", "AggregatorID") FROM stdin;
+COPY "AdditiveFee" ("ID", "FeeID", "Amount", "AggregatorID") FROM stdin;
 \.
 
 
@@ -8013,7 +8013,7 @@ COPY public."AdditiveFee" ("ID", "FeeID", "Amount", "AggregatorID") FROM stdin;
 -- Data for Name: Aggregator; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Aggregator" ("ID", "Code", "Name", "Description") FROM stdin;
+COPY "Aggregator" ("ID", "Code", "Name", "Description") FROM stdin;
 1	10 	TRX	Updated TraxionPay
 2	11 	ITP	Instapay
 3	20 	PSN	Updated PesoNet
@@ -8035,7 +8035,7 @@ COPY public."Aggregator" ("ID", "Code", "Name", "Description") FROM stdin;
 -- Data for Name: AggregatorInquiry; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AggregatorInquiry" ("ID", "AggregatorTrailsID", "AggregatorReferenceNumber", "WalletID", "AccountNumber", "Source", "ValidationNumber", "BillerAttributes", "Data", "ResponseData", "DATETIMECreatedUTC") FROM stdin;
+COPY "AggregatorInquiry" ("ID", "AggregatorTrailsID", "AggregatorReferenceNumber", "WalletID", "AccountNumber", "Source", "ValidationNumber", "BillerAttributes", "Data", "ResponseData", "DATETIMECreatedUTC") FROM stdin;
 \.
 
 
@@ -8043,7 +8043,7 @@ COPY public."AggregatorInquiry" ("ID", "AggregatorTrailsID", "AggregatorReferenc
 -- Data for Name: AggregatorTrails; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AggregatorTrails" ("ID", "InstitutionID", "AggregatorID", "Amount", "ServiceFee", "TotalServiceFee", "ThirdPartyReferenceNumber", "Purpose", "InquireStatusCode", "Reason", "DATETIMEInquire", "CreatePaymentStatusCode", "CreatePaymentResponse", "CreatePaymentDATETIME") FROM stdin;
+COPY "AggregatorTrails" ("ID", "InstitutionID", "AggregatorID", "Amount", "ServiceFee", "TotalServiceFee", "ThirdPartyReferenceNumber", "Purpose", "InquireStatusCode", "Reason", "DATETIMEInquire", "CreatePaymentStatusCode", "CreatePaymentResponse", "CreatePaymentDATETIME") FROM stdin;
 \.
 
 
@@ -8051,7 +8051,7 @@ COPY public."AggregatorTrails" ("ID", "InstitutionID", "AggregatorID", "Amount",
 -- Data for Name: AggregatorType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AggregatorType" ("ID", "Name") FROM stdin;
+COPY "AggregatorType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -8059,7 +8059,7 @@ COPY public."AggregatorType" ("ID", "Name") FROM stdin;
 -- Data for Name: AggregatorWallet; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AggregatorWallet" ("ID", "AggregatorID", "WalletID") FROM stdin;
+COPY "AggregatorWallet" ("ID", "AggregatorID", "WalletID") FROM stdin;
 \.
 
 
@@ -8067,7 +8067,7 @@ COPY public."AggregatorWallet" ("ID", "AggregatorID", "WalletID") FROM stdin;
 -- Data for Name: Aggregator_AggregatorType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Aggregator_AggregatorType" ("ID", "AggregatorID", "AggregatorTypeID") FROM stdin;
+COPY "Aggregator_AggregatorType" ("ID", "AggregatorID", "AggregatorTypeID") FROM stdin;
 \.
 
 
@@ -8075,7 +8075,7 @@ COPY public."Aggregator_AggregatorType" ("ID", "AggregatorID", "AggregatorTypeID
 -- Data for Name: AppConfig; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."AppConfig" ("ID", "ApplicationID", "EnvVariable", "Value", "Description", "Status") FROM stdin;
+COPY "AppConfig" ("ID", "ApplicationID", "EnvVariable", "Value", "Description", "Status") FROM stdin;
 \.
 
 
@@ -8083,7 +8083,7 @@ COPY public."AppConfig" ("ID", "ApplicationID", "EnvVariable", "Value", "Descrip
 -- Data for Name: Application; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Application" ("ID", "Code", "Name") FROM stdin;
+COPY "Application" ("ID", "Code", "Name") FROM stdin;
 1	TPAY	Traxion Pay
 2	DGCP	DigiCoop
 3	BYRN	Baiyarin
@@ -8118,7 +8118,7 @@ COPY public."Application" ("ID", "Code", "Name") FROM stdin;
 -- Data for Name: ApplicationKey; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ApplicationKey" ("ID", "ApplicationID", "APIKey", "TOTPSecretKey") FROM stdin;
+COPY "ApplicationKey" ("ID", "ApplicationID", "APIKey", "TOTPSecretKey") FROM stdin;
 \.
 
 
@@ -8126,7 +8126,7 @@ COPY public."ApplicationKey" ("ID", "ApplicationID", "APIKey", "TOTPSecretKey") 
 -- Data for Name: ApplicationLogs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ApplicationLogs" ("ID", "Message", "Level", "Exception", "LogEvent", "ServiceName", "HostName", "Context", "CorrelationId", "TransactionId", "TimeStamp") FROM stdin;
+COPY "ApplicationLogs" ("ID", "Message", "Level", "Exception", "LogEvent", "ServiceName", "HostName", "Context", "CorrelationId", "TransactionId", "TimeStamp") FROM stdin;
 30065	Nest microservice successfully started	info	\N	{"level":30,"time":"2024-04-12T17:14:07.425Z","pid":20704,"hostname":"MacBookPro.local","context":"NestMicroservice","msg":"Nest microservice successfully started"}	TRANSACTION_SERVICE	MacBookPro.local	NestMicroservice	\N	\N	2024-04-13 01:14:07.425+08
 30066	Nest microservice successfully started	info	\N	{"level":30,"time":"2024-04-12T17:14:21.743Z","pid":20730,"hostname":"MacBookPro.local","context":"NestMicroservice","msg":"Nest microservice successfully started"}	TRANSACTION_SERVICE	MacBookPro.local	NestMicroservice	\N	\N	2024-04-13 01:14:21.743+08
 30067	Nest microservice successfully started	info	\N	{"level":30,"time":"2024-04-14T05:25:28.688Z","pid":24201,"hostname":"MacBookPro.local","context":"NestMicroservice","msg":"Nest microservice successfully started"}	TRANSACTION_SERVICE	MacBookPro.local	NestMicroservice	\N	\N	2024-04-14 13:25:28.688+08
@@ -14389,7 +14389,7 @@ COPY public."ApplicationLogs" ("ID", "Message", "Level", "Exception", "LogEvent"
 -- Data for Name: ApplicationOSVersion; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ApplicationOSVersion" ("ID", "ApplicationID", "OperatingSystem", "Major", "Minor", "Patch", "VersionCode", "Notes") FROM stdin;
+COPY "ApplicationOSVersion" ("ID", "ApplicationID", "OperatingSystem", "Major", "Minor", "Patch", "VersionCode", "Notes") FROM stdin;
 \.
 
 
@@ -14397,7 +14397,7 @@ COPY public."ApplicationOSVersion" ("ID", "ApplicationID", "OperatingSystem", "M
 -- Data for Name: ApplicationTransactionFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ApplicationTransactionFee" ("ID", "ApplicationID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeTypeID", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
+COPY "ApplicationTransactionFee" ("ID", "ApplicationID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeTypeID", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
 \.
 
 
@@ -14405,7 +14405,7 @@ COPY public."ApplicationTransactionFee" ("ID", "ApplicationID", "TransactionCode
 -- Data for Name: BancnetCancellationCode; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BancnetCancellationCode" ("ID", "Description", "Code") FROM stdin;
+COPY "BancnetCancellationCode" ("ID", "Description", "Code") FROM stdin;
 \.
 
 
@@ -14413,7 +14413,7 @@ COPY public."BancnetCancellationCode" ("ID", "Description", "Code") FROM stdin;
 -- Data for Name: BancnetFI; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BancnetFI" ("ID", "BankName", "BankCode", "BankMnemonic", "BIC") FROM stdin;
+COPY "BancnetFI" ("ID", "BankName", "BankCode", "BankMnemonic", "BIC") FROM stdin;
 \.
 
 
@@ -14421,7 +14421,7 @@ COPY public."BancnetFI" ("ID", "BankName", "BankCode", "BankMnemonic", "BIC") FR
 -- Data for Name: BancnetISO20022Message; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BancnetISO20022Message" ("ID", "Description", "Code") FROM stdin;
+COPY "BancnetISO20022Message" ("ID", "Description", "Code") FROM stdin;
 \.
 
 
@@ -14429,7 +14429,7 @@ COPY public."BancnetISO20022Message" ("ID", "Description", "Code") FROM stdin;
 -- Data for Name: BancnetProprietaryCode; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BancnetProprietaryCode" ("ID", "Description", "Code") FROM stdin;
+COPY "BancnetProprietaryCode" ("ID", "Description", "Code") FROM stdin;
 \.
 
 
@@ -14437,7 +14437,7 @@ COPY public."BancnetProprietaryCode" ("ID", "Description", "Code") FROM stdin;
 -- Data for Name: BankTypes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BankTypes" ("ID", "Description") FROM stdin;
+COPY "BankTypes" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -14445,7 +14445,7 @@ COPY public."BankTypes" ("ID", "Description") FROM stdin;
 -- Data for Name: Biller; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Biller" ("ID", "InstitutionID", "BillerCateryID", "MerchantID") FROM stdin;
+COPY "Biller" ("ID", "InstitutionID", "BillerCateryID", "MerchantID") FROM stdin;
 \.
 
 
@@ -14453,7 +14453,7 @@ COPY public."Biller" ("ID", "InstitutionID", "BillerCateryID", "MerchantID") FRO
 -- Data for Name: BillerAttributeOption; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BillerAttributeOption" ("ID", "Value", "Key", "BillerAttributeID", "ChildAttributeID") FROM stdin;
+COPY "BillerAttributeOption" ("ID", "Value", "Key", "BillerAttributeID", "ChildAttributeID") FROM stdin;
 \.
 
 
@@ -14461,7 +14461,7 @@ COPY public."BillerAttributeOption" ("ID", "Value", "Key", "BillerAttributeID", 
 -- Data for Name: BillerAttributeRules; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BillerAttributeRules" ("ID", "ParentAttributeID", "ChildAttributeID", "FloorAmount", "CeilingAmount") FROM stdin;
+COPY "BillerAttributeRules" ("ID", "ParentAttributeID", "ChildAttributeID", "FloorAmount", "CeilingAmount") FROM stdin;
 \.
 
 
@@ -14469,7 +14469,7 @@ COPY public."BillerAttributeRules" ("ID", "ParentAttributeID", "ChildAttributeID
 -- Data for Name: BillerAttributes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BillerAttributes" ("ID", "BillerID", "Attribute", "Name", "Description", "TriggersARule", "ConditionToSatisfy", "IsChildAttribute", "IsMultiplePayment", "DataType", "IsRequired", "InputType", "SubID") FROM stdin;
+COPY "BillerAttributes" ("ID", "BillerID", "Attribute", "Name", "Description", "TriggersARule", "ConditionToSatisfy", "IsChildAttribute", "IsMultiplePayment", "DataType", "IsRequired", "InputType", "SubID") FROM stdin;
 \.
 
 
@@ -14477,7 +14477,7 @@ COPY public."BillerAttributes" ("ID", "BillerID", "Attribute", "Name", "Descript
 -- Data for Name: BillerCatery; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BillerCatery" ("ID", "Name", "Lo") FROM stdin;
+COPY "BillerCatery" ("ID", "Name", "Lo") FROM stdin;
 \.
 
 
@@ -14485,7 +14485,7 @@ COPY public."BillerCatery" ("ID", "Name", "Lo") FROM stdin;
 -- Data for Name: Brand; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Brand" ("ID", "Name", "InstitutionID", "ProviderTypeID") FROM stdin;
+COPY "Brand" ("ID", "Name", "InstitutionID", "ProviderTypeID") FROM stdin;
 \.
 
 
@@ -14493,7 +14493,7 @@ COPY public."Brand" ("ID", "Name", "InstitutionID", "ProviderTypeID") FROM stdin
 -- Data for Name: BrandAttributeOption; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BrandAttributeOption" ("ID", "Value", "Key", "BrandAttributeID", "ChildAttributeID") FROM stdin;
+COPY "BrandAttributeOption" ("ID", "Value", "Key", "BrandAttributeID", "ChildAttributeID") FROM stdin;
 \.
 
 
@@ -14501,7 +14501,7 @@ COPY public."BrandAttributeOption" ("ID", "Value", "Key", "BrandAttributeID", "C
 -- Data for Name: BrandAttributes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BrandAttributes" ("ID", "BrandID", "Attribute", "Name", "DataType", "IsRequired", "InputType") FROM stdin;
+COPY "BrandAttributes" ("ID", "BrandID", "Attribute", "Name", "DataType", "IsRequired", "InputType") FROM stdin;
 \.
 
 
@@ -14509,7 +14509,7 @@ COPY public."BrandAttributes" ("ID", "BrandID", "Attribute", "Name", "DataType",
 -- Data for Name: BrandCatery; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BrandCatery" ("ID", "Name", "BrandID", "BrandTypeID") FROM stdin;
+COPY "BrandCatery" ("ID", "Name", "BrandID", "BrandTypeID") FROM stdin;
 \.
 
 
@@ -14517,7 +14517,7 @@ COPY public."BrandCatery" ("ID", "Name", "BrandID", "BrandTypeID") FROM stdin;
 -- Data for Name: BrandRevenue; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BrandRevenue" ("ID", "BrandID", "Floor", "Ceiling", "Revenue", "ConvenienceFee", "FeeType", "SplitFeeToTraxionPay", "FeeProcessType", "VersionNumber") FROM stdin;
+COPY "BrandRevenue" ("ID", "BrandID", "Floor", "Ceiling", "Revenue", "ConvenienceFee", "FeeType", "SplitFeeToTraxionPay", "FeeProcessType", "VersionNumber") FROM stdin;
 \.
 
 
@@ -14525,7 +14525,7 @@ COPY public."BrandRevenue" ("ID", "BrandID", "Floor", "Ceiling", "Revenue", "Con
 -- Data for Name: BrandType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BrandType" ("ID", "Name") FROM stdin;
+COPY "BrandType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14533,7 +14533,7 @@ COPY public."BrandType" ("ID", "Name") FROM stdin;
 -- Data for Name: BusinessRule; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BusinessRule" ("ID", "Name", "Description", "Value") FROM stdin;
+COPY "BusinessRule" ("ID", "Name", "Description", "Value") FROM stdin;
 \.
 
 
@@ -14541,7 +14541,7 @@ COPY public."BusinessRule" ("ID", "Name", "Description", "Value") FROM stdin;
 -- Data for Name: BusinessRulePerMerchantType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BusinessRulePerMerchantType" ("ID", "MerchantTypeID", "BusinessRuleID", "Value") FROM stdin;
+COPY "BusinessRulePerMerchantType" ("ID", "MerchantTypeID", "BusinessRuleID", "Value") FROM stdin;
 \.
 
 
@@ -14549,7 +14549,7 @@ COPY public."BusinessRulePerMerchantType" ("ID", "MerchantTypeID", "BusinessRule
 -- Data for Name: BusinessType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."BusinessType" ("ID", "Name", "ProcessType") FROM stdin;
+COPY "BusinessType" ("ID", "Name", "ProcessType") FROM stdin;
 \.
 
 
@@ -14557,7 +14557,7 @@ COPY public."BusinessType" ("ID", "Name", "ProcessType") FROM stdin;
 -- Data for Name: CheckOut; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."CheckOut" ("ID", "ReferenceNumber", "RequestingReferenceNumber", "Description", "ApplicationID", "Type", "Amount", "ReceiverWalletCode", "DATETIMECreated", "SenderWalletCode", "TransactionReferenceNumber") FROM stdin;
+COPY "CheckOut" ("ID", "ReferenceNumber", "RequestingReferenceNumber", "Description", "ApplicationID", "Type", "Amount", "ReceiverWalletCode", "DATETIMECreated", "SenderWalletCode", "TransactionReferenceNumber") FROM stdin;
 \.
 
 
@@ -14565,7 +14565,7 @@ COPY public."CheckOut" ("ID", "ReferenceNumber", "RequestingReferenceNumber", "D
 -- Data for Name: City; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."City" ("ID", "City", "ProvinceID") FROM stdin;
+COPY "City" ("ID", "City", "ProvinceID") FROM stdin;
 \.
 
 
@@ -14573,7 +14573,7 @@ COPY public."City" ("ID", "City", "ProvinceID") FROM stdin;
 -- Data for Name: Config; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Config" ("ID", "PersonCounter", "UserCounter", "MerchantCounter", "WalletCounter", "TransactionCounter", "InstitutionCounter", "ITPCounter", "ITPThirdPartyCounter", "PSNCounter", "PSNThirdPartyCounter", "UNBCounter", "UNBThirdPartyCounter", "BYCCounter", "BYCThirdPartyCounter", "ECPCounter", "ECPThirdPartyCounter", "MTSCounter", "MTSThirdPartyCounter", "DGPCounter", "DGPThirdPartyCounter", "DGLCounter", "DGLThirdPartyCounter", "PYMCounter", "PYMThirdPartyCounter", "DRTCounter", "DRTThirdPartyCounter", "CBThirdPartyCounter", "CBCounter", "LinkedAccountTransferCounter", "ATMPCounter", "ATMPThirdPartyCounter", "PaymeLinkCounter") FROM stdin;
+COPY "Config" ("ID", "PersonCounter", "UserCounter", "MerchantCounter", "WalletCounter", "TransactionCounter", "InstitutionCounter", "ITPCounter", "ITPThirdPartyCounter", "PSNCounter", "PSNThirdPartyCounter", "UNBCounter", "UNBThirdPartyCounter", "BYCCounter", "BYCThirdPartyCounter", "ECPCounter", "ECPThirdPartyCounter", "MTSCounter", "MTSThirdPartyCounter", "DGPCounter", "DGPThirdPartyCounter", "DGLCounter", "DGLThirdPartyCounter", "PYMCounter", "PYMThirdPartyCounter", "DRTCounter", "DRTThirdPartyCounter", "CBThirdPartyCounter", "CBCounter", "LinkedAccountTransferCounter", "ATMPCounter", "ATMPThirdPartyCounter", "PaymeLinkCounter") FROM stdin;
 \.
 
 
@@ -14581,7 +14581,7 @@ COPY public."Config" ("ID", "PersonCounter", "UserCounter", "MerchantCounter", "
 -- Data for Name: ContactOption; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ContactOption" ("ID", "Name") FROM stdin;
+COPY "ContactOption" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14589,7 +14589,7 @@ COPY public."ContactOption" ("ID", "Name") FROM stdin;
 -- Data for Name: CoopDeposit; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."CoopDeposit" ("ID", "WalletID", "UserWalletCode", "ReferenceNumber", "Amount", "DepositSlipImage") FROM stdin;
+COPY "CoopDeposit" ("ID", "WalletID", "UserWalletCode", "ReferenceNumber", "Amount", "DepositSlipImage") FROM stdin;
 \.
 
 
@@ -14597,7 +14597,7 @@ COPY public."CoopDeposit" ("ID", "WalletID", "UserWalletCode", "ReferenceNumber"
 -- Data for Name: Country; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Country" ("ID", "Country", "Country2Code", "Country3Code") FROM stdin;
+COPY "Country" ("ID", "Country", "Country2Code", "Country3Code") FROM stdin;
 \.
 
 
@@ -14605,7 +14605,7 @@ COPY public."Country" ("ID", "Country", "Country2Code", "Country3Code") FROM std
 -- Data for Name: CustomReport; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."CustomReport" ("ID", "MerchantID", "CustomReportColumn", "ColumnType", "Name") FROM stdin;
+COPY "CustomReport" ("ID", "MerchantID", "CustomReportColumn", "ColumnType", "Name") FROM stdin;
 \.
 
 
@@ -14613,7 +14613,7 @@ COPY public."CustomReport" ("ID", "MerchantID", "CustomReportColumn", "ColumnTyp
 -- Data for Name: DeviceType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."DeviceType" ("ID", "Description") FROM stdin;
+COPY "DeviceType" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -14621,7 +14621,7 @@ COPY public."DeviceType" ("ID", "Description") FROM stdin;
 -- Data for Name: EasyPadalaMessageQueue; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."EasyPadalaMessageQueue" ("ID", "MerchantID", "SenderWalletCode", "WalletTransferPayload", "Message", "Status", "SweepReferenceNumber", "Timestamp") FROM stdin;
+COPY "EasyPadalaMessageQueue" ("ID", "MerchantID", "SenderWalletCode", "WalletTransferPayload", "Message", "Status", "SweepReferenceNumber", "Timestamp") FROM stdin;
 \.
 
 
@@ -14629,7 +14629,7 @@ COPY public."EasyPadalaMessageQueue" ("ID", "MerchantID", "SenderWalletCode", "W
 -- Data for Name: EloadProvider; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."EloadProvider" ("ID", "BrandID", "ProductCateryID", "NumberOfPrefixes") FROM stdin;
+COPY "EloadProvider" ("ID", "BrandID", "ProductCateryID", "NumberOfPrefixes") FROM stdin;
 \.
 
 
@@ -14637,7 +14637,7 @@ COPY public."EloadProvider" ("ID", "BrandID", "ProductCateryID", "NumberOfPrefix
 -- Data for Name: EloadProviderPrefixes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."EloadProviderPrefixes" ("ID", "MobileNumberPrefix", "EloadProviderID") FROM stdin;
+COPY "EloadProviderPrefixes" ("ID", "MobileNumberPrefix", "EloadProviderID") FROM stdin;
 \.
 
 
@@ -14645,7 +14645,7 @@ COPY public."EloadProviderPrefixes" ("ID", "MobileNumberPrefix", "EloadProviderI
 -- Data for Name: ErrorTable; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ErrorTable" ("ID", "ProcedureName", "DateCreated", "ErrorNumber") FROM stdin;
+COPY "ErrorTable" ("ID", "ProcedureName", "DateCreated", "ErrorNumber") FROM stdin;
 \.
 
 
@@ -14653,7 +14653,7 @@ COPY public."ErrorTable" ("ID", "ProcedureName", "DateCreated", "ErrorNumber") F
 -- Data for Name: ExternalAccountType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ExternalAccountType" ("ID", "Name") FROM stdin;
+COPY "ExternalAccountType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14661,7 +14661,7 @@ COPY public."ExternalAccountType" ("ID", "Name") FROM stdin;
 -- Data for Name: ExternalPersonLinkedAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ExternalPersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "AccountTypeID", "AccountNumber", "AuthenticationToken", "Status", "DateCreated") FROM stdin;
+COPY "ExternalPersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "AccountTypeID", "AccountNumber", "AuthenticationToken", "Status", "DateCreated") FROM stdin;
 \.
 
 
@@ -14669,7 +14669,7 @@ COPY public."ExternalPersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "A
 -- Data for Name: FundSourceType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."FundSourceType" ("ID", "Code", "Name", "Description") FROM stdin;
+COPY "FundSourceType" ("ID", "Code", "Name", "Description") FROM stdin;
 1	10	Cash	Cash
 2	11	Cash Centers	Cash Centers, OTC, Outlets, Local Partners
 3	20	Master Wallet	Master Wallet
@@ -14686,7 +14686,7 @@ COPY public."FundSourceType" ("ID", "Code", "Name", "Description") FROM stdin;
 -- Data for Name: Identification; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Identification" ("ID", "Code", "Name") FROM stdin;
+COPY "Identification" ("ID", "Code", "Name") FROM stdin;
 \.
 
 
@@ -14694,7 +14694,7 @@ COPY public."Identification" ("ID", "Code", "Name") FROM stdin;
 -- Data for Name: Industry; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Industry" ("ID", "Name") FROM stdin;
+COPY "Industry" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14702,7 +14702,7 @@ COPY public."Industry" ("ID", "Name") FROM stdin;
 -- Data for Name: InstaPayTransactionLogs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstaPayTransactionLogs" ("ID", "TransactionID", "TransactionDetails", "ThirdPartyReferenceNumber", "Status", "DATETIMERecorded") FROM stdin;
+COPY "InstaPayTransactionLogs" ("ID", "TransactionID", "TransactionDetails", "ThirdPartyReferenceNumber", "Status", "DATETIMERecorded") FROM stdin;
 \.
 
 
@@ -14710,7 +14710,7 @@ COPY public."InstaPayTransactionLogs" ("ID", "TransactionID", "TransactionDetail
 -- Data for Name: Institution; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Institution" ("ID", "InstitutionCode", "Name", "BIC", "BRSTN", "InstitutionTypeId", "IsActive", "IsInstapayAvailable", "IsSending", "IsReceiving") FROM stdin;
+COPY "Institution" ("ID", "InstitutionCode", "Name", "BIC", "BRSTN", "InstitutionTypeId", "IsActive", "IsInstapayAvailable", "IsSending", "IsReceiving") FROM stdin;
 \.
 
 
@@ -14718,7 +14718,7 @@ COPY public."Institution" ("ID", "InstitutionCode", "Name", "BIC", "BRSTN", "Ins
 -- Data for Name: InstitutionAccountType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionAccountType" ("ID", "InstitutionID", "AccountCateryID", "Name") FROM stdin;
+COPY "InstitutionAccountType" ("ID", "InstitutionID", "AccountCateryID", "Name") FROM stdin;
 \.
 
 
@@ -14726,7 +14726,7 @@ COPY public."InstitutionAccountType" ("ID", "InstitutionID", "AccountCateryID", 
 -- Data for Name: InstitutionAcronym; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionAcronym" ("ID", "BankAcronym", "InstitutionID") FROM stdin;
+COPY "InstitutionAcronym" ("ID", "BankAcronym", "InstitutionID") FROM stdin;
 \.
 
 
@@ -14734,7 +14734,7 @@ COPY public."InstitutionAcronym" ("ID", "BankAcronym", "InstitutionID") FROM std
 -- Data for Name: InstitutionAggregator; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionAggregator" ("ID", "InstitutionID", "AggregatorID", "Lo", "SecondaryLo", "AggregatorGivenCode", "IsPrimaryAggregator", "OrderOfPreference", "Status") FROM stdin;
+COPY "InstitutionAggregator" ("ID", "InstitutionID", "AggregatorID", "Lo", "SecondaryLo", "AggregatorGivenCode", "IsPrimaryAggregator", "OrderOfPreference", "Status") FROM stdin;
 \.
 
 
@@ -14742,7 +14742,7 @@ COPY public."InstitutionAggregator" ("ID", "InstitutionID", "AggregatorID", "Lo"
 -- Data for Name: InstitutionAggregatorFeeDividend; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionAggregatorFeeDividend" ("ID", "InstitutionID", "AggregatorID", "FeeDividendToTraxionPay", "FeeDividendToAggregator") FROM stdin;
+COPY "InstitutionAggregatorFeeDividend" ("ID", "InstitutionID", "AggregatorID", "FeeDividendToTraxionPay", "FeeDividendToAggregator") FROM stdin;
 \.
 
 
@@ -14750,7 +14750,7 @@ COPY public."InstitutionAggregatorFeeDividend" ("ID", "InstitutionID", "Aggregat
 -- Data for Name: InstitutionQRPh; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionQRPh" ("ID", "InstitutionID", "IsQRPhAvailable", "IsQRPhEnable") FROM stdin;
+COPY "InstitutionQRPh" ("ID", "InstitutionID", "IsQRPhAvailable", "IsQRPhEnable") FROM stdin;
 \.
 
 
@@ -14758,7 +14758,7 @@ COPY public."InstitutionQRPh" ("ID", "InstitutionID", "IsQRPhAvailable", "IsQRPh
 -- Data for Name: InstitutionType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."InstitutionType" ("ID", "Name") FROM stdin;
+COPY "InstitutionType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14766,7 +14766,7 @@ COPY public."InstitutionType" ("ID", "Name") FROM stdin;
 -- Data for Name: KYCPerson; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."KYCPerson" ("ID", "PersonCode", "FirstName", "LastName", "MiddleName", "Suffix", "BirthPlace", "Gender", "CivilStatus", "Birthdate") FROM stdin;
+COPY "KYCPerson" ("ID", "PersonCode", "FirstName", "LastName", "MiddleName", "Suffix", "BirthPlace", "Gender", "CivilStatus", "Birthdate") FROM stdin;
 \.
 
 
@@ -14774,7 +14774,7 @@ COPY public."KYCPerson" ("ID", "PersonCode", "FirstName", "LastName", "MiddleNam
 -- Data for Name: KYCPersonAddress; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."KYCPersonAddress" ("ID", "KYCPersonID", "Address1", "Address2", "CityID", "ZipCode", "IsPrimaryAddress", "AddressTypeID", "CountryID") FROM stdin;
+COPY "KYCPersonAddress" ("ID", "KYCPersonID", "Address1", "Address2", "CityID", "ZipCode", "IsPrimaryAddress", "AddressTypeID", "CountryID") FROM stdin;
 \.
 
 
@@ -14782,7 +14782,7 @@ COPY public."KYCPersonAddress" ("ID", "KYCPersonID", "Address1", "Address2", "Ci
 -- Data for Name: KYCPersonContact; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."KYCPersonContact" ("ID", "KYCPersonID", "ContactOptionID", "Value", "IsActive", "IsPrimary") FROM stdin;
+COPY "KYCPersonContact" ("ID", "KYCPersonID", "ContactOptionID", "Value", "IsActive", "IsPrimary") FROM stdin;
 \.
 
 
@@ -14790,7 +14790,7 @@ COPY public."KYCPersonContact" ("ID", "KYCPersonID", "ContactOptionID", "Value",
 -- Data for Name: Ledger; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Ledger" ("ID", "TransactionID", "ItemNumber", "WalletID", "TransactionTypeID", "Amount", "RunningBalance", "EntryType") FROM stdin;
+COPY "Ledger" ("ID", "TransactionID", "ItemNumber", "WalletID", "TransactionTypeID", "Amount", "RunningBalance", "EntryType") FROM stdin;
 \.
 
 
@@ -14798,7 +14798,7 @@ COPY public."Ledger" ("ID", "TransactionID", "ItemNumber", "WalletID", "Transact
 -- Data for Name: LinkedAccountCatery; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."LinkedAccountCatery" ("ID", "Name", "AccountCode") FROM stdin;
+COPY "LinkedAccountCatery" ("ID", "Name", "AccountCode") FROM stdin;
 \.
 
 
@@ -14806,7 +14806,7 @@ COPY public."LinkedAccountCatery" ("ID", "Name", "AccountCode") FROM stdin;
 -- Data for Name: Menu; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Menu" ("ID", "MenuName", "MenuIcon", "URL", "MenuGroup") FROM stdin;
+COPY "Menu" ("ID", "MenuName", "MenuIcon", "URL", "MenuGroup") FROM stdin;
 \.
 
 
@@ -14814,7 +14814,7 @@ COPY public."Menu" ("ID", "MenuName", "MenuIcon", "URL", "MenuGroup") FROM stdin
 -- Data for Name: MenuPermission; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MenuPermission" ("ID", "MenuID", "RoleID", "Permission", "IsActive") FROM stdin;
+COPY "MenuPermission" ("ID", "MenuID", "RoleID", "Permission", "IsActive") FROM stdin;
 \.
 
 
@@ -14822,7 +14822,7 @@ COPY public."MenuPermission" ("ID", "MenuID", "RoleID", "Permission", "IsActive"
 -- Data for Name: Merchant; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Merchant" ("ID", "MerchantCode", "PersonID", "BusinessName", "BusinessNameAlias", "BusinessTypeID", "MerchantTypeID", "IndustryID", "DateOfIncorporation", "WebsiteURL", "RedirectURL", "Address1", "Address2", "CityID", "ZipCode", "IsActive", "IsApproved", "Status", "CreditLimit", "Remarks", "IsBulkDisburse", "MerchantIntegrationID", "VersionNumber", "PaymeSlug") FROM stdin;
+COPY "Merchant" ("ID", "MerchantCode", "PersonID", "BusinessName", "BusinessNameAlias", "BusinessTypeID", "MerchantTypeID", "IndustryID", "DateOfIncorporation", "WebsiteURL", "RedirectURL", "Address1", "Address2", "CityID", "ZipCode", "IsActive", "IsApproved", "Status", "CreditLimit", "Remarks", "IsBulkDisburse", "MerchantIntegrationID", "VersionNumber", "PaymeSlug") FROM stdin;
 \.
 
 
@@ -14830,7 +14830,7 @@ COPY public."Merchant" ("ID", "MerchantCode", "PersonID", "BusinessName", "Busin
 -- Data for Name: MerchantAdditionalInformation; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantAdditionalInformation" ("ID", "MerchantID", "CompanyPosition", "DoingBusinessAs", "ProductDescription") FROM stdin;
+COPY "MerchantAdditionalInformation" ("ID", "MerchantID", "CompanyPosition", "DoingBusinessAs", "ProductDescription") FROM stdin;
 \.
 
 
@@ -14838,7 +14838,7 @@ COPY public."MerchantAdditionalInformation" ("ID", "MerchantID", "CompanyPositio
 -- Data for Name: MerchantApiCredential; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantApiCredential" ("ID", "MerchantID", "APIKey", "Status") FROM stdin;
+COPY "MerchantApiCredential" ("ID", "MerchantID", "APIKey", "Status") FROM stdin;
 \.
 
 
@@ -14846,7 +14846,7 @@ COPY public."MerchantApiCredential" ("ID", "MerchantID", "APIKey", "Status") FRO
 -- Data for Name: MerchantAuthorizedPerson; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantAuthorizedPerson" ("ID", "MerchantID", "FirstName", "LastName", "MiddleName", "Suffix", "MobileNumber", "EmailAddress") FROM stdin;
+COPY "MerchantAuthorizedPerson" ("ID", "MerchantID", "FirstName", "LastName", "MiddleName", "Suffix", "MobileNumber", "EmailAddress") FROM stdin;
 \.
 
 
@@ -14854,7 +14854,7 @@ COPY public."MerchantAuthorizedPerson" ("ID", "MerchantID", "FirstName", "LastNa
 -- Data for Name: MerchantBiller; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantBiller" ("ID", "InstitutionID") FROM stdin;
+COPY "MerchantBiller" ("ID", "InstitutionID") FROM stdin;
 \.
 
 
@@ -14862,7 +14862,7 @@ COPY public."MerchantBiller" ("ID", "InstitutionID") FROM stdin;
 -- Data for Name: MerchantBranding; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantBranding" ("ID", "MerchantID", "LoURL", "BannerPhoto", "iconURL", "UseLoInsteadOfIcon", "BrandColor", "AccentColor") FROM stdin;
+COPY "MerchantBranding" ("ID", "MerchantID", "LoURL", "BannerPhoto", "iconURL", "UseLoInsteadOfIcon", "BrandColor", "AccentColor") FROM stdin;
 \.
 
 
@@ -14870,7 +14870,7 @@ COPY public."MerchantBranding" ("ID", "MerchantID", "LoURL", "BannerPhoto", "ico
 -- Data for Name: MerchantBusinessRule; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantBusinessRule" ("ID", "BusinessRuleID", "MerchantID", "Name", "Description", "Value", "NumberOfTimesModified") FROM stdin;
+COPY "MerchantBusinessRule" ("ID", "BusinessRuleID", "MerchantID", "Name", "Description", "Value", "NumberOfTimesModified") FROM stdin;
 \.
 
 
@@ -14878,7 +14878,7 @@ COPY public."MerchantBusinessRule" ("ID", "BusinessRuleID", "MerchantID", "Name"
 -- Data for Name: MerchantCooperative; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantCooperative" ("ID", "MerchantID", "CooperativeCode", "IsCBSActive") FROM stdin;
+COPY "MerchantCooperative" ("ID", "MerchantID", "CooperativeCode", "IsCBSActive") FROM stdin;
 \.
 
 
@@ -14886,7 +14886,7 @@ COPY public."MerchantCooperative" ("ID", "MerchantID", "CooperativeCode", "IsCBS
 -- Data for Name: MerchantInfo; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantInfo" ("ID", "MerchantID", "MerchantCode", "RecordDetails", "IsToggle", "EmailTime", "IsActive", "DATETIMERecorded") FROM stdin;
+COPY "MerchantInfo" ("ID", "MerchantID", "MerchantCode", "RecordDetails", "IsToggle", "EmailTime", "IsActive", "DATETIMERecorded") FROM stdin;
 \.
 
 
@@ -14894,7 +14894,7 @@ COPY public."MerchantInfo" ("ID", "MerchantID", "MerchantCode", "RecordDetails",
 -- Data for Name: MerchantInstitution; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantInstitution" ("ID", "MerchantID", "InstitutionID", "CashFlow") FROM stdin;
+COPY "MerchantInstitution" ("ID", "MerchantID", "InstitutionID", "CashFlow") FROM stdin;
 \.
 
 
@@ -14902,7 +14902,7 @@ COPY public."MerchantInstitution" ("ID", "MerchantID", "InstitutionID", "CashFlo
 -- Data for Name: MerchantIntegration; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantIntegration" ("ID", "Name", "MerchantIntegrationCode") FROM stdin;
+COPY "MerchantIntegration" ("ID", "Name", "MerchantIntegrationCode") FROM stdin;
 \.
 
 
@@ -14910,7 +14910,7 @@ COPY public."MerchantIntegration" ("ID", "Name", "MerchantIntegrationCode") FROM
 -- Data for Name: MerchantMDR; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantMDR" ("ID", "MerchantID", "TransactionCodeID", "MDRShouldered", "MDRType") FROM stdin;
+COPY "MerchantMDR" ("ID", "MerchantID", "TransactionCodeID", "MDRShouldered", "MDRType") FROM stdin;
 \.
 
 
@@ -14918,7 +14918,7 @@ COPY public."MerchantMDR" ("ID", "MerchantID", "TransactionCodeID", "MDRShoulder
 -- Data for Name: MerchantMDRRule; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantMDRRule" ("ID", "MerchantMDRID", "Start", "End", "MDRUsed", "CustomMDR", "MainMDR", "Status") FROM stdin;
+COPY "MerchantMDRRule" ("ID", "MerchantMDRID", "Start", "End", "MDRUsed", "CustomMDR", "MainMDR", "Status") FROM stdin;
 \.
 
 
@@ -14926,7 +14926,7 @@ COPY public."MerchantMDRRule" ("ID", "MerchantMDRID", "Start", "End", "MDRUsed",
 -- Data for Name: MerchantPayoutBank; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantPayoutBank" ("ID", "MerchantID", "InstitutionID", "AccountName", "AccountNumber", "CreditLimit", "Status") FROM stdin;
+COPY "MerchantPayoutBank" ("ID", "MerchantID", "InstitutionID", "AccountName", "AccountNumber", "CreditLimit", "Status") FROM stdin;
 \.
 
 
@@ -14934,7 +14934,7 @@ COPY public."MerchantPayoutBank" ("ID", "MerchantID", "InstitutionID", "AccountN
 -- Data for Name: MerchantRequirement; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantRequirement" ("ID", "Description") FROM stdin;
+COPY "MerchantRequirement" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -14942,7 +14942,7 @@ COPY public."MerchantRequirement" ("ID", "Description") FROM stdin;
 -- Data for Name: MerchantRequirementPerBusinessType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantRequirementPerBusinessType" ("ID", "BusinessTypeID", "RequirementID") FROM stdin;
+COPY "MerchantRequirementPerBusinessType" ("ID", "BusinessTypeID", "RequirementID") FROM stdin;
 \.
 
 
@@ -14950,7 +14950,7 @@ COPY public."MerchantRequirementPerBusinessType" ("ID", "BusinessTypeID", "Requi
 -- Data for Name: MerchantSubmittedRequirement; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantSubmittedRequirement" ("ID", "MerchantID", "RequirementID", "Remarks", "URL", "Status", "FileName", "MimeType") FROM stdin;
+COPY "MerchantSubmittedRequirement" ("ID", "MerchantID", "RequirementID", "Remarks", "URL", "Status", "FileName", "MimeType") FROM stdin;
 \.
 
 
@@ -14958,7 +14958,7 @@ COPY public."MerchantSubmittedRequirement" ("ID", "MerchantID", "RequirementID",
 -- Data for Name: MerchantTransactionFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantTransactionFee" ("ID", "MerchantID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeType", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
+COPY "MerchantTransactionFee" ("ID", "MerchantID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeType", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
 \.
 
 
@@ -14966,7 +14966,7 @@ COPY public."MerchantTransactionFee" ("ID", "MerchantID", "TransactionCodeID", "
 -- Data for Name: MerchantTransactionPermission; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantTransactionPermission" ("ID", "MerchantID", "TransactionCodeID", "InstitutionID", "Status") FROM stdin;
+COPY "MerchantTransactionPermission" ("ID", "MerchantID", "TransactionCodeID", "InstitutionID", "Status") FROM stdin;
 \.
 
 
@@ -14974,7 +14974,7 @@ COPY public."MerchantTransactionPermission" ("ID", "MerchantID", "TransactionCod
 -- Data for Name: MerchantType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantType" ("ID", "Name") FROM stdin;
+COPY "MerchantType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -14982,7 +14982,7 @@ COPY public."MerchantType" ("ID", "Name") FROM stdin;
 -- Data for Name: MerchantUser; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantUser" ("ID", "MerchantID", "UserID") FROM stdin;
+COPY "MerchantUser" ("ID", "MerchantID", "UserID") FROM stdin;
 \.
 
 
@@ -14990,7 +14990,7 @@ COPY public."MerchantUser" ("ID", "MerchantID", "UserID") FROM stdin;
 -- Data for Name: MerchantWallet; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MerchantWallet" ("ID", "MerchantID", "WalletID") FROM stdin;
+COPY "MerchantWallet" ("ID", "MerchantID", "WalletID") FROM stdin;
 \.
 
 
@@ -14998,7 +14998,7 @@ COPY public."MerchantWallet" ("ID", "MerchantID", "WalletID") FROM stdin;
 -- Data for Name: MigratedAccounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."MigratedAccounts" ("ID", "PersonID", "Validator") FROM stdin;
+COPY "MigratedAccounts" ("ID", "PersonID", "Validator") FROM stdin;
 \.
 
 
@@ -15006,7 +15006,7 @@ COPY public."MigratedAccounts" ("ID", "PersonID", "Validator") FROM stdin;
 -- Data for Name: NatureOfWork; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."NatureOfWork" ("ID", "Name") FROM stdin;
+COPY "NatureOfWork" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -15014,7 +15014,7 @@ COPY public."NatureOfWork" ("ID", "Name") FROM stdin;
 -- Data for Name: Navigation; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Navigation" ("ID", "MenuItemCode", "MenuName", "MenuIcon", "URL", "MenuGroup", "AllowHeadOfficeProcessingMaker", "AllowHeadOfficeProcessingChecker", "AllowHeadOfficeProcessingManager", "AllowGeneralSetupMaker", "AllowGeneralSetupChecker", "AllowUserAdminMaker", "AllowUserAdminChecker", "AllowAccountingMaker", "AllowAccountingChecker", "AllowBranchManager", "AllowCustomerCare", "AllowHumanResources", "AllowAuditor", "AllowMarketing", "AllowThirdPartyView", "Active") FROM stdin;
+COPY "Navigation" ("ID", "MenuItemCode", "MenuName", "MenuIcon", "URL", "MenuGroup", "AllowHeadOfficeProcessingMaker", "AllowHeadOfficeProcessingChecker", "AllowHeadOfficeProcessingManager", "AllowGeneralSetupMaker", "AllowGeneralSetupChecker", "AllowUserAdminMaker", "AllowUserAdminChecker", "AllowAccountingMaker", "AllowAccountingChecker", "AllowBranchManager", "AllowCustomerCare", "AllowHumanResources", "AllowAuditor", "AllowMarketing", "AllowThirdPartyView", "Active") FROM stdin;
 \.
 
 
@@ -15022,7 +15022,7 @@ COPY public."Navigation" ("ID", "MenuItemCode", "MenuName", "MenuIcon", "URL", "
 -- Data for Name: Notifcation; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Notifcation" ("ID", "PersonCode", "Title", "Body", "ApplicationName", "Image", "Icon", "Status", "Created_at") FROM stdin;
+COPY "Notifcation" ("ID", "PersonCode", "Title", "Body", "ApplicationName", "Image", "Icon", "Status", "Created_at") FROM stdin;
 \.
 
 
@@ -15030,7 +15030,7 @@ COPY public."Notifcation" ("ID", "PersonCode", "Title", "Body", "ApplicationName
 -- Data for Name: OTCInstruction; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."OTCInstruction" ("ID", "OverTheCounterID", "Instruction", "SequenceOrder", "InstructionLo") FROM stdin;
+COPY "OTCInstruction" ("ID", "OverTheCounterID", "Instruction", "SequenceOrder", "InstructionLo") FROM stdin;
 \.
 
 
@@ -15038,7 +15038,7 @@ COPY public."OTCInstruction" ("ID", "OverTheCounterID", "Instruction", "Sequence
 -- Data for Name: OTP; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."OTP" ("ID", "PersonCode", "OTP", "ApplicationID", "OTPUsageType", "DateTimeCreated", "DateTimeExpired", "IsExpired", "IsValidated", "ContactOptionID", "Value", "UniqueKey", "UniqueKeyDateTimeCreated", "UniqueKeyDateTimeExpired", "UniqueKeyIsExpired", "UniqueKeyIsValidated") FROM stdin;
+COPY "OTP" ("ID", "PersonCode", "OTP", "ApplicationID", "OTPUsageType", "DateTimeCreated", "DateTimeExpired", "IsExpired", "IsValidated", "ContactOptionID", "Value", "UniqueKey", "UniqueKeyDateTimeCreated", "UniqueKeyDateTimeExpired", "UniqueKeyIsExpired", "UniqueKeyIsValidated") FROM stdin;
 \.
 
 
@@ -15046,7 +15046,7 @@ COPY public."OTP" ("ID", "PersonCode", "OTP", "ApplicationID", "OTPUsageType", "
 -- Data for Name: OverTheCounter; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."OverTheCounter" ("ID", "InstitutionID", "Status", "OTCLo") FROM stdin;
+COPY "OverTheCounter" ("ID", "InstitutionID", "Status", "OTCLo") FROM stdin;
 \.
 
 
@@ -15054,7 +15054,7 @@ COPY public."OverTheCounter" ("ID", "InstitutionID", "Status", "OTCLo") FROM std
 -- Data for Name: ParticipantBankTypes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ParticipantBankTypes" ("ID", "ParticipantBanksID", "ParticipantCategoryID", "SenderReceiverTypeID") FROM stdin;
+COPY "ParticipantBankTypes" ("ID", "ParticipantBanksID", "ParticipantCategoryID", "SenderReceiverTypeID") FROM stdin;
 \.
 
 
@@ -15062,7 +15062,7 @@ COPY public."ParticipantBankTypes" ("ID", "ParticipantBanksID", "ParticipantCate
 -- Data for Name: ParticipantBanks; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ParticipantBanks" ("ID", "InstitutionID", "IsActive", "BankTypesID") FROM stdin;
+COPY "ParticipantBanks" ("ID", "InstitutionID", "IsActive", "BankTypesID") FROM stdin;
 \.
 
 
@@ -15070,7 +15070,7 @@ COPY public."ParticipantBanks" ("ID", "InstitutionID", "IsActive", "BankTypesID"
 -- Data for Name: ParticipantCategory; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ParticipantCategory" ("ID", "Description") FROM stdin;
+COPY "ParticipantCategory" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15078,7 +15078,7 @@ COPY public."ParticipantCategory" ("ID", "Description") FROM stdin;
 -- Data for Name: PaymeAccountStatus; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymeAccountStatus" ("ID", "Description") FROM stdin;
+COPY "PaymeAccountStatus" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15086,7 +15086,7 @@ COPY public."PaymeAccountStatus" ("ID", "Description") FROM stdin;
 -- Data for Name: PaymeBankAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymeBankAccount" ("ID", "PersonID", "AccountNumber", "PaymeAccountStatusID") FROM stdin;
+COPY "PaymeBankAccount" ("ID", "PersonID", "AccountNumber", "PaymeAccountStatusID") FROM stdin;
 \.
 
 
@@ -15094,7 +15094,7 @@ COPY public."PaymeBankAccount" ("ID", "PersonID", "AccountNumber", "PaymeAccount
 -- Data for Name: PaymeLink; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymeLink" ("ID", "PersonID", "Description", "ReferenceNumber", "Amount", "DATETIMECreated", "PaymeLinkStatus", "Expiration", "Name", "IsChargeConvenienceFee", "QRPhRawString") FROM stdin;
+COPY "PaymeLink" ("ID", "PersonID", "Description", "ReferenceNumber", "Amount", "DATETIMECreated", "PaymeLinkStatus", "Expiration", "Name", "IsChargeConvenienceFee", "QRPhRawString") FROM stdin;
 \.
 
 
@@ -15102,7 +15102,7 @@ COPY public."PaymeLink" ("ID", "PersonID", "Description", "ReferenceNumber", "Am
 -- Data for Name: PaymeLinkPurpose; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymeLinkPurpose" ("ID", "PurposeName") FROM stdin;
+COPY "PaymeLinkPurpose" ("ID", "PurposeName") FROM stdin;
 \.
 
 
@@ -15110,7 +15110,7 @@ COPY public."PaymeLinkPurpose" ("ID", "PurposeName") FROM stdin;
 -- Data for Name: PaymeLinkTransactionData; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymeLinkTransactionData" ("ID", "PaymeLinkID", "RequestPayload", "DATETIMEInitialize", "PaymePaymentMethodID", "BatchReferenceID", "ReceiverPersonCode", "IsTransact") FROM stdin;
+COPY "PaymeLinkTransactionData" ("ID", "PaymeLinkID", "RequestPayload", "DATETIMEInitialize", "PaymePaymentMethodID", "BatchReferenceID", "ReceiverPersonCode", "IsTransact") FROM stdin;
 \.
 
 
@@ -15118,7 +15118,7 @@ COPY public."PaymeLinkTransactionData" ("ID", "PaymeLinkID", "RequestPayload", "
 -- Data for Name: PaymePaymentCategory; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymePaymentCategory" ("ID", "Description", "Lo") FROM stdin;
+COPY "PaymePaymentCategory" ("ID", "Description", "Lo") FROM stdin;
 \.
 
 
@@ -15126,7 +15126,7 @@ COPY public."PaymePaymentCategory" ("ID", "Description", "Lo") FROM stdin;
 -- Data for Name: PaymePaymentCategoryFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymePaymentCategoryFee" ("ID", "PaymePaymentCateryID", "FeeAmount", "Floor", "Ceiling") FROM stdin;
+COPY "PaymePaymentCategoryFee" ("ID", "PaymePaymentCateryID", "FeeAmount", "Floor", "Ceiling") FROM stdin;
 \.
 
 
@@ -15134,7 +15134,7 @@ COPY public."PaymePaymentCategoryFee" ("ID", "PaymePaymentCateryID", "FeeAmount"
 -- Data for Name: PaymePaymentMethod; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymePaymentMethod" ("ID", "InstitutionID", "PaymePaymentCategoryID", "Status") FROM stdin;
+COPY "PaymePaymentMethod" ("ID", "InstitutionID", "PaymePaymentCategoryID", "Status") FROM stdin;
 \.
 
 
@@ -15142,7 +15142,7 @@ COPY public."PaymePaymentMethod" ("ID", "InstitutionID", "PaymePaymentCategoryID
 -- Data for Name: PaymentCategory; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymentCategory" ("ID", "Name", "Logo") FROM stdin;
+COPY "PaymentCategory" ("ID", "Name", "Logo") FROM stdin;
 2	Internet Banking	https://coopnet-mobileapp-images.s3.ap-southeast-1.amazonaws.com/Group%202261%20%281%29.png
 3	e-Wallet	https://coopnet-mobileapp-images.s3.ap-southeast-1.amazonaws.com/Group%202261%20%281%29.png
 4	Over The Counter / Non-Bank	https://coopnet-mobileapp-images.s3.ap-southeast-1.amazonaws.com/Group%202261%20%281%29.png
@@ -15154,7 +15154,7 @@ COPY public."PaymentCategory" ("ID", "Name", "Logo") FROM stdin;
 -- Data for Name: PaymentMethod; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymentMethod" ("ID", "PaymentCateryID", "InstitutionID", "IsActive") FROM stdin;
+COPY "PaymentMethod" ("ID", "PaymentCateryID", "InstitutionID", "IsActive") FROM stdin;
 \.
 
 
@@ -15162,7 +15162,7 @@ COPY public."PaymentMethod" ("ID", "PaymentCateryID", "InstitutionID", "IsActive
 -- Data for Name: PaymentMethodCategoryFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PaymentMethodCategoryFee" ("ID", "PaymentCategoryID", "FeeAmount", "Floor", "Ceiling") FROM stdin;
+COPY "PaymentMethodCategoryFee" ("ID", "PaymentCategoryID", "FeeAmount", "Floor", "Ceiling") FROM stdin;
 \.
 
 
@@ -15170,7 +15170,7 @@ COPY public."PaymentMethodCategoryFee" ("ID", "PaymentCategoryID", "FeeAmount", 
 -- Data for Name: Person; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Person" ("ID", "PersonID", "PersonCode") FROM stdin;
+COPY "Person" ("ID", "PersonID", "PersonCode") FROM stdin;
 \.
 
 
@@ -15178,7 +15178,7 @@ COPY public."Person" ("ID", "PersonID", "PersonCode") FROM stdin;
 -- Data for Name: PersonAAIRequestBody; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonAAIRequestBody" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
+COPY "PersonAAIRequestBody" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
 \.
 
 
@@ -15186,7 +15186,7 @@ COPY public."PersonAAIRequestBody" ("ID", "PersonID", "TransactionAAIID", "Reque
 -- Data for Name: PersonAAIRequestBody_Archive; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonAAIRequestBody_Archive" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
+COPY "PersonAAIRequestBody_Archive" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
 \.
 
 
@@ -15194,7 +15194,7 @@ COPY public."PersonAAIRequestBody_Archive" ("ID", "PersonID", "TransactionAAIID"
 -- Data for Name: PersonAAIRequestBody_Backup20240220; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonAAIRequestBody_Backup20240220" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
+COPY "PersonAAIRequestBody_Backup20240220" ("ID", "PersonID", "TransactionAAIID", "RequestBody", "Status") FROM stdin;
 \.
 
 
@@ -15202,7 +15202,7 @@ COPY public."PersonAAIRequestBody_Backup20240220" ("ID", "PersonID", "Transactio
 -- Data for Name: PersonAddress; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonAddress" ("ID", "PersonID", "Address1", "Address2", "CityID", "ZipCode", "IsPrimaryAddress", "AddressTypeID", "CountryID", "VersionNumber") FROM stdin;
+COPY "PersonAddress" ("ID", "PersonID", "Address1", "Address2", "CityID", "ZipCode", "IsPrimaryAddress", "AddressTypeID", "CountryID", "VersionNumber") FROM stdin;
 \.
 
 
@@ -15210,7 +15210,7 @@ COPY public."PersonAddress" ("ID", "PersonID", "Address1", "Address2", "CityID",
 -- Data for Name: PersonApplication; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonApplication" ("ID", "PersonID", "ApplicationID", "IsValid", "IsRevoked") FROM stdin;
+COPY "PersonApplication" ("ID", "PersonID", "ApplicationID", "IsValid", "IsRevoked") FROM stdin;
 \.
 
 
@@ -15218,7 +15218,7 @@ COPY public."PersonApplication" ("ID", "PersonID", "ApplicationID", "IsValid", "
 -- Data for Name: PersonCBSCode; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonCBSCode" ("ID", "PersonID", "CBSCode") FROM stdin;
+COPY "PersonCBSCode" ("ID", "PersonID", "CBSCode") FROM stdin;
 \.
 
 
@@ -15226,7 +15226,7 @@ COPY public."PersonCBSCode" ("ID", "PersonID", "CBSCode") FROM stdin;
 -- Data for Name: PersonContact; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonContact" ("ID", "PersonID", "ContactOptionID", "Value", "IsActive", "IsPrimary", "VersionNumber") FROM stdin;
+COPY "PersonContact" ("ID", "PersonID", "ContactOptionID", "Value", "IsActive", "IsPrimary", "VersionNumber") FROM stdin;
 \.
 
 
@@ -15234,7 +15234,7 @@ COPY public."PersonContact" ("ID", "PersonID", "ContactOptionID", "Value", "IsAc
 -- Data for Name: PersonDevice; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonDevice" ("ID", "PersonID", "DeviceTypeID", "Description") FROM stdin;
+COPY "PersonDevice" ("ID", "PersonID", "DeviceTypeID", "Description") FROM stdin;
 \.
 
 
@@ -15242,7 +15242,7 @@ COPY public."PersonDevice" ("ID", "PersonID", "DeviceTypeID", "Description") FRO
 -- Data for Name: PersonIdentification; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonIdentification" ("ID", "PersonID", "IdentificationId", "IdentificationNumber", "IsApproved", "IsRevoked") FROM stdin;
+COPY "PersonIdentification" ("ID", "PersonID", "IdentificationId", "IdentificationNumber", "IsApproved", "IsRevoked") FROM stdin;
 \.
 
 
@@ -15250,7 +15250,7 @@ COPY public."PersonIdentification" ("ID", "PersonID", "IdentificationId", "Ident
 -- Data for Name: PersonIdentificationMedia; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonIdentificationMedia" ("ID", "PersonIdentificationId", "Facade", "MediaType", "URL") FROM stdin;
+COPY "PersonIdentificationMedia" ("ID", "PersonIdentificationId", "Facade", "MediaType", "URL") FROM stdin;
 \.
 
 
@@ -15258,7 +15258,7 @@ COPY public."PersonIdentificationMedia" ("ID", "PersonIdentificationId", "Facade
 -- Data for Name: PersonKey; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonKey" ("ID", "PersonID", "SecretKey") FROM stdin;
+COPY "PersonKey" ("ID", "PersonID", "SecretKey") FROM stdin;
 \.
 
 
@@ -15266,7 +15266,7 @@ COPY public."PersonKey" ("ID", "PersonID", "SecretKey") FROM stdin;
 -- Data for Name: PersonLinkedAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "AccountTypeID", "AccountName", "AccountNumber", "Balance", "DateLastUppdated", "AuthenticationToken", "IsActive") FROM stdin;
+COPY "PersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "AccountTypeID", "AccountName", "AccountNumber", "Balance", "DateLastUppdated", "AuthenticationToken", "IsActive") FROM stdin;
 \.
 
 
@@ -15274,7 +15274,7 @@ COPY public."PersonLinkedAccount" ("ID", "PersonID", "InstitutionID", "AccountTy
 -- Data for Name: PersonLinkedLoanAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonLinkedLoanAccount" ("ID", "PersonID", "InstitutionID", "AccountNumber", "AccountTypeID", "ProductType", "OutstandingBalance", "TotalDueAmount", "DateLastUpdated", "AuthenticationToken", "IsActive") FROM stdin;
+COPY "PersonLinkedLoanAccount" ("ID", "PersonID", "InstitutionID", "AccountNumber", "AccountTypeID", "ProductType", "OutstandingBalance", "TotalDueAmount", "DateLastUpdated", "AuthenticationToken", "IsActive") FROM stdin;
 \.
 
 
@@ -15282,7 +15282,7 @@ COPY public."PersonLinkedLoanAccount" ("ID", "PersonID", "InstitutionID", "Accou
 -- Data for Name: PersonReferral; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonReferral" ("ID", "PersonID", "ReferralCode", "IsActive", "DateTimeCreated", "Type") FROM stdin;
+COPY "PersonReferral" ("ID", "PersonID", "ReferralCode", "IsActive", "DateTimeCreated", "Type") FROM stdin;
 \.
 
 
@@ -15290,7 +15290,7 @@ COPY public."PersonReferral" ("ID", "PersonID", "ReferralCode", "IsActive", "Dat
 -- Data for Name: PersonSettlementAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonSettlementAccount" ("ID", "PersonCode", "InstitutionCode", "AccountName", "AccountNumber", "IsActive") FROM stdin;
+COPY "PersonSettlementAccount" ("ID", "PersonCode", "InstitutionCode", "AccountName", "AccountNumber", "IsActive") FROM stdin;
 \.
 
 
@@ -15298,7 +15298,7 @@ COPY public."PersonSettlementAccount" ("ID", "PersonCode", "InstitutionCode", "A
 -- Data for Name: PersonTransactionType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonTransactionType" ("ID", "PersonID", "TransactionCodeID", "Status") FROM stdin;
+COPY "PersonTransactionType" ("ID", "PersonID", "TransactionCodeID", "Status") FROM stdin;
 \.
 
 
@@ -15306,7 +15306,7 @@ COPY public."PersonTransactionType" ("ID", "PersonID", "TransactionCodeID", "Sta
 -- Data for Name: PersonWork; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."PersonWork" ("ID", "PersonID", "NatureofWorkID", "SourceofIncomeID", "MonthlyIncome", "SpecificNatureofWork", "SpecificSourceofIncome") FROM stdin;
+COPY "PersonWork" ("ID", "PersonID", "NatureofWorkID", "SourceofIncomeID", "MonthlyIncome", "SpecificNatureofWork", "SpecificSourceofIncome") FROM stdin;
 \.
 
 
@@ -15314,7 +15314,7 @@ COPY public."PersonWork" ("ID", "PersonID", "NatureofWorkID", "SourceofIncomeID"
 -- Data for Name: Product; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Product" ("ID", "ProductCode", "Name1", "Amount", "Name3", "Description", "ProductCateryID", "BrandCateryID", "ProductAggregatorID", "Name2", "IsActive") FROM stdin;
+COPY "Product" ("ID", "ProductCode", "Name1", "Amount", "Name3", "Description", "ProductCateryID", "BrandCateryID", "ProductAggregatorID", "Name2", "IsActive") FROM stdin;
 \.
 
 
@@ -15322,7 +15322,7 @@ COPY public."Product" ("ID", "ProductCode", "Name1", "Amount", "Name3", "Descrip
 -- Data for Name: ProductAggregator; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProductAggregator" ("ID", "Name", "AggregatorID") FROM stdin;
+COPY "ProductAggregator" ("ID", "Name", "AggregatorID") FROM stdin;
 \.
 
 
@@ -15330,7 +15330,7 @@ COPY public."ProductAggregator" ("ID", "Name", "AggregatorID") FROM stdin;
 -- Data for Name: ProductCatery; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProductCatery" ("ID", "Name", "ProductTypeID") FROM stdin;
+COPY "ProductCatery" ("ID", "Name", "ProductTypeID") FROM stdin;
 \.
 
 
@@ -15338,7 +15338,7 @@ COPY public."ProductCatery" ("ID", "Name", "ProductTypeID") FROM stdin;
 -- Data for Name: ProductDiscountRate; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProductDiscountRate" ("ID", "ProductID", "DiscountType", "DiscRate", "isActive") FROM stdin;
+COPY "ProductDiscountRate" ("ID", "ProductID", "DiscountType", "DiscRate", "isActive") FROM stdin;
 \.
 
 
@@ -15346,7 +15346,7 @@ COPY public."ProductDiscountRate" ("ID", "ProductID", "DiscountType", "DiscRate"
 -- Data for Name: ProductTransactionFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProductTransactionFee" ("ID", "ProductID", "Floor", "Ceiling", "FeeAmount", "FeeType", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
+COPY "ProductTransactionFee" ("ID", "ProductID", "Floor", "Ceiling", "FeeAmount", "FeeType", "SplitFeeToTpay", "FeeProcessType", "VersionNumber") FROM stdin;
 \.
 
 
@@ -15354,7 +15354,7 @@ COPY public."ProductTransactionFee" ("ID", "ProductID", "Floor", "Ceiling", "Fee
 -- Data for Name: ProductType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProductType" ("ID", "Name", "Description") FROM stdin;
+COPY "ProductType" ("ID", "Name", "Description") FROM stdin;
 \.
 
 
@@ -15362,7 +15362,7 @@ COPY public."ProductType" ("ID", "Name", "Description") FROM stdin;
 -- Data for Name: ProviderSelectType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProviderSelectType" ("ID", "ProviderTypeID", "ProviderSelectID") FROM stdin;
+COPY "ProviderSelectType" ("ID", "ProviderTypeID", "ProviderSelectID") FROM stdin;
 \.
 
 
@@ -15370,7 +15370,7 @@ COPY public."ProviderSelectType" ("ID", "ProviderTypeID", "ProviderSelectID") FR
 -- Data for Name: ProviderType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProviderType" ("ID", "Description") FROM stdin;
+COPY "ProviderType" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15378,7 +15378,7 @@ COPY public."ProviderType" ("ID", "Description") FROM stdin;
 -- Data for Name: ProviderTypeSelectModule; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ProviderTypeSelectModule" ("ID", "Description") FROM stdin;
+COPY "ProviderTypeSelectModule" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15386,7 +15386,7 @@ COPY public."ProviderTypeSelectModule" ("ID", "Description") FROM stdin;
 -- Data for Name: Province; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Province" ("ID", "Province", "RegionID") FROM stdin;
+COPY "Province" ("ID", "Province", "RegionID") FROM stdin;
 \.
 
 
@@ -15394,7 +15394,7 @@ COPY public."Province" ("ID", "Province", "RegionID") FROM stdin;
 -- Data for Name: QRPHReferenceLabel; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."QRPHReferenceLabel" ("ID", "PersonID", "ReferenceLabel", "GenerationProcess", "RequestPayload") FROM stdin;
+COPY "QRPHReferenceLabel" ("ID", "PersonID", "ReferenceLabel", "GenerationProcess", "RequestPayload") FROM stdin;
 \.
 
 
@@ -15402,7 +15402,7 @@ COPY public."QRPHReferenceLabel" ("ID", "PersonID", "ReferenceLabel", "Generatio
 -- Data for Name: Region; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Region" ("ID", "RegionName", "Description") FROM stdin;
+COPY "Region" ("ID", "RegionName", "Description") FROM stdin;
 \.
 
 
@@ -15410,7 +15410,7 @@ COPY public."Region" ("ID", "RegionName", "Description") FROM stdin;
 -- Data for Name: Role; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Role" ("ID", "Name", "FriendlyName", "Description") FROM stdin;
+COPY "Role" ("ID", "Name", "FriendlyName", "Description") FROM stdin;
 \.
 
 
@@ -15418,7 +15418,7 @@ COPY public."Role" ("ID", "Name", "FriendlyName", "Description") FROM stdin;
 -- Data for Name: SenderReceiverType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."SenderReceiverType" ("ID", "Description") FROM stdin;
+COPY "SenderReceiverType" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15426,7 +15426,7 @@ COPY public."SenderReceiverType" ("ID", "Description") FROM stdin;
 -- Data for Name: SettlementBank; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."SettlementBank" ("ID", "SettlementBankName", "InstitutionID", "MerchantID") FROM stdin;
+COPY "SettlementBank" ("ID", "SettlementBankName", "InstitutionID", "MerchantID") FROM stdin;
 \.
 
 
@@ -15434,7 +15434,7 @@ COPY public."SettlementBank" ("ID", "SettlementBankName", "InstitutionID", "Merc
 -- Data for Name: SourceOfIncome; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."SourceOfIncome" ("ID", "Name") FROM stdin;
+COPY "SourceOfIncome" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -15442,7 +15442,7 @@ COPY public."SourceOfIncome" ("ID", "Name") FROM stdin;
 -- Data for Name: Tender; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Tender" ("ID", "Name") FROM stdin;
+COPY "Tender" ("ID", "Name") FROM stdin;
 1	Cash
 2	Wallet Balance
 3	Bank Account Balance
@@ -15457,7 +15457,7 @@ COPY public."Tender" ("ID", "Name") FROM stdin;
 -- Data for Name: ThirdPartyCost; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."ThirdPartyCost" ("ID", "InstitutionAggregatorID", "Floor", "Ceiling", "FeeAmount", "FeeType", "ProductID", "VersionNumber") FROM stdin;
+COPY "ThirdPartyCost" ("ID", "InstitutionAggregatorID", "Floor", "Ceiling", "FeeAmount", "FeeType", "ProductID", "VersionNumber") FROM stdin;
 \.
 
 
@@ -15465,7 +15465,7 @@ COPY public."ThirdPartyCost" ("ID", "InstitutionAggregatorID", "Floor", "Ceiling
 -- Data for Name: Token; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Token" ("ID", "ApplicationID", "UserID", "RefreshToken", "AccessToken", "DateTimeRecorded", "IsSingleUse", "TokenID") FROM stdin;
+COPY "Token" ("ID", "ApplicationID", "UserID", "RefreshToken", "AccessToken", "DateTimeRecorded", "IsSingleUse", "TokenID") FROM stdin;
 \.
 
 
@@ -15473,7 +15473,7 @@ COPY public."Token" ("ID", "ApplicationID", "UserID", "RefreshToken", "AccessTok
 -- Data for Name: TokenThirdParty; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TokenThirdParty" ("ID", "AggregatorID", "ExpirationDate", "AccessToken", "RefreshToken") FROM stdin;
+COPY "TokenThirdParty" ("ID", "AggregatorID", "ExpirationDate", "AccessToken", "RefreshToken") FROM stdin;
 \.
 
 
@@ -15481,7 +15481,7 @@ COPY public."TokenThirdParty" ("ID", "AggregatorID", "ExpirationDate", "AccessTo
 -- Data for Name: TransactionCategory; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionCategory" ("ID", "Code", "Name", "Description") FROM stdin;
+COPY "TransactionCategory" ("ID", "Code", "Name", "Description") FROM stdin;
 1	10	Cash In	Cash In
 2	20	Cash Out	Cash Out
 3	40	Fund Transfer	Fund Transfer
@@ -15494,7 +15494,7 @@ COPY public."TransactionCategory" ("ID", "Code", "Name", "Description") FROM std
 -- Data for Name: TransactionCode; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionCode" ("ID", "TransactionCode", "Name", "Description", "TransactionCategoryID", "FundSourceTypeID", "FundDestinationTypeID", "AggregatorID") FROM stdin;
+COPY "TransactionCode" ("ID", "TransactionCode", "Name", "Description", "TransactionCategoryID", "FundSourceTypeID", "FundDestinationTypeID", "AggregatorID") FROM stdin;
 \.
 
 
@@ -15502,7 +15502,7 @@ COPY public."TransactionCode" ("ID", "TransactionCode", "Name", "Description", "
 -- Data for Name: TransactionCodeDetail; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionCodeDetail" ("ID", "TransactionCodeID", "TransactionTypeID") FROM stdin;
+COPY "TransactionCodeDetail" ("ID", "TransactionCodeID", "TransactionTypeID") FROM stdin;
 \.
 
 
@@ -15510,7 +15510,7 @@ COPY public."TransactionCodeDetail" ("ID", "TransactionCodeID", "TransactionType
 -- Data for Name: TransactionCodeFeeTPAY; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionCodeFeeTPAY" ("ID", "TransactionCodeID", "FeeAmount") FROM stdin;
+COPY "TransactionCodeFeeTPAY" ("ID", "TransactionCodeID", "FeeAmount") FROM stdin;
 \.
 
 
@@ -15518,7 +15518,7 @@ COPY public."TransactionCodeFeeTPAY" ("ID", "TransactionCodeID", "FeeAmount") FR
 -- Data for Name: TransactionDetailBillsPayment; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionDetailBillsPayment" ("ID", "TransactionID", "Attribute", "Value") FROM stdin;
+COPY "TransactionDetailBillsPayment" ("ID", "TransactionID", "Attribute", "Value") FROM stdin;
 \.
 
 
@@ -15526,7 +15526,7 @@ COPY public."TransactionDetailBillsPayment" ("ID", "TransactionID", "Attribute",
 -- Data for Name: TransactionDetailPayment; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionDetailPayment" ("ID", "TransactionReferenceNumber", "ItemNumber", "ProductCateryID", "Description", "Amount", "Quantity", "DebitFromWalletCode", "CreditToWalletCode", "MDRApplied", "TransactionFee", "VATAmount", "RequestPayload", "ResponsePayload") FROM stdin;
+COPY "TransactionDetailPayment" ("ID", "TransactionReferenceNumber", "ItemNumber", "ProductCateryID", "Description", "Amount", "Quantity", "DebitFromWalletCode", "CreditToWalletCode", "MDRApplied", "TransactionFee", "VATAmount", "RequestPayload", "ResponsePayload") FROM stdin;
 \.
 
 
@@ -15534,7 +15534,7 @@ COPY public."TransactionDetailPayment" ("ID", "TransactionReferenceNumber", "Ite
 -- Data for Name: TransactionDetails; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionDetails" ("ID", "BatchReferenceID", "TransactionReferenceNumber", "ItemNumber", "InstitutionID", "AggregatorID", "MerchantReferenceNumber", "AggregatorReferenceNumber", "TransactionAmount", "CreditToWalletID", "TransactionFee", "AggregatorFee", "Status", "OtherDetails", "RequestPayloadToAggregator", "ResponsePayloadFromAggregator", "AddonFee", "MDRCreditedToTPay", "Remarks", "DebitFromWalletID") FROM stdin;
+COPY "TransactionDetails" ("ID", "BatchReferenceID", "TransactionReferenceNumber", "ItemNumber", "InstitutionID", "AggregatorID", "MerchantReferenceNumber", "AggregatorReferenceNumber", "TransactionAmount", "CreditToWalletID", "TransactionFee", "AggregatorFee", "Status", "OtherDetails", "RequestPayloadToAggregator", "ResponsePayloadFromAggregator", "AddonFee", "MDRCreditedToTPay", "Remarks", "DebitFromWalletID") FROM stdin;
 \.
 
 
@@ -15542,7 +15542,7 @@ COPY public."TransactionDetails" ("ID", "BatchReferenceID", "TransactionReferenc
 -- Data for Name: TransactionDetailsTransfer; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionDetailsTransfer" ("ID", "TransactionReferenceNumber", "ItemNumber", "AggregatorReferenceNumber", "AggregatorID", "DestinationInstitutionCode", "DebitFromWalletCode", "CreditToWalletCode", "Status", "Amount", "FeeChargedToCustomer", "FeeChargedToTraxion", "TransactionDate", "DATETIMECreated", "DATETIMEUpdated", "RequestPayload", "ResponsePayload") FROM stdin;
+COPY "TransactionDetailsTransfer" ("ID", "TransactionReferenceNumber", "ItemNumber", "AggregatorReferenceNumber", "AggregatorID", "DestinationInstitutionCode", "DebitFromWalletCode", "CreditToWalletCode", "Status", "Amount", "FeeChargedToCustomer", "FeeChargedToTraxion", "TransactionDate", "DATETIMECreated", "DATETIMEUpdated", "RequestPayload", "ResponsePayload") FROM stdin;
 \.
 
 
@@ -15550,7 +15550,7 @@ COPY public."TransactionDetailsTransfer" ("ID", "TransactionReferenceNumber", "I
 -- Data for Name: TransactionFee; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionFee" ("ID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeType", "SplitFeeToTraxionPay", "FeeProcessType", "VersionNumber") FROM stdin;
+COPY "TransactionFee" ("ID", "TransactionCodeID", "InstitutionID", "AggregatorID", "Floor", "Ceiling", "FeeAmount", "AddOnFee", "FeeType", "SplitFeeToTraxionPay", "FeeProcessType", "VersionNumber") FROM stdin;
 \.
 
 
@@ -15558,7 +15558,7 @@ COPY public."TransactionFee" ("ID", "TransactionCodeID", "InstitutionID", "Aggre
 -- Data for Name: TransactionHeader; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionHeader" ("ID", "BatchReferenceNumber", "TransactionCodeID", "TenderID", "ApplicationID", "TransactionDate", "CreatedBy", "ModifiedBy", "Remarks", "DateCreated") FROM stdin;
+COPY "TransactionHeader" ("ID", "BatchReferenceNumber", "TransactionCodeID", "TenderID", "ApplicationID", "TransactionDate", "CreatedBy", "ModifiedBy", "Remarks", "DateCreated") FROM stdin;
 \.
 
 
@@ -15566,7 +15566,7 @@ COPY public."TransactionHeader" ("ID", "BatchReferenceNumber", "TransactionCodeI
 -- Data for Name: TransactionReference; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionReference" ("ID", ref_no, "isUsed") FROM stdin;
+COPY "TransactionReference" ("ID", ref_no, "isUsed") FROM stdin;
 \.
 
 
@@ -15574,7 +15574,7 @@ COPY public."TransactionReference" ("ID", ref_no, "isUsed") FROM stdin;
 -- Data for Name: TransactionSave; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionSave" ("ID", "TransactionCodeID", "TrailsID", "WalletID", "Status", "DateRecorded") FROM stdin;
+COPY "TransactionSave" ("ID", "TransactionCodeID", "TrailsID", "WalletID", "Status", "DateRecorded") FROM stdin;
 \.
 
 
@@ -15582,7 +15582,7 @@ COPY public."TransactionSave" ("ID", "TransactionCodeID", "TrailsID", "WalletID"
 -- Data for Name: TransactionSaveAttributes; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionSaveAttributes" ("ID", "TransactionSaveID", "Attribute", "Name", "Value") FROM stdin;
+COPY "TransactionSaveAttributes" ("ID", "TransactionSaveID", "Attribute", "Name", "Value") FROM stdin;
 \.
 
 
@@ -15590,7 +15590,7 @@ COPY public."TransactionSaveAttributes" ("ID", "TransactionSaveID", "Attribute",
 -- Data for Name: TransactionSaveStatus; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionSaveStatus" ("ID", "TransactionSaveID", "Status") FROM stdin;
+COPY "TransactionSaveStatus" ("ID", "TransactionSaveID", "Status") FROM stdin;
 \.
 
 
@@ -15598,7 +15598,7 @@ COPY public."TransactionSaveStatus" ("ID", "TransactionSaveID", "Status") FROM s
 -- Data for Name: TransactionType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TransactionType" ("ID", "Description", "CommonDescription", "CommonDescriptionID", "EntryType") FROM stdin;
+COPY "TransactionType" ("ID", "Description", "CommonDescription", "CommonDescriptionID", "EntryType") FROM stdin;
 \.
 
 
@@ -15606,7 +15606,7 @@ COPY public."TransactionType" ("ID", "Description", "CommonDescription", "Common
 -- Data for Name: TriggerWebhook; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."TriggerWebhook" ("ID", "ReferenceNumber", "JsonPayload", "Status", "WebHookCounter") FROM stdin;
+COPY "TriggerWebhook" ("ID", "ReferenceNumber", "JsonPayload", "Status", "WebHookCounter") FROM stdin;
 \.
 
 
@@ -15614,7 +15614,7 @@ COPY public."TriggerWebhook" ("ID", "ReferenceNumber", "JsonPayload", "Status", 
 -- Data for Name: UploadedFile; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."UploadedFile" ("ID", "Filename", "MerchantID", "TransactionDate", "Tag", "BatchNumber", "NumberOfTransactions", "TotalOfAmount", "BatchReferenceID", "DATETIMECreated", "CreatedBy", "UpdatedBy", "Status", "IsExtractedForProcessing", "Remarks", "GUID", "ApplicationID") FROM stdin;
+COPY "UploadedFile" ("ID", "Filename", "MerchantID", "TransactionDate", "Tag", "BatchNumber", "NumberOfTransactions", "TotalOfAmount", "BatchReferenceID", "DATETIMECreated", "CreatedBy", "UpdatedBy", "Status", "IsExtractedForProcessing", "Remarks", "GUID", "ApplicationID") FROM stdin;
 \.
 
 
@@ -15622,7 +15622,7 @@ COPY public."UploadedFile" ("ID", "Filename", "MerchantID", "TransactionDate", "
 -- Data for Name: UploadedFileDetails; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."UploadedFileDetails" ("ID", "FileUploadID", "FileBodyDetails", "RecordStatus", "DateRecorded") FROM stdin;
+COPY "UploadedFileDetails" ("ID", "FileUploadID", "FileBodyDetails", "RecordStatus", "DateRecorded") FROM stdin;
 \.
 
 
@@ -15630,7 +15630,7 @@ COPY public."UploadedFileDetails" ("ID", "FileUploadID", "FileBodyDetails", "Rec
 -- Data for Name: UploadedFileDetailsLinkedAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."UploadedFileDetailsLinkedAccount" ("ID", "FileUploadID", "PersonLinkedAccountID", "RecordDetails", "DateRecorded") FROM stdin;
+COPY "UploadedFileDetailsLinkedAccount" ("ID", "FileUploadID", "PersonLinkedAccountID", "RecordDetails", "DateRecorded") FROM stdin;
 \.
 
 
@@ -15638,7 +15638,7 @@ COPY public."UploadedFileDetailsLinkedAccount" ("ID", "FileUploadID", "PersonLin
 -- Data for Name: User; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."User" ("ID", "UserID", "UserCode", "PersonID", "RoleId") FROM stdin;
+COPY "User" ("ID", "UserID", "UserCode", "PersonID", "RoleId") FROM stdin;
 \.
 
 
@@ -15646,7 +15646,7 @@ COPY public."User" ("ID", "UserID", "UserCode", "PersonID", "RoleId") FROM stdin
 -- Data for Name: UserConfig; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."UserConfig" ("ID", "UserID", "Key", "Value", "Description", "Status") FROM stdin;
+COPY "UserConfig" ("ID", "UserID", "Key", "Value", "Description", "Status") FROM stdin;
 \.
 
 
@@ -15654,7 +15654,7 @@ COPY public."UserConfig" ("ID", "UserID", "Key", "Value", "Description", "Status
 -- Data for Name: VerificationStatus; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."VerificationStatus" ("ID", "Description") FROM stdin;
+COPY "VerificationStatus" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15662,7 +15662,7 @@ COPY public."VerificationStatus" ("ID", "Description") FROM stdin;
 -- Data for Name: Wallet; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."Wallet" ("ID", "WalletCode", "PersonID", "AccountNumber", "WalletAccountTypeId", "CurrentBalance", "AvailableBalance", "VerificationStatusID", "WalletScopeID", "IsSubWallet", "ParentWalletID", "Remarks") FROM stdin;
+COPY "Wallet" ("ID", "WalletCode", "PersonID", "AccountNumber", "WalletAccountTypeId", "CurrentBalance", "AvailableBalance", "VerificationStatusID", "WalletScopeID", "IsSubWallet", "ParentWalletID", "Remarks") FROM stdin;
 \.
 
 
@@ -15670,7 +15670,7 @@ COPY public."Wallet" ("ID", "WalletCode", "PersonID", "AccountNumber", "WalletAc
 -- Data for Name: WalletAccountType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletAccountType" ("ID", "Name") FROM stdin;
+COPY "WalletAccountType" ("ID", "Name") FROM stdin;
 \.
 
 
@@ -15678,7 +15678,7 @@ COPY public."WalletAccountType" ("ID", "Name") FROM stdin;
 -- Data for Name: WalletBankAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletBankAccount" ("ID", "WalletID", "Status", "InstitutionID", "BankAccountNumber", "DATETIMECreated", "BankAccountType", "BankAccountName", "AlternateName") FROM stdin;
+COPY "WalletBankAccount" ("ID", "WalletID", "Status", "InstitutionID", "BankAccountNumber", "DATETIMECreated", "BankAccountType", "BankAccountName", "AlternateName") FROM stdin;
 \.
 
 
@@ -15686,7 +15686,7 @@ COPY public."WalletBankAccount" ("ID", "WalletID", "Status", "InstitutionID", "B
 -- Data for Name: WalletLinkedAccountType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletLinkedAccountType" ("ID", "Description") FROM stdin;
+COPY "WalletLinkedAccountType" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15694,7 +15694,7 @@ COPY public."WalletLinkedAccountType" ("ID", "Description") FROM stdin;
 -- Data for Name: WalletLinkedAccounts; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletLinkedAccounts" ("ID", "WalletID", "InstitutionID", "WalletLinkedAccountTypeID", "TransactionCodeID", "LinkedAccountValue", "DATETIMECreated") FROM stdin;
+COPY "WalletLinkedAccounts" ("ID", "WalletID", "InstitutionID", "WalletLinkedAccountTypeID", "TransactionCodeID", "LinkedAccountValue", "DATETIMECreated") FROM stdin;
 \.
 
 
@@ -15702,7 +15702,7 @@ COPY public."WalletLinkedAccounts" ("ID", "WalletID", "InstitutionID", "WalletLi
 -- Data for Name: WalletLinkedBankAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletLinkedBankAccount" ("ID", "BankAccountName", "BankAccountAlternateName", "BankName", "WalletLinkedAccountID", "BankAccountType") FROM stdin;
+COPY "WalletLinkedBankAccount" ("ID", "BankAccountName", "BankAccountAlternateName", "BankName", "WalletLinkedAccountID", "BankAccountType") FROM stdin;
 \.
 
 
@@ -15710,7 +15710,7 @@ COPY public."WalletLinkedBankAccount" ("ID", "BankAccountName", "BankAccountAlte
 -- Data for Name: WalletLinkedEloadAccount; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletLinkedEloadAccount" ("ID", "FirstName", "MiddleName", "LastName", "Code", "Provider", "Amount", "AggregatorID", "AccountNumber", "WalletLinkedAccountID") FROM stdin;
+COPY "WalletLinkedEloadAccount" ("ID", "FirstName", "MiddleName", "LastName", "Code", "Provider", "Amount", "AggregatorID", "AccountNumber", "WalletLinkedAccountID") FROM stdin;
 \.
 
 
@@ -15718,7 +15718,7 @@ COPY public."WalletLinkedEloadAccount" ("ID", "FirstName", "MiddleName", "LastNa
 -- Data for Name: WalletPermission; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletPermission" ("ID", "Name", "Description", "Value") FROM stdin;
+COPY "WalletPermission" ("ID", "Name", "Description", "Value") FROM stdin;
 \.
 
 
@@ -15726,7 +15726,7 @@ COPY public."WalletPermission" ("ID", "Name", "Description", "Value") FROM stdin
 -- Data for Name: WalletPermissionPerVerifyType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletPermissionPerVerifyType" ("ID", "VerificationStatusID", "WalletPermissionID", "Value") FROM stdin;
+COPY "WalletPermissionPerVerifyType" ("ID", "VerificationStatusID", "WalletPermissionID", "Value") FROM stdin;
 \.
 
 
@@ -15734,7 +15734,7 @@ COPY public."WalletPermissionPerVerifyType" ("ID", "VerificationStatusID", "Wall
 -- Data for Name: WalletScope; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletScope" ("ID", "Description") FROM stdin;
+COPY "WalletScope" ("ID", "Description") FROM stdin;
 \.
 
 
@@ -15742,7 +15742,7 @@ COPY public."WalletScope" ("ID", "Description") FROM stdin;
 -- Data for Name: WalletScopePerType; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletScopePerType" ("ID", "WalletScopeID", "WalletScopeRulesID", "Value") FROM stdin;
+COPY "WalletScopePerType" ("ID", "WalletScopeID", "WalletScopeRulesID", "Value") FROM stdin;
 \.
 
 
@@ -15750,7 +15750,7 @@ COPY public."WalletScopePerType" ("ID", "WalletScopeID", "WalletScopeRulesID", "
 -- Data for Name: WalletScopeRules; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletScopeRules" ("ID", "Name", "ScopeAmount") FROM stdin;
+COPY "WalletScopeRules" ("ID", "Name", "ScopeAmount") FROM stdin;
 \.
 
 
@@ -15758,7 +15758,7 @@ COPY public."WalletScopeRules" ("ID", "Name", "ScopeAmount") FROM stdin;
 -- Data for Name: WalletUserBiller; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletUserBiller" ("ID", "WalletID", "BillerID", "InstitutionID", "DATETIMERecorded", "Status") FROM stdin;
+COPY "WalletUserBiller" ("ID", "WalletID", "BillerID", "InstitutionID", "DATETIMERecorded", "Status") FROM stdin;
 \.
 
 
@@ -15766,7 +15766,7 @@ COPY public."WalletUserBiller" ("ID", "WalletID", "BillerID", "InstitutionID", "
 -- Data for Name: WalletUserSaveBiller; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public."WalletUserSaveBiller" ("ID", "WalletUserBillerID", "Attribute", "Value") FROM stdin;
+COPY "WalletUserSaveBiller" ("ID", "WalletUserBillerID", "Attribute", "Value") FROM stdin;
 \.
 
 
@@ -15774,1281 +15774,1281 @@ COPY public."WalletUserSaveBiller" ("ID", "WalletUserBillerID", "Attribute", "Va
 -- Name: AccountType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AccountType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AccountType_ID_seq"', 1, false);
 
 
 --
 -- Name: AdditiveFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AdditiveFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AdditiveFee_ID_seq"', 1, false);
 
 
 --
 -- Name: AggregatorInquiry_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AggregatorInquiry_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AggregatorInquiry_ID_seq"', 1, false);
 
 
 --
 -- Name: AggregatorTrails_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AggregatorTrails_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AggregatorTrails_ID_seq"', 1, false);
 
 
 --
 -- Name: AggregatorType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AggregatorType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AggregatorType_ID_seq"', 1, false);
 
 
 --
 -- Name: AggregatorWallet_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AggregatorWallet_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AggregatorWallet_ID_seq"', 1, false);
 
 
 --
 -- Name: Aggregator_AggregatorType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Aggregator_AggregatorType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Aggregator_AggregatorType_ID_seq"', 1, false);
 
 
 --
 -- Name: Aggregator_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Aggregator_ID_seq"', 14, true);
+SELECT pg_catalog.setval('"Aggregator_ID_seq"', 14, true);
 
 
 --
 -- Name: AppConfig_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."AppConfig_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"AppConfig_ID_seq"', 1, false);
 
 
 --
 -- Name: ApplicationKey_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ApplicationKey_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ApplicationKey_ID_seq"', 1, false);
 
 
 --
 -- Name: ApplicationLogs_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ApplicationLogs_ID_seq"', 36319, true);
+SELECT pg_catalog.setval('"ApplicationLogs_ID_seq"', 36319, true);
 
 
 --
 -- Name: ApplicationOSVersion_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ApplicationOSVersion_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ApplicationOSVersion_ID_seq"', 1, false);
 
 
 --
 -- Name: ApplicationTransactionFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ApplicationTransactionFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ApplicationTransactionFee_ID_seq"', 1, false);
 
 
 --
 -- Name: Application_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Application_ID_seq"', 27, true);
+SELECT pg_catalog.setval('"Application_ID_seq"', 27, true);
 
 
 --
 -- Name: BancnetCancellationCode_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BancnetCancellationCode_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BancnetCancellationCode_ID_seq"', 1, false);
 
 
 --
 -- Name: BancnetFI_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BancnetFI_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BancnetFI_ID_seq"', 1, false);
 
 
 --
 -- Name: BancnetISO20022Message_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BancnetISO20022Message_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BancnetISO20022Message_ID_seq"', 1, false);
 
 
 --
 -- Name: BancnetProprietaryCode_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BancnetProprietaryCode_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BancnetProprietaryCode_ID_seq"', 1, false);
 
 
 --
 -- Name: BankTypes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BankTypes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BankTypes_ID_seq"', 1, false);
 
 
 --
 -- Name: BillerAttributeOption_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BillerAttributeOption_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BillerAttributeOption_ID_seq"', 1, false);
 
 
 --
 -- Name: BillerAttributeRules_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BillerAttributeRules_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BillerAttributeRules_ID_seq"', 1, false);
 
 
 --
 -- Name: BillerAttributes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BillerAttributes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BillerAttributes_ID_seq"', 1, false);
 
 
 --
 -- Name: BillerCatery_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BillerCatery_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BillerCatery_ID_seq"', 1, false);
 
 
 --
 -- Name: Biller_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Biller_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Biller_ID_seq"', 1, false);
 
 
 --
 -- Name: BrandAttributeOption_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BrandAttributeOption_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BrandAttributeOption_ID_seq"', 1, false);
 
 
 --
 -- Name: BrandAttributes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BrandAttributes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BrandAttributes_ID_seq"', 1, false);
 
 
 --
 -- Name: BrandCatery_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BrandCatery_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BrandCatery_ID_seq"', 1, false);
 
 
 --
 -- Name: BrandRevenue_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BrandRevenue_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BrandRevenue_ID_seq"', 1, false);
 
 
 --
 -- Name: BrandType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BrandType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BrandType_ID_seq"', 1, false);
 
 
 --
 -- Name: Brand_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Brand_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Brand_ID_seq"', 1, false);
 
 
 --
 -- Name: BusinessRulePerMerchantType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BusinessRulePerMerchantType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BusinessRulePerMerchantType_ID_seq"', 1, false);
 
 
 --
 -- Name: BusinessRule_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BusinessRule_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BusinessRule_ID_seq"', 1, false);
 
 
 --
 -- Name: BusinessType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."BusinessType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"BusinessType_ID_seq"', 1, false);
 
 
 --
 -- Name: CheckOut_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."CheckOut_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"CheckOut_ID_seq"', 1, false);
 
 
 --
 -- Name: City_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."City_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"City_ID_seq"', 1, false);
 
 
 --
 -- Name: Config_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Config_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Config_ID_seq"', 1, false);
 
 
 --
 -- Name: ContactOption_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ContactOption_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ContactOption_ID_seq"', 1, false);
 
 
 --
 -- Name: CoopDeposit_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."CoopDeposit_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"CoopDeposit_ID_seq"', 1, false);
 
 
 --
 -- Name: Country_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Country_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Country_ID_seq"', 1, false);
 
 
 --
 -- Name: CustomReport_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."CustomReport_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"CustomReport_ID_seq"', 1, false);
 
 
 --
 -- Name: DeviceType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."DeviceType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"DeviceType_ID_seq"', 1, false);
 
 
 --
 -- Name: EasyPadalaMessageQueue_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."EasyPadalaMessageQueue_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"EasyPadalaMessageQueue_ID_seq"', 1, false);
 
 
 --
 -- Name: EloadProviderPrefixes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."EloadProviderPrefixes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"EloadProviderPrefixes_ID_seq"', 1, false);
 
 
 --
 -- Name: EloadProvider_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."EloadProvider_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"EloadProvider_ID_seq"', 1, false);
 
 
 --
 -- Name: ErrorTable_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ErrorTable_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ErrorTable_ID_seq"', 1, false);
 
 
 --
 -- Name: ExternalAccountType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ExternalAccountType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ExternalAccountType_ID_seq"', 1, false);
 
 
 --
 -- Name: ExternalPersonLinkedAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ExternalPersonLinkedAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ExternalPersonLinkedAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: FundSourceType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."FundSourceType_ID_seq"', 9, true);
+SELECT pg_catalog.setval('"FundSourceType_ID_seq"', 9, true);
 
 
 --
 -- Name: Identification_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Identification_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Identification_ID_seq"', 1, false);
 
 
 --
 -- Name: Industry_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Industry_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Industry_ID_seq"', 1, false);
 
 
 --
 -- Name: InstaPayTransactionLogs_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstaPayTransactionLogs_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstaPayTransactionLogs_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionAccountType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionAccountType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionAccountType_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionAcronym_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionAcronym_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionAcronym_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionAggregatorFeeDividend_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionAggregatorFeeDividend_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionAggregatorFeeDividend_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionAggregator_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionAggregator_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionAggregator_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionQRPh_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionQRPh_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionQRPh_ID_seq"', 1, false);
 
 
 --
 -- Name: InstitutionType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."InstitutionType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"InstitutionType_ID_seq"', 1, false);
 
 
 --
 -- Name: Institution_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Institution_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Institution_ID_seq"', 1, false);
 
 
 --
 -- Name: KYCPersonAddress_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."KYCPersonAddress_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"KYCPersonAddress_ID_seq"', 1, false);
 
 
 --
 -- Name: KYCPersonContact_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."KYCPersonContact_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"KYCPersonContact_ID_seq"', 1, false);
 
 
 --
 -- Name: KYCPerson_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."KYCPerson_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"KYCPerson_ID_seq"', 1, false);
 
 
 --
 -- Name: Ledger_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Ledger_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Ledger_ID_seq"', 1, false);
 
 
 --
 -- Name: LinkedAccountCatery_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."LinkedAccountCatery_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"LinkedAccountCatery_ID_seq"', 1, false);
 
 
 --
 -- Name: MenuPermission_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MenuPermission_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MenuPermission_ID_seq"', 1, false);
 
 
 --
 -- Name: Menu_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Menu_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Menu_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantAdditionalInformation_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantAdditionalInformation_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantAdditionalInformation_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantApiCredential_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantApiCredential_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantApiCredential_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantAuthorizedPerson_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantAuthorizedPerson_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantAuthorizedPerson_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantBiller_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantBiller_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantBiller_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantBranding_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantBranding_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantBranding_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantBusinessRule_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantBusinessRule_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantBusinessRule_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantCooperative_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantCooperative_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantCooperative_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantInfo_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantInfo_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantInfo_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantInstitution_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantInstitution_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantInstitution_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantIntegration_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantIntegration_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantIntegration_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantMDRRule_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantMDRRule_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantMDRRule_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantMDR_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantMDR_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantMDR_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantPayoutBank_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantPayoutBank_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantPayoutBank_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantRequirementPerBusinessType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantRequirementPerBusinessType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantRequirementPerBusinessType_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantRequirement_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantRequirement_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantRequirement_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantSubmittedRequirement_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantSubmittedRequirement_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantSubmittedRequirement_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantTransactionFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantTransactionFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantTransactionFee_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantTransactionPermission_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantTransactionPermission_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantTransactionPermission_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantType_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantUser_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantUser_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantUser_ID_seq"', 1, false);
 
 
 --
 -- Name: MerchantWallet_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MerchantWallet_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MerchantWallet_ID_seq"', 1, false);
 
 
 --
 -- Name: Merchant_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Merchant_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Merchant_ID_seq"', 1, false);
 
 
 --
 -- Name: MigratedAccounts_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."MigratedAccounts_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"MigratedAccounts_ID_seq"', 1, false);
 
 
 --
 -- Name: NatureOfWork_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."NatureOfWork_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"NatureOfWork_ID_seq"', 1, false);
 
 
 --
 -- Name: Navigation_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Navigation_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Navigation_ID_seq"', 1, false);
 
 
 --
 -- Name: Notifcation_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Notifcation_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Notifcation_ID_seq"', 1, false);
 
 
 --
 -- Name: OTCInstruction_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."OTCInstruction_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"OTCInstruction_ID_seq"', 1, false);
 
 
 --
 -- Name: OTP_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."OTP_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"OTP_ID_seq"', 1, false);
 
 
 --
 -- Name: OverTheCounter_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."OverTheCounter_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"OverTheCounter_ID_seq"', 1, false);
 
 
 --
 -- Name: ParticipantBankTypes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ParticipantBankTypes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ParticipantBankTypes_ID_seq"', 1, false);
 
 
 --
 -- Name: ParticipantBanks_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ParticipantBanks_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ParticipantBanks_ID_seq"', 1, false);
 
 
 --
 -- Name: ParticipantCategory_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ParticipantCategory_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ParticipantCategory_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymeAccountStatus_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymeAccountStatus_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymeAccountStatus_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymeBankAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymeBankAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymeBankAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymeLinkPurpose_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymeLinkPurpose_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymeLinkPurpose_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymeLinkTransactionData_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymeLinkTransactionData_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymeLinkTransactionData_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymeLink_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymeLink_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymeLink_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymePaymentCategoryFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymePaymentCategoryFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymePaymentCategoryFee_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymePaymentCategory_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymePaymentCategory_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymePaymentCategory_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymePaymentMethod_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymePaymentMethod_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymePaymentMethod_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymentCategory_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymentCategory_ID_seq"', 4, true);
+SELECT pg_catalog.setval('"PaymentCategory_ID_seq"', 4, true);
 
 
 --
 -- Name: PaymentMethodCategoryFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymentMethodCategoryFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymentMethodCategoryFee_ID_seq"', 1, false);
 
 
 --
 -- Name: PaymentMethod_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PaymentMethod_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PaymentMethod_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonAAIRequestBody_Archive_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonAAIRequestBody_Archive_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonAAIRequestBody_Archive_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonAAIRequestBody_Backup20240220_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonAAIRequestBody_Backup20240220_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonAAIRequestBody_Backup20240220_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonAAIRequestBody_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonAAIRequestBody_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonAAIRequestBody_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonAddress_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonAddress_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonAddress_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonApplication_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonApplication_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonApplication_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonCBSCode_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonCBSCode_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonCBSCode_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonContact_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonContact_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonContact_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonDevice_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonDevice_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonDevice_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonIdentificationMedia_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonIdentificationMedia_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonIdentificationMedia_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonIdentification_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonIdentification_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonIdentification_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonKey_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonKey_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonKey_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonLinkedAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonLinkedAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonLinkedAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonLinkedLoanAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonLinkedLoanAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonLinkedLoanAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonReferral_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonReferral_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonReferral_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonSettlementAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonSettlementAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonSettlementAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonTransactionType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonTransactionType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonTransactionType_ID_seq"', 1, false);
 
 
 --
 -- Name: PersonWork_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."PersonWork_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"PersonWork_ID_seq"', 1, false);
 
 
 --
 -- Name: Person_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Person_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Person_ID_seq"', 1, false);
 
 
 --
 -- Name: ProductAggregator_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProductAggregator_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProductAggregator_ID_seq"', 1, false);
 
 
 --
 -- Name: ProductCatery_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProductCatery_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProductCatery_ID_seq"', 1, false);
 
 
 --
 -- Name: ProductDiscountRate_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProductDiscountRate_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProductDiscountRate_ID_seq"', 1, false);
 
 
 --
 -- Name: ProductTransactionFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProductTransactionFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProductTransactionFee_ID_seq"', 1, false);
 
 
 --
 -- Name: ProductType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProductType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProductType_ID_seq"', 1, false);
 
 
 --
 -- Name: Product_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Product_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Product_ID_seq"', 1, false);
 
 
 --
 -- Name: ProviderSelectType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProviderSelectType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProviderSelectType_ID_seq"', 1, false);
 
 
 --
 -- Name: ProviderTypeSelectModule_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProviderTypeSelectModule_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProviderTypeSelectModule_ID_seq"', 1, false);
 
 
 --
 -- Name: ProviderType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ProviderType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ProviderType_ID_seq"', 1, false);
 
 
 --
 -- Name: Province_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Province_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Province_ID_seq"', 1, false);
 
 
 --
 -- Name: QRPHReferenceLabel_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."QRPHReferenceLabel_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"QRPHReferenceLabel_ID_seq"', 1, false);
 
 
 --
 -- Name: Region_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Region_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Region_ID_seq"', 1, false);
 
 
 --
 -- Name: Role_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Role_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Role_ID_seq"', 1, false);
 
 
 --
 -- Name: SenderReceiverType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."SenderReceiverType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"SenderReceiverType_ID_seq"', 1, false);
 
 
 --
 -- Name: SettlementBank_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."SettlementBank_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"SettlementBank_ID_seq"', 1, false);
 
 
 --
 -- Name: SourceOfIncome_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."SourceOfIncome_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"SourceOfIncome_ID_seq"', 1, false);
 
 
 --
 -- Name: Tender_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Tender_ID_seq"', 7, true);
+SELECT pg_catalog.setval('"Tender_ID_seq"', 7, true);
 
 
 --
 -- Name: ThirdPartyCost_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."ThirdPartyCost_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"ThirdPartyCost_ID_seq"', 1, false);
 
 
 --
 -- Name: TokenThirdParty_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TokenThirdParty_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TokenThirdParty_ID_seq"', 1, false);
 
 
 --
 -- Name: Token_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Token_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Token_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionCategory_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionCategory_ID_seq"', 5, true);
+SELECT pg_catalog.setval('"TransactionCategory_ID_seq"', 5, true);
 
 
 --
 -- Name: TransactionCodeDetail_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionCodeDetail_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionCodeDetail_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionCodeFeeTPAY_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionCodeFeeTPAY_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionCodeFeeTPAY_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionCode_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionCode_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionCode_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionDetailBillsPayment_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionDetailBillsPayment_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionDetailBillsPayment_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionDetailPayment_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionDetailPayment_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionDetailPayment_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionDetailsTransfer_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionDetailsTransfer_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionDetailsTransfer_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionDetails_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionDetails_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionDetails_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionFee_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionFee_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionFee_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionHeader_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionHeader_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionHeader_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionReference_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionReference_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionReference_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionSaveAttributes_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionSaveAttributes_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionSaveAttributes_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionSaveStatus_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionSaveStatus_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionSaveStatus_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionSave_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionSave_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionSave_ID_seq"', 1, false);
 
 
 --
 -- Name: TransactionType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TransactionType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TransactionType_ID_seq"', 1, false);
 
 
 --
 -- Name: TriggerWebhook_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."TriggerWebhook_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"TriggerWebhook_ID_seq"', 1, false);
 
 
 --
 -- Name: UploadedFileDetailsLinkedAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."UploadedFileDetailsLinkedAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"UploadedFileDetailsLinkedAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: UploadedFileDetails_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."UploadedFileDetails_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"UploadedFileDetails_ID_seq"', 1, false);
 
 
 --
 -- Name: UploadedFile_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."UploadedFile_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"UploadedFile_ID_seq"', 1, false);
 
 
 --
 -- Name: UserConfig_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."UserConfig_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"UserConfig_ID_seq"', 1, false);
 
 
 --
 -- Name: User_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."User_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"User_ID_seq"', 1, false);
 
 
 --
 -- Name: VerificationStatus_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."VerificationStatus_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"VerificationStatus_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletAccountType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletAccountType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletAccountType_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletBankAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletBankAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletBankAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletLinkedAccountType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletLinkedAccountType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletLinkedAccountType_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletLinkedAccounts_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletLinkedAccounts_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletLinkedAccounts_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletLinkedBankAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletLinkedBankAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletLinkedBankAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletLinkedEloadAccount_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletLinkedEloadAccount_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletLinkedEloadAccount_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletPermissionPerVerifyType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletPermissionPerVerifyType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletPermissionPerVerifyType_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletPermission_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletPermission_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletPermission_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletScopePerType_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletScopePerType_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletScopePerType_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletScopeRules_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletScopeRules_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletScopeRules_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletScope_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletScope_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletScope_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletUserBiller_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletUserBiller_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletUserBiller_ID_seq"', 1, false);
 
 
 --
 -- Name: WalletUserSaveBiller_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."WalletUserSaveBiller_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"WalletUserSaveBiller_ID_seq"', 1, false);
 
 
 --
 -- Name: Wallet_ID_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public."Wallet_ID_seq"', 1, false);
+SELECT pg_catalog.setval('"Wallet_ID_seq"', 1, false);
 
 
 --
 -- Name: AccountType AccountType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AccountType"
+ALTER TABLE ONLY "AccountType"
     ADD CONSTRAINT "AccountType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17056,7 +17056,7 @@ ALTER TABLE ONLY public."AccountType"
 -- Name: AdditiveFee AdditiveFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AdditiveFee"
+ALTER TABLE ONLY "AdditiveFee"
     ADD CONSTRAINT "AdditiveFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -17064,7 +17064,7 @@ ALTER TABLE ONLY public."AdditiveFee"
 -- Name: AggregatorInquiry AggregatorInquiry_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorInquiry"
+ALTER TABLE ONLY "AggregatorInquiry"
     ADD CONSTRAINT "AggregatorInquiry_pkey" PRIMARY KEY ("ID");
 
 
@@ -17072,7 +17072,7 @@ ALTER TABLE ONLY public."AggregatorInquiry"
 -- Name: AggregatorTrails AggregatorTrails_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorTrails"
+ALTER TABLE ONLY "AggregatorTrails"
     ADD CONSTRAINT "AggregatorTrails_pkey" PRIMARY KEY ("ID");
 
 
@@ -17080,7 +17080,7 @@ ALTER TABLE ONLY public."AggregatorTrails"
 -- Name: AggregatorType AggregatorType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorType"
+ALTER TABLE ONLY "AggregatorType"
     ADD CONSTRAINT "AggregatorType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17088,7 +17088,7 @@ ALTER TABLE ONLY public."AggregatorType"
 -- Name: AggregatorWallet AggregatorWallet_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AggregatorWallet"
+ALTER TABLE ONLY "AggregatorWallet"
     ADD CONSTRAINT "AggregatorWallet_pkey" PRIMARY KEY ("ID");
 
 
@@ -17096,7 +17096,7 @@ ALTER TABLE ONLY public."AggregatorWallet"
 -- Name: Aggregator_AggregatorType Aggregator_AggregatorType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Aggregator_AggregatorType"
+ALTER TABLE ONLY "Aggregator_AggregatorType"
     ADD CONSTRAINT "Aggregator_AggregatorType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17104,7 +17104,7 @@ ALTER TABLE ONLY public."Aggregator_AggregatorType"
 -- Name: Aggregator Aggregator_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Aggregator"
+ALTER TABLE ONLY "Aggregator"
     ADD CONSTRAINT "Aggregator_pkey" PRIMARY KEY ("ID");
 
 
@@ -17112,7 +17112,7 @@ ALTER TABLE ONLY public."Aggregator"
 -- Name: AppConfig AppConfig_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."AppConfig"
+ALTER TABLE ONLY "AppConfig"
     ADD CONSTRAINT "AppConfig_pkey" PRIMARY KEY ("ID");
 
 
@@ -17120,7 +17120,7 @@ ALTER TABLE ONLY public."AppConfig"
 -- Name: ApplicationKey ApplicationKey_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationKey"
+ALTER TABLE ONLY "ApplicationKey"
     ADD CONSTRAINT "ApplicationKey_pkey" PRIMARY KEY ("ID");
 
 
@@ -17128,7 +17128,7 @@ ALTER TABLE ONLY public."ApplicationKey"
 -- Name: ApplicationLogs ApplicationLogs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationLogs"
+ALTER TABLE ONLY "ApplicationLogs"
     ADD CONSTRAINT "ApplicationLogs_pkey" PRIMARY KEY ("ID");
 
 
@@ -17136,7 +17136,7 @@ ALTER TABLE ONLY public."ApplicationLogs"
 -- Name: ApplicationOSVersion ApplicationOSVersion_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationOSVersion"
+ALTER TABLE ONLY "ApplicationOSVersion"
     ADD CONSTRAINT "ApplicationOSVersion_pkey" PRIMARY KEY ("ID");
 
 
@@ -17144,7 +17144,7 @@ ALTER TABLE ONLY public."ApplicationOSVersion"
 -- Name: ApplicationTransactionFee ApplicationTransactionFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ApplicationTransactionFee"
+ALTER TABLE ONLY "ApplicationTransactionFee"
     ADD CONSTRAINT "ApplicationTransactionFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -17152,7 +17152,7 @@ ALTER TABLE ONLY public."ApplicationTransactionFee"
 -- Name: Application Application_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Application"
+ALTER TABLE ONLY "Application"
     ADD CONSTRAINT "Application_pkey" PRIMARY KEY ("ID");
 
 
@@ -17160,7 +17160,7 @@ ALTER TABLE ONLY public."Application"
 -- Name: BancnetCancellationCode BancnetCancellationCode_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetCancellationCode"
+ALTER TABLE ONLY "BancnetCancellationCode"
     ADD CONSTRAINT "BancnetCancellationCode_pkey" PRIMARY KEY ("ID");
 
 
@@ -17168,7 +17168,7 @@ ALTER TABLE ONLY public."BancnetCancellationCode"
 -- Name: BancnetFI BancnetFI_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetFI"
+ALTER TABLE ONLY "BancnetFI"
     ADD CONSTRAINT "BancnetFI_pkey" PRIMARY KEY ("ID");
 
 
@@ -17176,7 +17176,7 @@ ALTER TABLE ONLY public."BancnetFI"
 -- Name: BancnetISO20022Message BancnetISO20022Message_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetISO20022Message"
+ALTER TABLE ONLY "BancnetISO20022Message"
     ADD CONSTRAINT "BancnetISO20022Message_pkey" PRIMARY KEY ("ID");
 
 
@@ -17184,7 +17184,7 @@ ALTER TABLE ONLY public."BancnetISO20022Message"
 -- Name: BancnetProprietaryCode BancnetProprietaryCode_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BancnetProprietaryCode"
+ALTER TABLE ONLY "BancnetProprietaryCode"
     ADD CONSTRAINT "BancnetProprietaryCode_pkey" PRIMARY KEY ("ID");
 
 
@@ -17192,7 +17192,7 @@ ALTER TABLE ONLY public."BancnetProprietaryCode"
 -- Name: BankTypes BankTypes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BankTypes"
+ALTER TABLE ONLY "BankTypes"
     ADD CONSTRAINT "BankTypes_pkey" PRIMARY KEY ("ID");
 
 
@@ -17200,7 +17200,7 @@ ALTER TABLE ONLY public."BankTypes"
 -- Name: BillerAttributeOption BillerAttributeOption_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributeOption"
+ALTER TABLE ONLY "BillerAttributeOption"
     ADD CONSTRAINT "BillerAttributeOption_pkey" PRIMARY KEY ("ID");
 
 
@@ -17208,7 +17208,7 @@ ALTER TABLE ONLY public."BillerAttributeOption"
 -- Name: BillerAttributeRules BillerAttributeRules_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributeRules"
+ALTER TABLE ONLY "BillerAttributeRules"
     ADD CONSTRAINT "BillerAttributeRules_pkey" PRIMARY KEY ("ID");
 
 
@@ -17216,7 +17216,7 @@ ALTER TABLE ONLY public."BillerAttributeRules"
 -- Name: BillerAttributes BillerAttributes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerAttributes"
+ALTER TABLE ONLY "BillerAttributes"
     ADD CONSTRAINT "BillerAttributes_pkey" PRIMARY KEY ("ID");
 
 
@@ -17224,7 +17224,7 @@ ALTER TABLE ONLY public."BillerAttributes"
 -- Name: BillerCatery BillerCatery_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BillerCatery"
+ALTER TABLE ONLY "BillerCatery"
     ADD CONSTRAINT "BillerCatery_pkey" PRIMARY KEY ("ID");
 
 
@@ -17232,7 +17232,7 @@ ALTER TABLE ONLY public."BillerCatery"
 -- Name: Biller Biller_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Biller"
+ALTER TABLE ONLY "Biller"
     ADD CONSTRAINT "Biller_pkey" PRIMARY KEY ("ID");
 
 
@@ -17240,7 +17240,7 @@ ALTER TABLE ONLY public."Biller"
 -- Name: BrandAttributeOption BrandAttributeOption_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandAttributeOption"
+ALTER TABLE ONLY "BrandAttributeOption"
     ADD CONSTRAINT "BrandAttributeOption_pkey" PRIMARY KEY ("ID");
 
 
@@ -17248,7 +17248,7 @@ ALTER TABLE ONLY public."BrandAttributeOption"
 -- Name: BrandAttributes BrandAttributes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandAttributes"
+ALTER TABLE ONLY "BrandAttributes"
     ADD CONSTRAINT "BrandAttributes_pkey" PRIMARY KEY ("ID");
 
 
@@ -17256,7 +17256,7 @@ ALTER TABLE ONLY public."BrandAttributes"
 -- Name: BrandCatery BrandCatery_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandCatery"
+ALTER TABLE ONLY "BrandCatery"
     ADD CONSTRAINT "BrandCatery_pkey" PRIMARY KEY ("ID");
 
 
@@ -17264,7 +17264,7 @@ ALTER TABLE ONLY public."BrandCatery"
 -- Name: BrandRevenue BrandRevenue_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandRevenue"
+ALTER TABLE ONLY "BrandRevenue"
     ADD CONSTRAINT "BrandRevenue_pkey" PRIMARY KEY ("ID");
 
 
@@ -17272,7 +17272,7 @@ ALTER TABLE ONLY public."BrandRevenue"
 -- Name: BrandType BrandType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BrandType"
+ALTER TABLE ONLY "BrandType"
     ADD CONSTRAINT "BrandType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17280,7 +17280,7 @@ ALTER TABLE ONLY public."BrandType"
 -- Name: Brand Brand_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Brand"
+ALTER TABLE ONLY "Brand"
     ADD CONSTRAINT "Brand_pkey" PRIMARY KEY ("ID");
 
 
@@ -17288,7 +17288,7 @@ ALTER TABLE ONLY public."Brand"
 -- Name: BusinessRulePerMerchantType BusinessRulePerMerchantType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessRulePerMerchantType"
+ALTER TABLE ONLY "BusinessRulePerMerchantType"
     ADD CONSTRAINT "BusinessRulePerMerchantType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17296,7 +17296,7 @@ ALTER TABLE ONLY public."BusinessRulePerMerchantType"
 -- Name: BusinessRule BusinessRule_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessRule"
+ALTER TABLE ONLY "BusinessRule"
     ADD CONSTRAINT "BusinessRule_pkey" PRIMARY KEY ("ID");
 
 
@@ -17304,7 +17304,7 @@ ALTER TABLE ONLY public."BusinessRule"
 -- Name: BusinessType BusinessType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."BusinessType"
+ALTER TABLE ONLY "BusinessType"
     ADD CONSTRAINT "BusinessType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17312,7 +17312,7 @@ ALTER TABLE ONLY public."BusinessType"
 -- Name: CheckOut CheckOut_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CheckOut"
+ALTER TABLE ONLY "CheckOut"
     ADD CONSTRAINT "CheckOut_pkey" PRIMARY KEY ("ID");
 
 
@@ -17320,7 +17320,7 @@ ALTER TABLE ONLY public."CheckOut"
 -- Name: City City_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."City"
+ALTER TABLE ONLY "City"
     ADD CONSTRAINT "City_pkey" PRIMARY KEY ("ID");
 
 
@@ -17328,7 +17328,7 @@ ALTER TABLE ONLY public."City"
 -- Name: Config Config_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Config"
+ALTER TABLE ONLY "Config"
     ADD CONSTRAINT "Config_pkey" PRIMARY KEY ("ID");
 
 
@@ -17336,7 +17336,7 @@ ALTER TABLE ONLY public."Config"
 -- Name: ContactOption ContactOption_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ContactOption"
+ALTER TABLE ONLY "ContactOption"
     ADD CONSTRAINT "ContactOption_pkey" PRIMARY KEY ("ID");
 
 
@@ -17344,7 +17344,7 @@ ALTER TABLE ONLY public."ContactOption"
 -- Name: CoopDeposit CoopDeposit_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CoopDeposit"
+ALTER TABLE ONLY "CoopDeposit"
     ADD CONSTRAINT "CoopDeposit_pkey" PRIMARY KEY ("ID");
 
 
@@ -17352,7 +17352,7 @@ ALTER TABLE ONLY public."CoopDeposit"
 -- Name: Country Country_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Country"
+ALTER TABLE ONLY "Country"
     ADD CONSTRAINT "Country_pkey" PRIMARY KEY ("ID");
 
 
@@ -17360,7 +17360,7 @@ ALTER TABLE ONLY public."Country"
 -- Name: CustomReport CustomReport_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."CustomReport"
+ALTER TABLE ONLY "CustomReport"
     ADD CONSTRAINT "CustomReport_pkey" PRIMARY KEY ("ID");
 
 
@@ -17368,7 +17368,7 @@ ALTER TABLE ONLY public."CustomReport"
 -- Name: DeviceType DeviceType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."DeviceType"
+ALTER TABLE ONLY "DeviceType"
     ADD CONSTRAINT "DeviceType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17376,7 +17376,7 @@ ALTER TABLE ONLY public."DeviceType"
 -- Name: EasyPadalaMessageQueue EasyPadalaMessageQueue_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EasyPadalaMessageQueue"
+ALTER TABLE ONLY "EasyPadalaMessageQueue"
     ADD CONSTRAINT "EasyPadalaMessageQueue_pkey" PRIMARY KEY ("ID");
 
 
@@ -17384,7 +17384,7 @@ ALTER TABLE ONLY public."EasyPadalaMessageQueue"
 -- Name: EloadProviderPrefixes EloadProviderPrefixes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EloadProviderPrefixes"
+ALTER TABLE ONLY "EloadProviderPrefixes"
     ADD CONSTRAINT "EloadProviderPrefixes_pkey" PRIMARY KEY ("ID");
 
 
@@ -17392,7 +17392,7 @@ ALTER TABLE ONLY public."EloadProviderPrefixes"
 -- Name: EloadProvider EloadProvider_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."EloadProvider"
+ALTER TABLE ONLY "EloadProvider"
     ADD CONSTRAINT "EloadProvider_pkey" PRIMARY KEY ("ID");
 
 
@@ -17400,7 +17400,7 @@ ALTER TABLE ONLY public."EloadProvider"
 -- Name: ErrorTable ErrorTable_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ErrorTable"
+ALTER TABLE ONLY "ErrorTable"
     ADD CONSTRAINT "ErrorTable_pkey" PRIMARY KEY ("ID");
 
 
@@ -17408,7 +17408,7 @@ ALTER TABLE ONLY public."ErrorTable"
 -- Name: ExternalAccountType ExternalAccountType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ExternalAccountType"
+ALTER TABLE ONLY "ExternalAccountType"
     ADD CONSTRAINT "ExternalAccountType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17416,7 +17416,7 @@ ALTER TABLE ONLY public."ExternalAccountType"
 -- Name: ExternalPersonLinkedAccount ExternalPersonLinkedAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ExternalPersonLinkedAccount"
+ALTER TABLE ONLY "ExternalPersonLinkedAccount"
     ADD CONSTRAINT "ExternalPersonLinkedAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -17424,7 +17424,7 @@ ALTER TABLE ONLY public."ExternalPersonLinkedAccount"
 -- Name: FundSourceType FundSourceType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."FundSourceType"
+ALTER TABLE ONLY "FundSourceType"
     ADD CONSTRAINT "FundSourceType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17432,7 +17432,7 @@ ALTER TABLE ONLY public."FundSourceType"
 -- Name: Identification Identification_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Identification"
+ALTER TABLE ONLY "Identification"
     ADD CONSTRAINT "Identification_pkey" PRIMARY KEY ("ID");
 
 
@@ -17440,7 +17440,7 @@ ALTER TABLE ONLY public."Identification"
 -- Name: Industry Industry_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Industry"
+ALTER TABLE ONLY "Industry"
     ADD CONSTRAINT "Industry_pkey" PRIMARY KEY ("ID");
 
 
@@ -17448,7 +17448,7 @@ ALTER TABLE ONLY public."Industry"
 -- Name: InstaPayTransactionLogs InstaPayTransactionLogs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstaPayTransactionLogs"
+ALTER TABLE ONLY "InstaPayTransactionLogs"
     ADD CONSTRAINT "InstaPayTransactionLogs_pkey" PRIMARY KEY ("ID");
 
 
@@ -17456,7 +17456,7 @@ ALTER TABLE ONLY public."InstaPayTransactionLogs"
 -- Name: InstitutionAccountType InstitutionAccountType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAccountType"
+ALTER TABLE ONLY "InstitutionAccountType"
     ADD CONSTRAINT "InstitutionAccountType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17464,7 +17464,7 @@ ALTER TABLE ONLY public."InstitutionAccountType"
 -- Name: InstitutionAcronym InstitutionAcronym_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAcronym"
+ALTER TABLE ONLY "InstitutionAcronym"
     ADD CONSTRAINT "InstitutionAcronym_pkey" PRIMARY KEY ("ID");
 
 
@@ -17472,7 +17472,7 @@ ALTER TABLE ONLY public."InstitutionAcronym"
 -- Name: InstitutionAggregatorFeeDividend InstitutionAggregatorFeeDividend_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAggregatorFeeDividend"
+ALTER TABLE ONLY "InstitutionAggregatorFeeDividend"
     ADD CONSTRAINT "InstitutionAggregatorFeeDividend_pkey" PRIMARY KEY ("ID");
 
 
@@ -17480,7 +17480,7 @@ ALTER TABLE ONLY public."InstitutionAggregatorFeeDividend"
 -- Name: InstitutionAggregator InstitutionAggregator_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionAggregator"
+ALTER TABLE ONLY "InstitutionAggregator"
     ADD CONSTRAINT "InstitutionAggregator_pkey" PRIMARY KEY ("ID");
 
 
@@ -17488,7 +17488,7 @@ ALTER TABLE ONLY public."InstitutionAggregator"
 -- Name: InstitutionQRPh InstitutionQRPh_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionQRPh"
+ALTER TABLE ONLY "InstitutionQRPh"
     ADD CONSTRAINT "InstitutionQRPh_pkey" PRIMARY KEY ("ID");
 
 
@@ -17496,7 +17496,7 @@ ALTER TABLE ONLY public."InstitutionQRPh"
 -- Name: InstitutionType InstitutionType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."InstitutionType"
+ALTER TABLE ONLY "InstitutionType"
     ADD CONSTRAINT "InstitutionType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17504,7 +17504,7 @@ ALTER TABLE ONLY public."InstitutionType"
 -- Name: Institution Institution_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Institution"
+ALTER TABLE ONLY "Institution"
     ADD CONSTRAINT "Institution_pkey" PRIMARY KEY ("ID");
 
 
@@ -17512,7 +17512,7 @@ ALTER TABLE ONLY public."Institution"
 -- Name: KYCPersonAddress KYCPersonAddress_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPersonAddress"
+ALTER TABLE ONLY "KYCPersonAddress"
     ADD CONSTRAINT "KYCPersonAddress_pkey" PRIMARY KEY ("ID");
 
 
@@ -17520,7 +17520,7 @@ ALTER TABLE ONLY public."KYCPersonAddress"
 -- Name: KYCPersonContact KYCPersonContact_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPersonContact"
+ALTER TABLE ONLY "KYCPersonContact"
     ADD CONSTRAINT "KYCPersonContact_pkey" PRIMARY KEY ("ID");
 
 
@@ -17528,7 +17528,7 @@ ALTER TABLE ONLY public."KYCPersonContact"
 -- Name: KYCPerson KYCPerson_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."KYCPerson"
+ALTER TABLE ONLY "KYCPerson"
     ADD CONSTRAINT "KYCPerson_pkey" PRIMARY KEY ("ID");
 
 
@@ -17536,7 +17536,7 @@ ALTER TABLE ONLY public."KYCPerson"
 -- Name: Ledger Ledger_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Ledger"
+ALTER TABLE ONLY "Ledger"
     ADD CONSTRAINT "Ledger_pkey" PRIMARY KEY ("ID");
 
 
@@ -17544,7 +17544,7 @@ ALTER TABLE ONLY public."Ledger"
 -- Name: LinkedAccountCatery LinkedAccountCatery_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."LinkedAccountCatery"
+ALTER TABLE ONLY "LinkedAccountCatery"
     ADD CONSTRAINT "LinkedAccountCatery_pkey" PRIMARY KEY ("ID");
 
 
@@ -17552,7 +17552,7 @@ ALTER TABLE ONLY public."LinkedAccountCatery"
 -- Name: MenuPermission MenuPermission_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MenuPermission"
+ALTER TABLE ONLY "MenuPermission"
     ADD CONSTRAINT "MenuPermission_pkey" PRIMARY KEY ("ID");
 
 
@@ -17560,7 +17560,7 @@ ALTER TABLE ONLY public."MenuPermission"
 -- Name: Menu Menu_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Menu"
+ALTER TABLE ONLY "Menu"
     ADD CONSTRAINT "Menu_pkey" PRIMARY KEY ("ID");
 
 
@@ -17568,7 +17568,7 @@ ALTER TABLE ONLY public."Menu"
 -- Name: MerchantAdditionalInformation MerchantAdditionalInformation_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantAdditionalInformation"
+ALTER TABLE ONLY "MerchantAdditionalInformation"
     ADD CONSTRAINT "MerchantAdditionalInformation_pkey" PRIMARY KEY ("ID");
 
 
@@ -17576,7 +17576,7 @@ ALTER TABLE ONLY public."MerchantAdditionalInformation"
 -- Name: MerchantApiCredential MerchantApiCredential_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantApiCredential"
+ALTER TABLE ONLY "MerchantApiCredential"
     ADD CONSTRAINT "MerchantApiCredential_pkey" PRIMARY KEY ("ID");
 
 
@@ -17584,7 +17584,7 @@ ALTER TABLE ONLY public."MerchantApiCredential"
 -- Name: MerchantAuthorizedPerson MerchantAuthorizedPerson_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantAuthorizedPerson"
+ALTER TABLE ONLY "MerchantAuthorizedPerson"
     ADD CONSTRAINT "MerchantAuthorizedPerson_pkey" PRIMARY KEY ("ID");
 
 
@@ -17592,7 +17592,7 @@ ALTER TABLE ONLY public."MerchantAuthorizedPerson"
 -- Name: MerchantBiller MerchantBiller_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBiller"
+ALTER TABLE ONLY "MerchantBiller"
     ADD CONSTRAINT "MerchantBiller_pkey" PRIMARY KEY ("ID");
 
 
@@ -17600,7 +17600,7 @@ ALTER TABLE ONLY public."MerchantBiller"
 -- Name: MerchantBranding MerchantBranding_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBranding"
+ALTER TABLE ONLY "MerchantBranding"
     ADD CONSTRAINT "MerchantBranding_pkey" PRIMARY KEY ("ID");
 
 
@@ -17608,7 +17608,7 @@ ALTER TABLE ONLY public."MerchantBranding"
 -- Name: MerchantBusinessRule MerchantBusinessRule_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantBusinessRule"
+ALTER TABLE ONLY "MerchantBusinessRule"
     ADD CONSTRAINT "MerchantBusinessRule_pkey" PRIMARY KEY ("ID");
 
 
@@ -17616,7 +17616,7 @@ ALTER TABLE ONLY public."MerchantBusinessRule"
 -- Name: MerchantCooperative MerchantCooperative_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantCooperative"
+ALTER TABLE ONLY "MerchantCooperative"
     ADD CONSTRAINT "MerchantCooperative_pkey" PRIMARY KEY ("ID");
 
 
@@ -17624,7 +17624,7 @@ ALTER TABLE ONLY public."MerchantCooperative"
 -- Name: MerchantInfo MerchantInfo_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantInfo"
+ALTER TABLE ONLY "MerchantInfo"
     ADD CONSTRAINT "MerchantInfo_pkey" PRIMARY KEY ("ID");
 
 
@@ -17632,7 +17632,7 @@ ALTER TABLE ONLY public."MerchantInfo"
 -- Name: MerchantInstitution MerchantInstitution_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantInstitution"
+ALTER TABLE ONLY "MerchantInstitution"
     ADD CONSTRAINT "MerchantInstitution_pkey" PRIMARY KEY ("ID");
 
 
@@ -17640,7 +17640,7 @@ ALTER TABLE ONLY public."MerchantInstitution"
 -- Name: MerchantIntegration MerchantIntegration_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantIntegration"
+ALTER TABLE ONLY "MerchantIntegration"
     ADD CONSTRAINT "MerchantIntegration_pkey" PRIMARY KEY ("ID");
 
 
@@ -17648,7 +17648,7 @@ ALTER TABLE ONLY public."MerchantIntegration"
 -- Name: MerchantMDRRule MerchantMDRRule_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantMDRRule"
+ALTER TABLE ONLY "MerchantMDRRule"
     ADD CONSTRAINT "MerchantMDRRule_pkey" PRIMARY KEY ("ID");
 
 
@@ -17656,7 +17656,7 @@ ALTER TABLE ONLY public."MerchantMDRRule"
 -- Name: MerchantMDR MerchantMDR_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantMDR"
+ALTER TABLE ONLY "MerchantMDR"
     ADD CONSTRAINT "MerchantMDR_pkey" PRIMARY KEY ("ID");
 
 
@@ -17664,7 +17664,7 @@ ALTER TABLE ONLY public."MerchantMDR"
 -- Name: MerchantPayoutBank MerchantPayoutBank_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantPayoutBank"
+ALTER TABLE ONLY "MerchantPayoutBank"
     ADD CONSTRAINT "MerchantPayoutBank_pkey" PRIMARY KEY ("ID");
 
 
@@ -17672,7 +17672,7 @@ ALTER TABLE ONLY public."MerchantPayoutBank"
 -- Name: MerchantRequirementPerBusinessType MerchantRequirementPerBusinessType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantRequirementPerBusinessType"
+ALTER TABLE ONLY "MerchantRequirementPerBusinessType"
     ADD CONSTRAINT "MerchantRequirementPerBusinessType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17680,7 +17680,7 @@ ALTER TABLE ONLY public."MerchantRequirementPerBusinessType"
 -- Name: MerchantRequirement MerchantRequirement_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantRequirement"
+ALTER TABLE ONLY "MerchantRequirement"
     ADD CONSTRAINT "MerchantRequirement_pkey" PRIMARY KEY ("ID");
 
 
@@ -17688,7 +17688,7 @@ ALTER TABLE ONLY public."MerchantRequirement"
 -- Name: MerchantSubmittedRequirement MerchantSubmittedRequirement_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantSubmittedRequirement"
+ALTER TABLE ONLY "MerchantSubmittedRequirement"
     ADD CONSTRAINT "MerchantSubmittedRequirement_pkey" PRIMARY KEY ("ID");
 
 
@@ -17696,7 +17696,7 @@ ALTER TABLE ONLY public."MerchantSubmittedRequirement"
 -- Name: MerchantTransactionFee MerchantTransactionFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantTransactionFee"
+ALTER TABLE ONLY "MerchantTransactionFee"
     ADD CONSTRAINT "MerchantTransactionFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -17704,7 +17704,7 @@ ALTER TABLE ONLY public."MerchantTransactionFee"
 -- Name: MerchantTransactionPermission MerchantTransactionPermission_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantTransactionPermission"
+ALTER TABLE ONLY "MerchantTransactionPermission"
     ADD CONSTRAINT "MerchantTransactionPermission_pkey" PRIMARY KEY ("ID");
 
 
@@ -17712,7 +17712,7 @@ ALTER TABLE ONLY public."MerchantTransactionPermission"
 -- Name: MerchantType MerchantType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantType"
+ALTER TABLE ONLY "MerchantType"
     ADD CONSTRAINT "MerchantType_pkey" PRIMARY KEY ("ID");
 
 
@@ -17720,7 +17720,7 @@ ALTER TABLE ONLY public."MerchantType"
 -- Name: MerchantUser MerchantUser_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantUser"
+ALTER TABLE ONLY "MerchantUser"
     ADD CONSTRAINT "MerchantUser_pkey" PRIMARY KEY ("ID");
 
 
@@ -17728,7 +17728,7 @@ ALTER TABLE ONLY public."MerchantUser"
 -- Name: MerchantWallet MerchantWallet_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MerchantWallet"
+ALTER TABLE ONLY "MerchantWallet"
     ADD CONSTRAINT "MerchantWallet_pkey" PRIMARY KEY ("ID");
 
 
@@ -17736,7 +17736,7 @@ ALTER TABLE ONLY public."MerchantWallet"
 -- Name: Merchant Merchant_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Merchant"
+ALTER TABLE ONLY "Merchant"
     ADD CONSTRAINT "Merchant_pkey" PRIMARY KEY ("ID");
 
 
@@ -17744,7 +17744,7 @@ ALTER TABLE ONLY public."Merchant"
 -- Name: MigratedAccounts MigratedAccounts_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."MigratedAccounts"
+ALTER TABLE ONLY "MigratedAccounts"
     ADD CONSTRAINT "MigratedAccounts_pkey" PRIMARY KEY ("ID");
 
 
@@ -17752,7 +17752,7 @@ ALTER TABLE ONLY public."MigratedAccounts"
 -- Name: NatureOfWork NatureOfWork_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."NatureOfWork"
+ALTER TABLE ONLY "NatureOfWork"
     ADD CONSTRAINT "NatureOfWork_pkey" PRIMARY KEY ("ID");
 
 
@@ -17760,7 +17760,7 @@ ALTER TABLE ONLY public."NatureOfWork"
 -- Name: Navigation Navigation_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Navigation"
+ALTER TABLE ONLY "Navigation"
     ADD CONSTRAINT "Navigation_pkey" PRIMARY KEY ("ID");
 
 
@@ -17768,7 +17768,7 @@ ALTER TABLE ONLY public."Navigation"
 -- Name: Notifcation Notifcation_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Notifcation"
+ALTER TABLE ONLY "Notifcation"
     ADD CONSTRAINT "Notifcation_pkey" PRIMARY KEY ("ID");
 
 
@@ -17776,7 +17776,7 @@ ALTER TABLE ONLY public."Notifcation"
 -- Name: OTCInstruction OTCInstruction_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OTCInstruction"
+ALTER TABLE ONLY "OTCInstruction"
     ADD CONSTRAINT "OTCInstruction_pkey" PRIMARY KEY ("ID");
 
 
@@ -17784,7 +17784,7 @@ ALTER TABLE ONLY public."OTCInstruction"
 -- Name: OTP OTP_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OTP"
+ALTER TABLE ONLY "OTP"
     ADD CONSTRAINT "OTP_pkey" PRIMARY KEY ("ID");
 
 
@@ -17792,7 +17792,7 @@ ALTER TABLE ONLY public."OTP"
 -- Name: OverTheCounter OverTheCounter_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."OverTheCounter"
+ALTER TABLE ONLY "OverTheCounter"
     ADD CONSTRAINT "OverTheCounter_pkey" PRIMARY KEY ("ID");
 
 
@@ -17800,7 +17800,7 @@ ALTER TABLE ONLY public."OverTheCounter"
 -- Name: ParticipantBankTypes ParticipantBankTypes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantBankTypes"
+ALTER TABLE ONLY "ParticipantBankTypes"
     ADD CONSTRAINT "ParticipantBankTypes_pkey" PRIMARY KEY ("ID");
 
 
@@ -17808,7 +17808,7 @@ ALTER TABLE ONLY public."ParticipantBankTypes"
 -- Name: ParticipantBanks ParticipantBanks_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantBanks"
+ALTER TABLE ONLY "ParticipantBanks"
     ADD CONSTRAINT "ParticipantBanks_pkey" PRIMARY KEY ("ID");
 
 
@@ -17816,7 +17816,7 @@ ALTER TABLE ONLY public."ParticipantBanks"
 -- Name: ParticipantCategory ParticipantCategory_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ParticipantCategory"
+ALTER TABLE ONLY "ParticipantCategory"
     ADD CONSTRAINT "ParticipantCategory_pkey" PRIMARY KEY ("ID");
 
 
@@ -17824,7 +17824,7 @@ ALTER TABLE ONLY public."ParticipantCategory"
 -- Name: PaymeAccountStatus PaymeAccountStatus_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeAccountStatus"
+ALTER TABLE ONLY "PaymeAccountStatus"
     ADD CONSTRAINT "PaymeAccountStatus_pkey" PRIMARY KEY ("ID");
 
 
@@ -17832,7 +17832,7 @@ ALTER TABLE ONLY public."PaymeAccountStatus"
 -- Name: PaymeBankAccount PaymeBankAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeBankAccount"
+ALTER TABLE ONLY "PaymeBankAccount"
     ADD CONSTRAINT "PaymeBankAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -17840,7 +17840,7 @@ ALTER TABLE ONLY public."PaymeBankAccount"
 -- Name: PaymeLinkPurpose PaymeLinkPurpose_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLinkPurpose"
+ALTER TABLE ONLY "PaymeLinkPurpose"
     ADD CONSTRAINT "PaymeLinkPurpose_pkey" PRIMARY KEY ("ID");
 
 
@@ -17848,7 +17848,7 @@ ALTER TABLE ONLY public."PaymeLinkPurpose"
 -- Name: PaymeLinkTransactionData PaymeLinkTransactionData_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLinkTransactionData"
+ALTER TABLE ONLY "PaymeLinkTransactionData"
     ADD CONSTRAINT "PaymeLinkTransactionData_pkey" PRIMARY KEY ("ID");
 
 
@@ -17856,7 +17856,7 @@ ALTER TABLE ONLY public."PaymeLinkTransactionData"
 -- Name: PaymeLink PaymeLink_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymeLink"
+ALTER TABLE ONLY "PaymeLink"
     ADD CONSTRAINT "PaymeLink_pkey" PRIMARY KEY ("ID");
 
 
@@ -17864,7 +17864,7 @@ ALTER TABLE ONLY public."PaymeLink"
 -- Name: PaymePaymentCategoryFee PaymePaymentCategoryFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentCategoryFee"
+ALTER TABLE ONLY "PaymePaymentCategoryFee"
     ADD CONSTRAINT "PaymePaymentCategoryFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -17872,7 +17872,7 @@ ALTER TABLE ONLY public."PaymePaymentCategoryFee"
 -- Name: PaymePaymentCategory PaymePaymentCategory_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentCategory"
+ALTER TABLE ONLY "PaymePaymentCategory"
     ADD CONSTRAINT "PaymePaymentCategory_pkey" PRIMARY KEY ("ID");
 
 
@@ -17880,7 +17880,7 @@ ALTER TABLE ONLY public."PaymePaymentCategory"
 -- Name: PaymePaymentMethod PaymePaymentMethod_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymePaymentMethod"
+ALTER TABLE ONLY "PaymePaymentMethod"
     ADD CONSTRAINT "PaymePaymentMethod_pkey" PRIMARY KEY ("ID");
 
 
@@ -17888,7 +17888,7 @@ ALTER TABLE ONLY public."PaymePaymentMethod"
 -- Name: PaymentCategory PaymentCategory_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentCategory"
+ALTER TABLE ONLY "PaymentCategory"
     ADD CONSTRAINT "PaymentCategory_pkey" PRIMARY KEY ("ID");
 
 
@@ -17896,7 +17896,7 @@ ALTER TABLE ONLY public."PaymentCategory"
 -- Name: PaymentMethodCategoryFee PaymentMethodCategoryFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentMethodCategoryFee"
+ALTER TABLE ONLY "PaymentMethodCategoryFee"
     ADD CONSTRAINT "PaymentMethodCategoryFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -17904,7 +17904,7 @@ ALTER TABLE ONLY public."PaymentMethodCategoryFee"
 -- Name: PaymentMethod PaymentMethod_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PaymentMethod"
+ALTER TABLE ONLY "PaymentMethod"
     ADD CONSTRAINT "PaymentMethod_pkey" PRIMARY KEY ("ID");
 
 
@@ -17912,7 +17912,7 @@ ALTER TABLE ONLY public."PaymentMethod"
 -- Name: PersonAAIRequestBody_Archive PersonAAIRequestBody_Archive_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody_Archive"
+ALTER TABLE ONLY "PersonAAIRequestBody_Archive"
     ADD CONSTRAINT "PersonAAIRequestBody_Archive_pkey" PRIMARY KEY ("ID");
 
 
@@ -17920,7 +17920,7 @@ ALTER TABLE ONLY public."PersonAAIRequestBody_Archive"
 -- Name: PersonAAIRequestBody_Backup20240220 PersonAAIRequestBody_Backup20240220_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody_Backup20240220"
+ALTER TABLE ONLY "PersonAAIRequestBody_Backup20240220"
     ADD CONSTRAINT "PersonAAIRequestBody_Backup20240220_pkey" PRIMARY KEY ("ID");
 
 
@@ -17928,7 +17928,7 @@ ALTER TABLE ONLY public."PersonAAIRequestBody_Backup20240220"
 -- Name: PersonAAIRequestBody PersonAAIRequestBody_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAAIRequestBody"
+ALTER TABLE ONLY "PersonAAIRequestBody"
     ADD CONSTRAINT "PersonAAIRequestBody_pkey" PRIMARY KEY ("ID");
 
 
@@ -17936,7 +17936,7 @@ ALTER TABLE ONLY public."PersonAAIRequestBody"
 -- Name: PersonAddress PersonAddress_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonAddress"
+ALTER TABLE ONLY "PersonAddress"
     ADD CONSTRAINT "PersonAddress_pkey" PRIMARY KEY ("ID");
 
 
@@ -17944,7 +17944,7 @@ ALTER TABLE ONLY public."PersonAddress"
 -- Name: PersonApplication PersonApplication_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonApplication"
+ALTER TABLE ONLY "PersonApplication"
     ADD CONSTRAINT "PersonApplication_pkey" PRIMARY KEY ("ID");
 
 
@@ -17952,7 +17952,7 @@ ALTER TABLE ONLY public."PersonApplication"
 -- Name: PersonCBSCode PersonCBSCode_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonCBSCode"
+ALTER TABLE ONLY "PersonCBSCode"
     ADD CONSTRAINT "PersonCBSCode_pkey" PRIMARY KEY ("ID");
 
 
@@ -17960,7 +17960,7 @@ ALTER TABLE ONLY public."PersonCBSCode"
 -- Name: PersonContact PersonContact_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonContact"
+ALTER TABLE ONLY "PersonContact"
     ADD CONSTRAINT "PersonContact_pkey" PRIMARY KEY ("ID");
 
 
@@ -17968,7 +17968,7 @@ ALTER TABLE ONLY public."PersonContact"
 -- Name: PersonDevice PersonDevice_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonDevice"
+ALTER TABLE ONLY "PersonDevice"
     ADD CONSTRAINT "PersonDevice_pkey" PRIMARY KEY ("ID");
 
 
@@ -17976,7 +17976,7 @@ ALTER TABLE ONLY public."PersonDevice"
 -- Name: PersonIdentificationMedia PersonIdentificationMedia_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonIdentificationMedia"
+ALTER TABLE ONLY "PersonIdentificationMedia"
     ADD CONSTRAINT "PersonIdentificationMedia_pkey" PRIMARY KEY ("ID");
 
 
@@ -17984,7 +17984,7 @@ ALTER TABLE ONLY public."PersonIdentificationMedia"
 -- Name: PersonIdentification PersonIdentification_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonIdentification"
+ALTER TABLE ONLY "PersonIdentification"
     ADD CONSTRAINT "PersonIdentification_pkey" PRIMARY KEY ("ID");
 
 
@@ -17992,7 +17992,7 @@ ALTER TABLE ONLY public."PersonIdentification"
 -- Name: PersonKey PersonKey_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonKey"
+ALTER TABLE ONLY "PersonKey"
     ADD CONSTRAINT "PersonKey_pkey" PRIMARY KEY ("ID");
 
 
@@ -18000,7 +18000,7 @@ ALTER TABLE ONLY public."PersonKey"
 -- Name: PersonLinkedAccount PersonLinkedAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonLinkedAccount"
+ALTER TABLE ONLY "PersonLinkedAccount"
     ADD CONSTRAINT "PersonLinkedAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18008,7 +18008,7 @@ ALTER TABLE ONLY public."PersonLinkedAccount"
 -- Name: PersonLinkedLoanAccount PersonLinkedLoanAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonLinkedLoanAccount"
+ALTER TABLE ONLY "PersonLinkedLoanAccount"
     ADD CONSTRAINT "PersonLinkedLoanAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18016,7 +18016,7 @@ ALTER TABLE ONLY public."PersonLinkedLoanAccount"
 -- Name: PersonReferral PersonReferral_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonReferral"
+ALTER TABLE ONLY "PersonReferral"
     ADD CONSTRAINT "PersonReferral_pkey" PRIMARY KEY ("ID");
 
 
@@ -18024,7 +18024,7 @@ ALTER TABLE ONLY public."PersonReferral"
 -- Name: PersonSettlementAccount PersonSettlementAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonSettlementAccount"
+ALTER TABLE ONLY "PersonSettlementAccount"
     ADD CONSTRAINT "PersonSettlementAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18032,7 +18032,7 @@ ALTER TABLE ONLY public."PersonSettlementAccount"
 -- Name: PersonTransactionType PersonTransactionType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonTransactionType"
+ALTER TABLE ONLY "PersonTransactionType"
     ADD CONSTRAINT "PersonTransactionType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18040,7 +18040,7 @@ ALTER TABLE ONLY public."PersonTransactionType"
 -- Name: PersonWork PersonWork_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."PersonWork"
+ALTER TABLE ONLY "PersonWork"
     ADD CONSTRAINT "PersonWork_pkey" PRIMARY KEY ("ID");
 
 
@@ -18048,7 +18048,7 @@ ALTER TABLE ONLY public."PersonWork"
 -- Name: Person Person_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Person"
+ALTER TABLE ONLY "Person"
     ADD CONSTRAINT "Person_pkey" PRIMARY KEY ("ID");
 
 
@@ -18056,7 +18056,7 @@ ALTER TABLE ONLY public."Person"
 -- Name: ProductAggregator ProductAggregator_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductAggregator"
+ALTER TABLE ONLY "ProductAggregator"
     ADD CONSTRAINT "ProductAggregator_pkey" PRIMARY KEY ("ID");
 
 
@@ -18064,7 +18064,7 @@ ALTER TABLE ONLY public."ProductAggregator"
 -- Name: ProductCatery ProductCatery_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductCatery"
+ALTER TABLE ONLY "ProductCatery"
     ADD CONSTRAINT "ProductCatery_pkey" PRIMARY KEY ("ID");
 
 
@@ -18072,7 +18072,7 @@ ALTER TABLE ONLY public."ProductCatery"
 -- Name: ProductDiscountRate ProductDiscountRate_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductDiscountRate"
+ALTER TABLE ONLY "ProductDiscountRate"
     ADD CONSTRAINT "ProductDiscountRate_pkey" PRIMARY KEY ("ID");
 
 
@@ -18080,7 +18080,7 @@ ALTER TABLE ONLY public."ProductDiscountRate"
 -- Name: ProductTransactionFee ProductTransactionFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductTransactionFee"
+ALTER TABLE ONLY "ProductTransactionFee"
     ADD CONSTRAINT "ProductTransactionFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -18088,7 +18088,7 @@ ALTER TABLE ONLY public."ProductTransactionFee"
 -- Name: ProductType ProductType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProductType"
+ALTER TABLE ONLY "ProductType"
     ADD CONSTRAINT "ProductType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18096,7 +18096,7 @@ ALTER TABLE ONLY public."ProductType"
 -- Name: Product Product_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Product"
+ALTER TABLE ONLY "Product"
     ADD CONSTRAINT "Product_pkey" PRIMARY KEY ("ID");
 
 
@@ -18104,7 +18104,7 @@ ALTER TABLE ONLY public."Product"
 -- Name: ProviderSelectType ProviderSelectType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderSelectType"
+ALTER TABLE ONLY "ProviderSelectType"
     ADD CONSTRAINT "ProviderSelectType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18112,7 +18112,7 @@ ALTER TABLE ONLY public."ProviderSelectType"
 -- Name: ProviderTypeSelectModule ProviderTypeSelectModule_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderTypeSelectModule"
+ALTER TABLE ONLY "ProviderTypeSelectModule"
     ADD CONSTRAINT "ProviderTypeSelectModule_pkey" PRIMARY KEY ("ID");
 
 
@@ -18120,7 +18120,7 @@ ALTER TABLE ONLY public."ProviderTypeSelectModule"
 -- Name: ProviderType ProviderType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ProviderType"
+ALTER TABLE ONLY "ProviderType"
     ADD CONSTRAINT "ProviderType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18128,7 +18128,7 @@ ALTER TABLE ONLY public."ProviderType"
 -- Name: Province Province_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Province"
+ALTER TABLE ONLY "Province"
     ADD CONSTRAINT "Province_pkey" PRIMARY KEY ("ID");
 
 
@@ -18136,7 +18136,7 @@ ALTER TABLE ONLY public."Province"
 -- Name: QRPHReferenceLabel QRPHReferenceLabel_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."QRPHReferenceLabel"
+ALTER TABLE ONLY "QRPHReferenceLabel"
     ADD CONSTRAINT "QRPHReferenceLabel_pkey" PRIMARY KEY ("ID");
 
 
@@ -18144,7 +18144,7 @@ ALTER TABLE ONLY public."QRPHReferenceLabel"
 -- Name: Region Region_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Region"
+ALTER TABLE ONLY "Region"
     ADD CONSTRAINT "Region_pkey" PRIMARY KEY ("ID");
 
 
@@ -18152,7 +18152,7 @@ ALTER TABLE ONLY public."Region"
 -- Name: Role Role_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Role"
+ALTER TABLE ONLY "Role"
     ADD CONSTRAINT "Role_pkey" PRIMARY KEY ("ID");
 
 
@@ -18160,7 +18160,7 @@ ALTER TABLE ONLY public."Role"
 -- Name: SenderReceiverType SenderReceiverType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SenderReceiverType"
+ALTER TABLE ONLY "SenderReceiverType"
     ADD CONSTRAINT "SenderReceiverType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18168,7 +18168,7 @@ ALTER TABLE ONLY public."SenderReceiverType"
 -- Name: SettlementBank SettlementBank_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SettlementBank"
+ALTER TABLE ONLY "SettlementBank"
     ADD CONSTRAINT "SettlementBank_pkey" PRIMARY KEY ("ID");
 
 
@@ -18176,7 +18176,7 @@ ALTER TABLE ONLY public."SettlementBank"
 -- Name: SourceOfIncome SourceOfIncome_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."SourceOfIncome"
+ALTER TABLE ONLY "SourceOfIncome"
     ADD CONSTRAINT "SourceOfIncome_pkey" PRIMARY KEY ("ID");
 
 
@@ -18184,7 +18184,7 @@ ALTER TABLE ONLY public."SourceOfIncome"
 -- Name: Tender Tender_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Tender"
+ALTER TABLE ONLY "Tender"
     ADD CONSTRAINT "Tender_pkey" PRIMARY KEY ("ID");
 
 
@@ -18192,7 +18192,7 @@ ALTER TABLE ONLY public."Tender"
 -- Name: ThirdPartyCost ThirdPartyCost_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."ThirdPartyCost"
+ALTER TABLE ONLY "ThirdPartyCost"
     ADD CONSTRAINT "ThirdPartyCost_pkey" PRIMARY KEY ("ID");
 
 
@@ -18200,7 +18200,7 @@ ALTER TABLE ONLY public."ThirdPartyCost"
 -- Name: TokenThirdParty TokenThirdParty_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TokenThirdParty"
+ALTER TABLE ONLY "TokenThirdParty"
     ADD CONSTRAINT "TokenThirdParty_pkey" PRIMARY KEY ("ID");
 
 
@@ -18208,7 +18208,7 @@ ALTER TABLE ONLY public."TokenThirdParty"
 -- Name: Token Token_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Token"
+ALTER TABLE ONLY "Token"
     ADD CONSTRAINT "Token_pkey" PRIMARY KEY ("ID");
 
 
@@ -18216,7 +18216,7 @@ ALTER TABLE ONLY public."Token"
 -- Name: TransactionCategory TransactionCategory_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCategory"
+ALTER TABLE ONLY "TransactionCategory"
     ADD CONSTRAINT "TransactionCategory_pkey" PRIMARY KEY ("ID");
 
 
@@ -18224,7 +18224,7 @@ ALTER TABLE ONLY public."TransactionCategory"
 -- Name: TransactionCodeDetail TransactionCodeDetail_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCodeDetail"
+ALTER TABLE ONLY "TransactionCodeDetail"
     ADD CONSTRAINT "TransactionCodeDetail_pkey" PRIMARY KEY ("ID");
 
 
@@ -18232,7 +18232,7 @@ ALTER TABLE ONLY public."TransactionCodeDetail"
 -- Name: TransactionCodeFeeTPAY TransactionCodeFeeTPAY_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCodeFeeTPAY"
+ALTER TABLE ONLY "TransactionCodeFeeTPAY"
     ADD CONSTRAINT "TransactionCodeFeeTPAY_pkey" PRIMARY KEY ("ID");
 
 
@@ -18240,7 +18240,7 @@ ALTER TABLE ONLY public."TransactionCodeFeeTPAY"
 -- Name: TransactionCode TransactionCode_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionCode"
+ALTER TABLE ONLY "TransactionCode"
     ADD CONSTRAINT "TransactionCode_pkey" PRIMARY KEY ("ID");
 
 
@@ -18248,7 +18248,7 @@ ALTER TABLE ONLY public."TransactionCode"
 -- Name: TransactionDetailBillsPayment TransactionDetailBillsPayment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailBillsPayment"
+ALTER TABLE ONLY "TransactionDetailBillsPayment"
     ADD CONSTRAINT "TransactionDetailBillsPayment_pkey" PRIMARY KEY ("ID");
 
 
@@ -18256,7 +18256,7 @@ ALTER TABLE ONLY public."TransactionDetailBillsPayment"
 -- Name: TransactionDetailPayment TransactionDetailPayment_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailPayment"
+ALTER TABLE ONLY "TransactionDetailPayment"
     ADD CONSTRAINT "TransactionDetailPayment_pkey" PRIMARY KEY ("ID");
 
 
@@ -18264,7 +18264,7 @@ ALTER TABLE ONLY public."TransactionDetailPayment"
 -- Name: TransactionDetailsTransfer TransactionDetailsTransfer_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetailsTransfer"
+ALTER TABLE ONLY "TransactionDetailsTransfer"
     ADD CONSTRAINT "TransactionDetailsTransfer_pkey" PRIMARY KEY ("ID");
 
 
@@ -18272,7 +18272,7 @@ ALTER TABLE ONLY public."TransactionDetailsTransfer"
 -- Name: TransactionDetails TransactionDetails_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionDetails"
+ALTER TABLE ONLY "TransactionDetails"
     ADD CONSTRAINT "TransactionDetails_pkey" PRIMARY KEY ("ID");
 
 
@@ -18280,7 +18280,7 @@ ALTER TABLE ONLY public."TransactionDetails"
 -- Name: TransactionFee TransactionFee_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionFee"
+ALTER TABLE ONLY "TransactionFee"
     ADD CONSTRAINT "TransactionFee_pkey" PRIMARY KEY ("ID");
 
 
@@ -18288,7 +18288,7 @@ ALTER TABLE ONLY public."TransactionFee"
 -- Name: TransactionHeader TransactionHeader_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionHeader"
+ALTER TABLE ONLY "TransactionHeader"
     ADD CONSTRAINT "TransactionHeader_pkey" PRIMARY KEY ("ID");
 
 
@@ -18296,7 +18296,7 @@ ALTER TABLE ONLY public."TransactionHeader"
 -- Name: TransactionReference TransactionReference_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionReference"
+ALTER TABLE ONLY "TransactionReference"
     ADD CONSTRAINT "TransactionReference_pkey" PRIMARY KEY ("ID");
 
 
@@ -18304,7 +18304,7 @@ ALTER TABLE ONLY public."TransactionReference"
 -- Name: TransactionSaveAttributes TransactionSaveAttributes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSaveAttributes"
+ALTER TABLE ONLY "TransactionSaveAttributes"
     ADD CONSTRAINT "TransactionSaveAttributes_pkey" PRIMARY KEY ("ID");
 
 
@@ -18312,7 +18312,7 @@ ALTER TABLE ONLY public."TransactionSaveAttributes"
 -- Name: TransactionSaveStatus TransactionSaveStatus_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSaveStatus"
+ALTER TABLE ONLY "TransactionSaveStatus"
     ADD CONSTRAINT "TransactionSaveStatus_pkey" PRIMARY KEY ("ID");
 
 
@@ -18320,7 +18320,7 @@ ALTER TABLE ONLY public."TransactionSaveStatus"
 -- Name: TransactionSave TransactionSave_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionSave"
+ALTER TABLE ONLY "TransactionSave"
     ADD CONSTRAINT "TransactionSave_pkey" PRIMARY KEY ("ID");
 
 
@@ -18328,7 +18328,7 @@ ALTER TABLE ONLY public."TransactionSave"
 -- Name: TransactionType TransactionType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TransactionType"
+ALTER TABLE ONLY "TransactionType"
     ADD CONSTRAINT "TransactionType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18336,7 +18336,7 @@ ALTER TABLE ONLY public."TransactionType"
 -- Name: TriggerWebhook TriggerWebhook_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."TriggerWebhook"
+ALTER TABLE ONLY "TriggerWebhook"
     ADD CONSTRAINT "TriggerWebhook_pkey" PRIMARY KEY ("ID");
 
 
@@ -18344,7 +18344,7 @@ ALTER TABLE ONLY public."TriggerWebhook"
 -- Name: UploadedFileDetailsLinkedAccount UploadedFileDetailsLinkedAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFileDetailsLinkedAccount"
+ALTER TABLE ONLY "UploadedFileDetailsLinkedAccount"
     ADD CONSTRAINT "UploadedFileDetailsLinkedAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18352,7 +18352,7 @@ ALTER TABLE ONLY public."UploadedFileDetailsLinkedAccount"
 -- Name: UploadedFileDetails UploadedFileDetails_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFileDetails"
+ALTER TABLE ONLY "UploadedFileDetails"
     ADD CONSTRAINT "UploadedFileDetails_pkey" PRIMARY KEY ("ID");
 
 
@@ -18360,7 +18360,7 @@ ALTER TABLE ONLY public."UploadedFileDetails"
 -- Name: UploadedFile UploadedFile_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UploadedFile"
+ALTER TABLE ONLY "UploadedFile"
     ADD CONSTRAINT "UploadedFile_pkey" PRIMARY KEY ("ID");
 
 
@@ -18368,7 +18368,7 @@ ALTER TABLE ONLY public."UploadedFile"
 -- Name: UserConfig UserConfig_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."UserConfig"
+ALTER TABLE ONLY "UserConfig"
     ADD CONSTRAINT "UserConfig_pkey" PRIMARY KEY ("ID");
 
 
@@ -18376,7 +18376,7 @@ ALTER TABLE ONLY public."UserConfig"
 -- Name: User User_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."User"
+ALTER TABLE ONLY "User"
     ADD CONSTRAINT "User_pkey" PRIMARY KEY ("ID");
 
 
@@ -18384,7 +18384,7 @@ ALTER TABLE ONLY public."User"
 -- Name: VerificationStatus VerificationStatus_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."VerificationStatus"
+ALTER TABLE ONLY "VerificationStatus"
     ADD CONSTRAINT "VerificationStatus_pkey" PRIMARY KEY ("ID");
 
 
@@ -18392,7 +18392,7 @@ ALTER TABLE ONLY public."VerificationStatus"
 -- Name: WalletAccountType WalletAccountType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletAccountType"
+ALTER TABLE ONLY "WalletAccountType"
     ADD CONSTRAINT "WalletAccountType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18400,7 +18400,7 @@ ALTER TABLE ONLY public."WalletAccountType"
 -- Name: WalletBankAccount WalletBankAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletBankAccount"
+ALTER TABLE ONLY "WalletBankAccount"
     ADD CONSTRAINT "WalletBankAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18408,7 +18408,7 @@ ALTER TABLE ONLY public."WalletBankAccount"
 -- Name: WalletLinkedAccountType WalletLinkedAccountType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedAccountType"
+ALTER TABLE ONLY "WalletLinkedAccountType"
     ADD CONSTRAINT "WalletLinkedAccountType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18416,7 +18416,7 @@ ALTER TABLE ONLY public."WalletLinkedAccountType"
 -- Name: WalletLinkedAccounts WalletLinkedAccounts_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedAccounts"
+ALTER TABLE ONLY "WalletLinkedAccounts"
     ADD CONSTRAINT "WalletLinkedAccounts_pkey" PRIMARY KEY ("ID");
 
 
@@ -18424,7 +18424,7 @@ ALTER TABLE ONLY public."WalletLinkedAccounts"
 -- Name: WalletLinkedBankAccount WalletLinkedBankAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedBankAccount"
+ALTER TABLE ONLY "WalletLinkedBankAccount"
     ADD CONSTRAINT "WalletLinkedBankAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18432,7 +18432,7 @@ ALTER TABLE ONLY public."WalletLinkedBankAccount"
 -- Name: WalletLinkedEloadAccount WalletLinkedEloadAccount_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletLinkedEloadAccount"
+ALTER TABLE ONLY "WalletLinkedEloadAccount"
     ADD CONSTRAINT "WalletLinkedEloadAccount_pkey" PRIMARY KEY ("ID");
 
 
@@ -18440,7 +18440,7 @@ ALTER TABLE ONLY public."WalletLinkedEloadAccount"
 -- Name: WalletPermissionPerVerifyType WalletPermissionPerVerifyType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletPermissionPerVerifyType"
+ALTER TABLE ONLY "WalletPermissionPerVerifyType"
     ADD CONSTRAINT "WalletPermissionPerVerifyType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18448,7 +18448,7 @@ ALTER TABLE ONLY public."WalletPermissionPerVerifyType"
 -- Name: WalletPermission WalletPermission_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletPermission"
+ALTER TABLE ONLY "WalletPermission"
     ADD CONSTRAINT "WalletPermission_pkey" PRIMARY KEY ("ID");
 
 
@@ -18456,7 +18456,7 @@ ALTER TABLE ONLY public."WalletPermission"
 -- Name: WalletScopePerType WalletScopePerType_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScopePerType"
+ALTER TABLE ONLY "WalletScopePerType"
     ADD CONSTRAINT "WalletScopePerType_pkey" PRIMARY KEY ("ID");
 
 
@@ -18464,7 +18464,7 @@ ALTER TABLE ONLY public."WalletScopePerType"
 -- Name: WalletScopeRules WalletScopeRules_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScopeRules"
+ALTER TABLE ONLY "WalletScopeRules"
     ADD CONSTRAINT "WalletScopeRules_pkey" PRIMARY KEY ("ID");
 
 
@@ -18472,7 +18472,7 @@ ALTER TABLE ONLY public."WalletScopeRules"
 -- Name: WalletScope WalletScope_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletScope"
+ALTER TABLE ONLY "WalletScope"
     ADD CONSTRAINT "WalletScope_pkey" PRIMARY KEY ("ID");
 
 
@@ -18480,7 +18480,7 @@ ALTER TABLE ONLY public."WalletScope"
 -- Name: WalletUserBiller WalletUserBiller_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletUserBiller"
+ALTER TABLE ONLY "WalletUserBiller"
     ADD CONSTRAINT "WalletUserBiller_pkey" PRIMARY KEY ("ID");
 
 
@@ -18488,7 +18488,7 @@ ALTER TABLE ONLY public."WalletUserBiller"
 -- Name: WalletUserSaveBiller WalletUserSaveBiller_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."WalletUserSaveBiller"
+ALTER TABLE ONLY "WalletUserSaveBiller"
     ADD CONSTRAINT "WalletUserSaveBiller_pkey" PRIMARY KEY ("ID");
 
 
@@ -18496,7 +18496,7 @@ ALTER TABLE ONLY public."WalletUserSaveBiller"
 -- Name: Wallet Wallet_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public."Wallet"
+ALTER TABLE ONLY "Wallet"
     ADD CONSTRAINT "Wallet_pkey" PRIMARY KEY ("ID");
 
 
@@ -18511,2548 +18511,2548 @@ GRANT USAGE ON SCHEMA public TO traxiondev;
 -- Name: TABLE "AccountType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AccountType" TO traxiondev;
+GRANT ALL ON TABLE "AccountType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AccountType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AccountType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AccountType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "AdditiveFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AdditiveFee" TO traxiondev;
+GRANT ALL ON TABLE "AdditiveFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AdditiveFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AdditiveFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AdditiveFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Aggregator"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Aggregator" TO traxiondev;
+GRANT ALL ON TABLE "Aggregator" TO traxiondev;
 
 
 --
 -- Name: TABLE "AggregatorInquiry"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AggregatorInquiry" TO traxiondev;
+GRANT ALL ON TABLE "AggregatorInquiry" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AggregatorInquiry_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AggregatorInquiry_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AggregatorInquiry_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "AggregatorTrails"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AggregatorTrails" TO traxiondev;
+GRANT ALL ON TABLE "AggregatorTrails" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AggregatorTrails_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AggregatorTrails_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AggregatorTrails_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "AggregatorType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AggregatorType" TO traxiondev;
+GRANT ALL ON TABLE "AggregatorType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AggregatorType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AggregatorType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AggregatorType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "AggregatorWallet"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AggregatorWallet" TO traxiondev;
+GRANT ALL ON TABLE "AggregatorWallet" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AggregatorWallet_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AggregatorWallet_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AggregatorWallet_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Aggregator_AggregatorType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Aggregator_AggregatorType" TO traxiondev;
+GRANT ALL ON TABLE "Aggregator_AggregatorType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Aggregator_AggregatorType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Aggregator_AggregatorType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Aggregator_AggregatorType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Aggregator_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Aggregator_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Aggregator_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "AppConfig"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."AppConfig" TO traxiondev;
+GRANT ALL ON TABLE "AppConfig" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "AppConfig_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."AppConfig_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "AppConfig_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Application"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Application" TO traxiondev;
+GRANT ALL ON TABLE "Application" TO traxiondev;
 
 
 --
 -- Name: TABLE "ApplicationKey"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ApplicationKey" TO traxiondev;
+GRANT ALL ON TABLE "ApplicationKey" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ApplicationKey_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ApplicationKey_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ApplicationKey_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ApplicationLogs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ApplicationLogs" TO traxiondev;
+GRANT ALL ON TABLE "ApplicationLogs" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ApplicationLogs_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ApplicationLogs_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ApplicationLogs_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ApplicationOSVersion"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ApplicationOSVersion" TO traxiondev;
+GRANT ALL ON TABLE "ApplicationOSVersion" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ApplicationOSVersion_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ApplicationOSVersion_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ApplicationOSVersion_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ApplicationTransactionFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ApplicationTransactionFee" TO traxiondev;
+GRANT ALL ON TABLE "ApplicationTransactionFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ApplicationTransactionFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ApplicationTransactionFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ApplicationTransactionFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Application_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Application_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Application_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BancnetCancellationCode"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BancnetCancellationCode" TO traxiondev;
+GRANT ALL ON TABLE "BancnetCancellationCode" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BancnetCancellationCode_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BancnetCancellationCode_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BancnetCancellationCode_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BancnetFI"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BancnetFI" TO traxiondev;
+GRANT ALL ON TABLE "BancnetFI" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BancnetFI_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BancnetFI_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BancnetFI_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BancnetISO20022Message"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BancnetISO20022Message" TO traxiondev;
+GRANT ALL ON TABLE "BancnetISO20022Message" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BancnetISO20022Message_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BancnetISO20022Message_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BancnetISO20022Message_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BancnetProprietaryCode"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BancnetProprietaryCode" TO traxiondev;
+GRANT ALL ON TABLE "BancnetProprietaryCode" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BancnetProprietaryCode_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BancnetProprietaryCode_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BancnetProprietaryCode_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BankTypes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BankTypes" TO traxiondev;
+GRANT ALL ON TABLE "BankTypes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BankTypes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BankTypes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BankTypes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Biller"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Biller" TO traxiondev;
+GRANT ALL ON TABLE "Biller" TO traxiondev;
 
 
 --
 -- Name: TABLE "BillerAttributeOption"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BillerAttributeOption" TO traxiondev;
+GRANT ALL ON TABLE "BillerAttributeOption" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BillerAttributeOption_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BillerAttributeOption_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BillerAttributeOption_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BillerAttributeRules"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BillerAttributeRules" TO traxiondev;
+GRANT ALL ON TABLE "BillerAttributeRules" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BillerAttributeRules_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BillerAttributeRules_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BillerAttributeRules_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BillerAttributes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BillerAttributes" TO traxiondev;
+GRANT ALL ON TABLE "BillerAttributes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BillerAttributes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BillerAttributes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BillerAttributes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BillerCatery"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BillerCatery" TO traxiondev;
+GRANT ALL ON TABLE "BillerCatery" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BillerCatery_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BillerCatery_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BillerCatery_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Biller_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Biller_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Biller_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Brand"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Brand" TO traxiondev;
+GRANT ALL ON TABLE "Brand" TO traxiondev;
 
 
 --
 -- Name: TABLE "BrandAttributeOption"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BrandAttributeOption" TO traxiondev;
+GRANT ALL ON TABLE "BrandAttributeOption" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BrandAttributeOption_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BrandAttributeOption_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BrandAttributeOption_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BrandAttributes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BrandAttributes" TO traxiondev;
+GRANT ALL ON TABLE "BrandAttributes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BrandAttributes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BrandAttributes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BrandAttributes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BrandCatery"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BrandCatery" TO traxiondev;
+GRANT ALL ON TABLE "BrandCatery" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BrandCatery_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BrandCatery_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BrandCatery_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BrandRevenue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BrandRevenue" TO traxiondev;
+GRANT ALL ON TABLE "BrandRevenue" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BrandRevenue_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BrandRevenue_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BrandRevenue_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BrandType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BrandType" TO traxiondev;
+GRANT ALL ON TABLE "BrandType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BrandType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BrandType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BrandType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Brand_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Brand_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Brand_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BusinessRule"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BusinessRule" TO traxiondev;
+GRANT ALL ON TABLE "BusinessRule" TO traxiondev;
 
 
 --
 -- Name: TABLE "BusinessRulePerMerchantType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BusinessRulePerMerchantType" TO traxiondev;
+GRANT ALL ON TABLE "BusinessRulePerMerchantType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BusinessRulePerMerchantType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BusinessRulePerMerchantType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BusinessRulePerMerchantType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BusinessRule_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BusinessRule_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BusinessRule_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "BusinessType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."BusinessType" TO traxiondev;
+GRANT ALL ON TABLE "BusinessType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "BusinessType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."BusinessType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "BusinessType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "CheckOut"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."CheckOut" TO traxiondev;
+GRANT ALL ON TABLE "CheckOut" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "CheckOut_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."CheckOut_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "CheckOut_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "City"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."City" TO traxiondev;
+GRANT ALL ON TABLE "City" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "City_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."City_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "City_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Config"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Config" TO traxiondev;
+GRANT ALL ON TABLE "Config" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Config_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Config_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Config_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ContactOption"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ContactOption" TO traxiondev;
+GRANT ALL ON TABLE "ContactOption" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ContactOption_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ContactOption_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ContactOption_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "CoopDeposit"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."CoopDeposit" TO traxiondev;
+GRANT ALL ON TABLE "CoopDeposit" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "CoopDeposit_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."CoopDeposit_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "CoopDeposit_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Country"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Country" TO traxiondev;
+GRANT ALL ON TABLE "Country" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Country_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Country_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Country_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "CustomReport"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."CustomReport" TO traxiondev;
+GRANT ALL ON TABLE "CustomReport" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "CustomReport_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."CustomReport_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "CustomReport_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "DeviceType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."DeviceType" TO traxiondev;
+GRANT ALL ON TABLE "DeviceType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "DeviceType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."DeviceType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "DeviceType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "EasyPadalaMessageQueue"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."EasyPadalaMessageQueue" TO traxiondev;
+GRANT ALL ON TABLE "EasyPadalaMessageQueue" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "EasyPadalaMessageQueue_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."EasyPadalaMessageQueue_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "EasyPadalaMessageQueue_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "EloadProvider"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."EloadProvider" TO traxiondev;
+GRANT ALL ON TABLE "EloadProvider" TO traxiondev;
 
 
 --
 -- Name: TABLE "EloadProviderPrefixes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."EloadProviderPrefixes" TO traxiondev;
+GRANT ALL ON TABLE "EloadProviderPrefixes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "EloadProviderPrefixes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."EloadProviderPrefixes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "EloadProviderPrefixes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "EloadProvider_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."EloadProvider_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "EloadProvider_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ErrorTable"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ErrorTable" TO traxiondev;
+GRANT ALL ON TABLE "ErrorTable" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ErrorTable_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ErrorTable_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ErrorTable_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ExternalAccountType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ExternalAccountType" TO traxiondev;
+GRANT ALL ON TABLE "ExternalAccountType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ExternalAccountType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ExternalAccountType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ExternalAccountType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ExternalPersonLinkedAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ExternalPersonLinkedAccount" TO traxiondev;
+GRANT ALL ON TABLE "ExternalPersonLinkedAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ExternalPersonLinkedAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ExternalPersonLinkedAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ExternalPersonLinkedAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "FundSourceType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."FundSourceType" TO traxiondev;
+GRANT ALL ON TABLE "FundSourceType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "FundSourceType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."FundSourceType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "FundSourceType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Identification"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Identification" TO traxiondev;
+GRANT ALL ON TABLE "Identification" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Identification_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Identification_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Identification_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Industry"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Industry" TO traxiondev;
+GRANT ALL ON TABLE "Industry" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Industry_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Industry_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Industry_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstaPayTransactionLogs"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstaPayTransactionLogs" TO traxiondev;
+GRANT ALL ON TABLE "InstaPayTransactionLogs" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstaPayTransactionLogs_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstaPayTransactionLogs_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstaPayTransactionLogs_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Institution"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Institution" TO traxiondev;
+GRANT ALL ON TABLE "Institution" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionAccountType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionAccountType" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionAccountType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionAccountType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionAccountType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionAccountType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionAcronym"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionAcronym" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionAcronym" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionAcronym_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionAcronym_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionAcronym_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionAggregator"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionAggregator" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionAggregator" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionAggregatorFeeDividend"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionAggregatorFeeDividend" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionAggregatorFeeDividend" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionAggregatorFeeDividend_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionAggregatorFeeDividend_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionAggregatorFeeDividend_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionAggregator_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionAggregator_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionAggregator_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionQRPh"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionQRPh" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionQRPh" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionQRPh_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionQRPh_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionQRPh_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "InstitutionType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."InstitutionType" TO traxiondev;
+GRANT ALL ON TABLE "InstitutionType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "InstitutionType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."InstitutionType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "InstitutionType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Institution_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Institution_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Institution_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "KYCPerson"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."KYCPerson" TO traxiondev;
+GRANT ALL ON TABLE "KYCPerson" TO traxiondev;
 
 
 --
 -- Name: TABLE "KYCPersonAddress"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."KYCPersonAddress" TO traxiondev;
+GRANT ALL ON TABLE "KYCPersonAddress" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "KYCPersonAddress_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."KYCPersonAddress_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "KYCPersonAddress_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "KYCPersonContact"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."KYCPersonContact" TO traxiondev;
+GRANT ALL ON TABLE "KYCPersonContact" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "KYCPersonContact_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."KYCPersonContact_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "KYCPersonContact_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "KYCPerson_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."KYCPerson_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "KYCPerson_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Ledger"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Ledger" TO traxiondev;
+GRANT ALL ON TABLE "Ledger" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Ledger_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Ledger_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Ledger_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "LinkedAccountCatery"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."LinkedAccountCatery" TO traxiondev;
+GRANT ALL ON TABLE "LinkedAccountCatery" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "LinkedAccountCatery_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."LinkedAccountCatery_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "LinkedAccountCatery_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Menu"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Menu" TO traxiondev;
+GRANT ALL ON TABLE "Menu" TO traxiondev;
 
 
 --
 -- Name: TABLE "MenuPermission"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MenuPermission" TO traxiondev;
+GRANT ALL ON TABLE "MenuPermission" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MenuPermission_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MenuPermission_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MenuPermission_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Menu_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Menu_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Menu_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Merchant"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Merchant" TO traxiondev;
+GRANT ALL ON TABLE "Merchant" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantAdditionalInformation"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantAdditionalInformation" TO traxiondev;
+GRANT ALL ON TABLE "MerchantAdditionalInformation" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantAdditionalInformation_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantAdditionalInformation_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantAdditionalInformation_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantApiCredential"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantApiCredential" TO traxiondev;
+GRANT ALL ON TABLE "MerchantApiCredential" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantApiCredential_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantApiCredential_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantApiCredential_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantAuthorizedPerson"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantAuthorizedPerson" TO traxiondev;
+GRANT ALL ON TABLE "MerchantAuthorizedPerson" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantAuthorizedPerson_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantAuthorizedPerson_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantAuthorizedPerson_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantBiller"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantBiller" TO traxiondev;
+GRANT ALL ON TABLE "MerchantBiller" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantBiller_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantBiller_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantBiller_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantBranding"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantBranding" TO traxiondev;
+GRANT ALL ON TABLE "MerchantBranding" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantBranding_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantBranding_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantBranding_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantBusinessRule"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantBusinessRule" TO traxiondev;
+GRANT ALL ON TABLE "MerchantBusinessRule" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantBusinessRule_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantBusinessRule_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantBusinessRule_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantCooperative"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantCooperative" TO traxiondev;
+GRANT ALL ON TABLE "MerchantCooperative" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantCooperative_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantCooperative_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantCooperative_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantInfo"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantInfo" TO traxiondev;
+GRANT ALL ON TABLE "MerchantInfo" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantInfo_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantInfo_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantInfo_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantInstitution"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantInstitution" TO traxiondev;
+GRANT ALL ON TABLE "MerchantInstitution" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantInstitution_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantInstitution_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantInstitution_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantIntegration"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantIntegration" TO traxiondev;
+GRANT ALL ON TABLE "MerchantIntegration" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantIntegration_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantIntegration_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantIntegration_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantMDR"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantMDR" TO traxiondev;
+GRANT ALL ON TABLE "MerchantMDR" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantMDRRule"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantMDRRule" TO traxiondev;
+GRANT ALL ON TABLE "MerchantMDRRule" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantMDRRule_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantMDRRule_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantMDRRule_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantMDR_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantMDR_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantMDR_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantPayoutBank"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantPayoutBank" TO traxiondev;
+GRANT ALL ON TABLE "MerchantPayoutBank" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantPayoutBank_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantPayoutBank_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantPayoutBank_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantRequirement"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantRequirement" TO traxiondev;
+GRANT ALL ON TABLE "MerchantRequirement" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantRequirementPerBusinessType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantRequirementPerBusinessType" TO traxiondev;
+GRANT ALL ON TABLE "MerchantRequirementPerBusinessType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantRequirementPerBusinessType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantRequirementPerBusinessType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantRequirementPerBusinessType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantRequirement_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantRequirement_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantRequirement_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantSubmittedRequirement"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantSubmittedRequirement" TO traxiondev;
+GRANT ALL ON TABLE "MerchantSubmittedRequirement" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantSubmittedRequirement_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantSubmittedRequirement_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantSubmittedRequirement_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantTransactionFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantTransactionFee" TO traxiondev;
+GRANT ALL ON TABLE "MerchantTransactionFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantTransactionFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantTransactionFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantTransactionFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantTransactionPermission"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantTransactionPermission" TO traxiondev;
+GRANT ALL ON TABLE "MerchantTransactionPermission" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantTransactionPermission_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantTransactionPermission_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantTransactionPermission_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantType" TO traxiondev;
+GRANT ALL ON TABLE "MerchantType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantUser"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantUser" TO traxiondev;
+GRANT ALL ON TABLE "MerchantUser" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantUser_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantUser_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantUser_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MerchantWallet"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MerchantWallet" TO traxiondev;
+GRANT ALL ON TABLE "MerchantWallet" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MerchantWallet_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MerchantWallet_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MerchantWallet_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Merchant_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Merchant_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Merchant_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "MigratedAccounts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."MigratedAccounts" TO traxiondev;
+GRANT ALL ON TABLE "MigratedAccounts" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "MigratedAccounts_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."MigratedAccounts_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "MigratedAccounts_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "NatureOfWork"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."NatureOfWork" TO traxiondev;
+GRANT ALL ON TABLE "NatureOfWork" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "NatureOfWork_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."NatureOfWork_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "NatureOfWork_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Navigation"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Navigation" TO traxiondev;
+GRANT ALL ON TABLE "Navigation" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Navigation_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Navigation_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Navigation_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Notifcation"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Notifcation" TO traxiondev;
+GRANT ALL ON TABLE "Notifcation" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Notifcation_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Notifcation_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Notifcation_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "OTCInstruction"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."OTCInstruction" TO traxiondev;
+GRANT ALL ON TABLE "OTCInstruction" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "OTCInstruction_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."OTCInstruction_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "OTCInstruction_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "OTP"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."OTP" TO traxiondev;
+GRANT ALL ON TABLE "OTP" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "OTP_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."OTP_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "OTP_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "OverTheCounter"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."OverTheCounter" TO traxiondev;
+GRANT ALL ON TABLE "OverTheCounter" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "OverTheCounter_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."OverTheCounter_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "OverTheCounter_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ParticipantBankTypes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ParticipantBankTypes" TO traxiondev;
+GRANT ALL ON TABLE "ParticipantBankTypes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ParticipantBankTypes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ParticipantBankTypes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ParticipantBankTypes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ParticipantBanks"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ParticipantBanks" TO traxiondev;
+GRANT ALL ON TABLE "ParticipantBanks" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ParticipantBanks_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ParticipantBanks_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ParticipantBanks_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ParticipantCategory"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ParticipantCategory" TO traxiondev;
+GRANT ALL ON TABLE "ParticipantCategory" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ParticipantCategory_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ParticipantCategory_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ParticipantCategory_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymeAccountStatus"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymeAccountStatus" TO traxiondev;
+GRANT ALL ON TABLE "PaymeAccountStatus" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymeAccountStatus_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymeAccountStatus_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymeAccountStatus_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymeBankAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymeBankAccount" TO traxiondev;
+GRANT ALL ON TABLE "PaymeBankAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymeBankAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymeBankAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymeBankAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymeLink"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymeLink" TO traxiondev;
+GRANT ALL ON TABLE "PaymeLink" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymeLinkPurpose"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymeLinkPurpose" TO traxiondev;
+GRANT ALL ON TABLE "PaymeLinkPurpose" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymeLinkPurpose_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymeLinkPurpose_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymeLinkPurpose_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymeLinkTransactionData"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymeLinkTransactionData" TO traxiondev;
+GRANT ALL ON TABLE "PaymeLinkTransactionData" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymeLinkTransactionData_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymeLinkTransactionData_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymeLinkTransactionData_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymeLink_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymeLink_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymeLink_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymePaymentCategory"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymePaymentCategory" TO traxiondev;
+GRANT ALL ON TABLE "PaymePaymentCategory" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymePaymentCategoryFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymePaymentCategoryFee" TO traxiondev;
+GRANT ALL ON TABLE "PaymePaymentCategoryFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymePaymentCategoryFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymePaymentCategoryFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymePaymentCategoryFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymePaymentCategory_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymePaymentCategory_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymePaymentCategory_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymePaymentMethod"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymePaymentMethod" TO traxiondev;
+GRANT ALL ON TABLE "PaymePaymentMethod" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymePaymentMethod_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymePaymentMethod_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymePaymentMethod_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymentCategory"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymentCategory" TO traxiondev;
+GRANT ALL ON TABLE "PaymentCategory" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymentCategory_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymentCategory_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymentCategory_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymentMethod"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymentMethod" TO traxiondev;
+GRANT ALL ON TABLE "PaymentMethod" TO traxiondev;
 
 
 --
 -- Name: TABLE "PaymentMethodCategoryFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PaymentMethodCategoryFee" TO traxiondev;
+GRANT ALL ON TABLE "PaymentMethodCategoryFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymentMethodCategoryFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymentMethodCategoryFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymentMethodCategoryFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PaymentMethod_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PaymentMethod_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PaymentMethod_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Person"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Person" TO traxiondev;
+GRANT ALL ON TABLE "Person" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonAAIRequestBody"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonAAIRequestBody" TO traxiondev;
+GRANT ALL ON TABLE "PersonAAIRequestBody" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonAAIRequestBody_Archive"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonAAIRequestBody_Archive" TO traxiondev;
+GRANT ALL ON TABLE "PersonAAIRequestBody_Archive" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonAAIRequestBody_Archive_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonAAIRequestBody_Archive_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonAAIRequestBody_Archive_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonAAIRequestBody_Backup20240220"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonAAIRequestBody_Backup20240220" TO traxiondev;
+GRANT ALL ON TABLE "PersonAAIRequestBody_Backup20240220" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonAAIRequestBody_Backup20240220_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonAAIRequestBody_Backup20240220_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonAAIRequestBody_Backup20240220_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonAAIRequestBody_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonAAIRequestBody_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonAAIRequestBody_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonAddress"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonAddress" TO traxiondev;
+GRANT ALL ON TABLE "PersonAddress" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonAddress_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonAddress_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonAddress_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonApplication"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonApplication" TO traxiondev;
+GRANT ALL ON TABLE "PersonApplication" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonApplication_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonApplication_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonApplication_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonCBSCode"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonCBSCode" TO traxiondev;
+GRANT ALL ON TABLE "PersonCBSCode" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonCBSCode_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonCBSCode_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonCBSCode_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonContact"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonContact" TO traxiondev;
+GRANT ALL ON TABLE "PersonContact" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonContact_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonContact_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonContact_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonDevice"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonDevice" TO traxiondev;
+GRANT ALL ON TABLE "PersonDevice" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonDevice_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonDevice_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonDevice_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonIdentification"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonIdentification" TO traxiondev;
+GRANT ALL ON TABLE "PersonIdentification" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonIdentificationMedia"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonIdentificationMedia" TO traxiondev;
+GRANT ALL ON TABLE "PersonIdentificationMedia" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonIdentificationMedia_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonIdentificationMedia_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonIdentificationMedia_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonIdentification_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonIdentification_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonIdentification_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonKey"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonKey" TO traxiondev;
+GRANT ALL ON TABLE "PersonKey" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonKey_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonKey_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonKey_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonLinkedAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonLinkedAccount" TO traxiondev;
+GRANT ALL ON TABLE "PersonLinkedAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonLinkedAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonLinkedAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonLinkedAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonLinkedLoanAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonLinkedLoanAccount" TO traxiondev;
+GRANT ALL ON TABLE "PersonLinkedLoanAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonLinkedLoanAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonLinkedLoanAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonLinkedLoanAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonReferral"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonReferral" TO traxiondev;
+GRANT ALL ON TABLE "PersonReferral" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonReferral_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonReferral_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonReferral_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonSettlementAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonSettlementAccount" TO traxiondev;
+GRANT ALL ON TABLE "PersonSettlementAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonSettlementAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonSettlementAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonSettlementAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonTransactionType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonTransactionType" TO traxiondev;
+GRANT ALL ON TABLE "PersonTransactionType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonTransactionType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonTransactionType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonTransactionType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "PersonWork"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."PersonWork" TO traxiondev;
+GRANT ALL ON TABLE "PersonWork" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "PersonWork_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."PersonWork_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "PersonWork_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Person_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Person_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Person_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Product"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Product" TO traxiondev;
+GRANT ALL ON TABLE "Product" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProductAggregator"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProductAggregator" TO traxiondev;
+GRANT ALL ON TABLE "ProductAggregator" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProductAggregator_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProductAggregator_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProductAggregator_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProductCatery"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProductCatery" TO traxiondev;
+GRANT ALL ON TABLE "ProductCatery" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProductCatery_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProductCatery_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProductCatery_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProductDiscountRate"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProductDiscountRate" TO traxiondev;
+GRANT ALL ON TABLE "ProductDiscountRate" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProductDiscountRate_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProductDiscountRate_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProductDiscountRate_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProductTransactionFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProductTransactionFee" TO traxiondev;
+GRANT ALL ON TABLE "ProductTransactionFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProductTransactionFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProductTransactionFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProductTransactionFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProductType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProductType" TO traxiondev;
+GRANT ALL ON TABLE "ProductType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProductType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProductType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProductType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Product_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Product_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Product_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProviderSelectType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProviderSelectType" TO traxiondev;
+GRANT ALL ON TABLE "ProviderSelectType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProviderSelectType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProviderSelectType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProviderSelectType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProviderType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProviderType" TO traxiondev;
+GRANT ALL ON TABLE "ProviderType" TO traxiondev;
 
 
 --
 -- Name: TABLE "ProviderTypeSelectModule"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ProviderTypeSelectModule" TO traxiondev;
+GRANT ALL ON TABLE "ProviderTypeSelectModule" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProviderTypeSelectModule_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProviderTypeSelectModule_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProviderTypeSelectModule_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ProviderType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ProviderType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ProviderType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Province"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Province" TO traxiondev;
+GRANT ALL ON TABLE "Province" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Province_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Province_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Province_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "QRPHReferenceLabel"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."QRPHReferenceLabel" TO traxiondev;
+GRANT ALL ON TABLE "QRPHReferenceLabel" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "QRPHReferenceLabel_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."QRPHReferenceLabel_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "QRPHReferenceLabel_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Region"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Region" TO traxiondev;
+GRANT ALL ON TABLE "Region" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Region_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Region_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Region_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Role"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Role" TO traxiondev;
+GRANT ALL ON TABLE "Role" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Role_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Role_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Role_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "SenderReceiverType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."SenderReceiverType" TO traxiondev;
+GRANT ALL ON TABLE "SenderReceiverType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "SenderReceiverType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."SenderReceiverType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "SenderReceiverType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "SettlementBank"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."SettlementBank" TO traxiondev;
+GRANT ALL ON TABLE "SettlementBank" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "SettlementBank_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."SettlementBank_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "SettlementBank_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "SourceOfIncome"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."SourceOfIncome" TO traxiondev;
+GRANT ALL ON TABLE "SourceOfIncome" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "SourceOfIncome_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."SourceOfIncome_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "SourceOfIncome_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Tender"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Tender" TO traxiondev;
+GRANT ALL ON TABLE "Tender" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Tender_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Tender_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Tender_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "ThirdPartyCost"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."ThirdPartyCost" TO traxiondev;
+GRANT ALL ON TABLE "ThirdPartyCost" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "ThirdPartyCost_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."ThirdPartyCost_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "ThirdPartyCost_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Token"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Token" TO traxiondev;
+GRANT ALL ON TABLE "Token" TO traxiondev;
 
 
 --
 -- Name: TABLE "TokenThirdParty"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TokenThirdParty" TO traxiondev;
+GRANT ALL ON TABLE "TokenThirdParty" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TokenThirdParty_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TokenThirdParty_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TokenThirdParty_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Token_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Token_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Token_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionCategory"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionCategory" TO traxiondev;
+GRANT ALL ON TABLE "TransactionCategory" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionCategory_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionCategory_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionCategory_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionCode"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionCode" TO traxiondev;
+GRANT ALL ON TABLE "TransactionCode" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionCodeDetail"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionCodeDetail" TO traxiondev;
+GRANT ALL ON TABLE "TransactionCodeDetail" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionCodeDetail_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionCodeDetail_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionCodeDetail_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionCodeFeeTPAY"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionCodeFeeTPAY" TO traxiondev;
+GRANT ALL ON TABLE "TransactionCodeFeeTPAY" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionCodeFeeTPAY_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionCodeFeeTPAY_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionCodeFeeTPAY_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionCode_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionCode_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionCode_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionDetailBillsPayment"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionDetailBillsPayment" TO traxiondev;
+GRANT ALL ON TABLE "TransactionDetailBillsPayment" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionDetailBillsPayment_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionDetailBillsPayment_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionDetailBillsPayment_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionDetailPayment"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionDetailPayment" TO traxiondev;
+GRANT ALL ON TABLE "TransactionDetailPayment" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionDetailPayment_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionDetailPayment_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionDetailPayment_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionDetails"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionDetails" TO traxiondev;
+GRANT ALL ON TABLE "TransactionDetails" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionDetailsTransfer"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionDetailsTransfer" TO traxiondev;
+GRANT ALL ON TABLE "TransactionDetailsTransfer" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionDetailsTransfer_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionDetailsTransfer_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionDetailsTransfer_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionDetails_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionDetails_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionDetails_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionFee"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionFee" TO traxiondev;
+GRANT ALL ON TABLE "TransactionFee" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionFee_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionFee_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionFee_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionHeader"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionHeader" TO traxiondev;
+GRANT ALL ON TABLE "TransactionHeader" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionHeader_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionHeader_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionHeader_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionReference"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionReference" TO traxiondev;
+GRANT ALL ON TABLE "TransactionReference" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionReference_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionReference_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionReference_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionSave"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionSave" TO traxiondev;
+GRANT ALL ON TABLE "TransactionSave" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionSaveAttributes"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionSaveAttributes" TO traxiondev;
+GRANT ALL ON TABLE "TransactionSaveAttributes" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionSaveAttributes_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionSaveAttributes_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionSaveAttributes_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionSaveStatus"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionSaveStatus" TO traxiondev;
+GRANT ALL ON TABLE "TransactionSaveStatus" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionSaveStatus_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionSaveStatus_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionSaveStatus_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionSave_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionSave_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionSave_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TransactionType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TransactionType" TO traxiondev;
+GRANT ALL ON TABLE "TransactionType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TransactionType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TransactionType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TransactionType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "TriggerWebhook"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."TriggerWebhook" TO traxiondev;
+GRANT ALL ON TABLE "TriggerWebhook" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "TriggerWebhook_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."TriggerWebhook_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "TriggerWebhook_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "UploadedFile"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."UploadedFile" TO traxiondev;
+GRANT ALL ON TABLE "UploadedFile" TO traxiondev;
 
 
 --
 -- Name: TABLE "UploadedFileDetails"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."UploadedFileDetails" TO traxiondev;
+GRANT ALL ON TABLE "UploadedFileDetails" TO traxiondev;
 
 
 --
 -- Name: TABLE "UploadedFileDetailsLinkedAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."UploadedFileDetailsLinkedAccount" TO traxiondev;
+GRANT ALL ON TABLE "UploadedFileDetailsLinkedAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "UploadedFileDetailsLinkedAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."UploadedFileDetailsLinkedAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "UploadedFileDetailsLinkedAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "UploadedFileDetails_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."UploadedFileDetails_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "UploadedFileDetails_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "UploadedFile_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."UploadedFile_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "UploadedFile_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "User"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."User" TO traxiondev;
+GRANT ALL ON TABLE "User" TO traxiondev;
 
 
 --
 -- Name: TABLE "UserConfig"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."UserConfig" TO traxiondev;
+GRANT ALL ON TABLE "UserConfig" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "UserConfig_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."UserConfig_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "UserConfig_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "User_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."User_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "User_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "VerificationStatus"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."VerificationStatus" TO traxiondev;
+GRANT ALL ON TABLE "VerificationStatus" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "VerificationStatus_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."VerificationStatus_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "VerificationStatus_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "Wallet"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."Wallet" TO traxiondev;
+GRANT ALL ON TABLE "Wallet" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletAccountType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletAccountType" TO traxiondev;
+GRANT ALL ON TABLE "WalletAccountType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletAccountType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletAccountType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletAccountType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletBankAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletBankAccount" TO traxiondev;
+GRANT ALL ON TABLE "WalletBankAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletBankAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletBankAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletBankAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletLinkedAccountType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletLinkedAccountType" TO traxiondev;
+GRANT ALL ON TABLE "WalletLinkedAccountType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletLinkedAccountType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletLinkedAccountType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletLinkedAccountType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletLinkedAccounts"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletLinkedAccounts" TO traxiondev;
+GRANT ALL ON TABLE "WalletLinkedAccounts" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletLinkedAccounts_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletLinkedAccounts_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletLinkedAccounts_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletLinkedBankAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletLinkedBankAccount" TO traxiondev;
+GRANT ALL ON TABLE "WalletLinkedBankAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletLinkedBankAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletLinkedBankAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletLinkedBankAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletLinkedEloadAccount"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletLinkedEloadAccount" TO traxiondev;
+GRANT ALL ON TABLE "WalletLinkedEloadAccount" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletLinkedEloadAccount_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletLinkedEloadAccount_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletLinkedEloadAccount_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletPermission"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletPermission" TO traxiondev;
+GRANT ALL ON TABLE "WalletPermission" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletPermissionPerVerifyType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletPermissionPerVerifyType" TO traxiondev;
+GRANT ALL ON TABLE "WalletPermissionPerVerifyType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletPermissionPerVerifyType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletPermissionPerVerifyType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletPermissionPerVerifyType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletPermission_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletPermission_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletPermission_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletScope"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletScope" TO traxiondev;
+GRANT ALL ON TABLE "WalletScope" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletScopePerType"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletScopePerType" TO traxiondev;
+GRANT ALL ON TABLE "WalletScopePerType" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletScopePerType_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletScopePerType_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletScopePerType_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletScopeRules"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletScopeRules" TO traxiondev;
+GRANT ALL ON TABLE "WalletScopeRules" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletScopeRules_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletScopeRules_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletScopeRules_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletScope_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletScope_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletScope_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletUserBiller"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletUserBiller" TO traxiondev;
+GRANT ALL ON TABLE "WalletUserBiller" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletUserBiller_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletUserBiller_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletUserBiller_ID_seq" TO traxiondev;
 
 
 --
 -- Name: TABLE "WalletUserSaveBiller"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON TABLE public."WalletUserSaveBiller" TO traxiondev;
+GRANT ALL ON TABLE "WalletUserSaveBiller" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "WalletUserSaveBiller_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."WalletUserSaveBiller_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "WalletUserSaveBiller_ID_seq" TO traxiondev;
 
 
 --
 -- Name: SEQUENCE "Wallet_ID_seq"; Type: ACL; Schema: public; Owner: postgres
 --
 
-GRANT ALL ON SEQUENCE public."Wallet_ID_seq" TO traxiondev;
+GRANT ALL ON SEQUENCE "Wallet_ID_seq" TO traxiondev;
 
 
 --
