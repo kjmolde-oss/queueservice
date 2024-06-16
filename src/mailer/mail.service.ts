@@ -1,17 +1,38 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import { CONFIRM_REGISTRATION, MAIL_QUEUE } from "../constants";
+import { MAIL_QUEUE, SEND_OTP_EMAIL } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
+import { SendEmailDto } from "./dto/send-email.dto";
 
 @Injectable()
 export class MailService {
   constructor(
-    @InjectQueue(MAIL_QUEUE) 
+    @InjectQueue(MAIL_QUEUE)
     private readonly mailQueue: Queue,
     private readonly logger: Logger
-    ) {}
+  ) { }
 
+
+  public async sendOTP(sendEmailDto: SendEmailDto): Promise<void> {
+    this.logger.debug(
+      sendEmailDto,
+      'Processing of OTP EMAIL pushed to Queue.',
+      'Queue Service - Mailer'
+    );
+    try {
+      await this.mailQueue.add(SEND_OTP_EMAIL, sendEmailDto);
+    } catch (error) {
+      this.logger.error(
+        sendEmailDto,
+        `Error queueing sending of otp code to contact via email`,
+        'SMS Queue - Send OTP'
+      );
+      throw error;
+    }
+  }
+
+  /*
   public async sendConfirmationEmail(
     emailAddress: string,
     confirmUrl: string,
@@ -29,4 +50,5 @@ export class MailService {
       throw error;
     }
   }
+  */
 }

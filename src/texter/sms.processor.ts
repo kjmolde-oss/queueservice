@@ -1,0 +1,86 @@
+import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
+import { Injectable } from "@nestjs/common";
+import { SEND_OTP_SMS, SMS_QUEUE } from "../constants";
+import { Logger } from "nestjs-pino";
+import { ConfigService } from "@nestjs/config";
+import { Job } from "bull";
+import { TraxionSMSService } from "./service/traxionsms.service";
+import { WavecellService } from "./service/wavecell.service";
+import { TxtBoxService } from "./service/txtbox.service";
+import { SendOtpDto, SendSmsDto } from "./dto/send-otp-dto";
+
+@Injectable()
+@Processor(SMS_QUEUE)
+export class SMSProcessor {
+  constructor(
+    private readonly traxionSmsService: TraxionSMSService,
+    private readonly wavecellService: WavecellService,
+    private readonly txtBoxService: TxtBoxService,
+    private readonly configService: ConfigService,
+    private readonly logger: Logger
+  ) {}
+
+  @OnQueueActive()
+  public onActive(job: Job) {
+    this.logger.debug(`Processing job ${job.id} of type ${job.name}`);
+  }
+
+  @OnQueueCompleted()
+  public onComplete(job: Job) {
+    this.logger.debug(`Completed job ${job.id} of type ${job.name}`);
+  }
+
+  @OnQueueFailed()
+  public onError(job: Job<any>, error: any) {
+    this.logger.error(
+      `Failed job ${job.id} of type ${job.name}: ${error.message}`,
+      error.stack,
+    );
+  }
+
+  @Process(SEND_OTP_SMS)
+  public async sendOTP(
+    job: Job<{ sendOtpDto: SendOtpDto }>,
+  ) {
+    this.logger.log(
+      `Sending OTP code ${job.data.sendOtpDto.otpCode} to contact '${job.data.sendOtpDto.mobileNumber}'`,
+    );
+
+    try {
+      return this.sendOtpSms(job.data.sendOtpDto);
+    } catch {
+      this.logger.error(
+        `Failed to send OTP code ${job.data.sendOtpDto.otpCode} to contact '${job.data.sendOtpDto.mobileNumber}'`,
+      );
+    }
+  }
+
+  async sendOtpSms(sendOtpDto: SendOtpDto) {
+    let message = 'Your Traxionpay OTP is: ' + sendOtpDto.otpCode;
+    let data = {
+      mobileNumber: sendOtpDto.mobileNumber,
+      message,
+    };
+
+    this.sendSms(data);
+  }
+
+  async sendSms(sendSmsDto: SendSmsDto) {
+    let provider = process.env.SMS_PROVIDER;
+    let message = sendSmsDto.message;
+    let data = {
+      mobile: sendSmsDto.mobileNumber,
+      message,
+    };
+    this.logger.debug(
+      sendSmsDto,
+      'Actual sending of OTP via SMS',
+      'Queue Service - Texter'
+    );
+    if (provider == 'TXTBOX') {
+      this.txtBoxService.sendSms(data);
+    } else {
+      this.traxionSmsService.sendSms(data);
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { AppLoggerModule } from './logger/module';
 import { BullModule } from '@nestjs/bull';
 import { MailModule } from './mailer/module';
 import { TaskModule } from './tasker/module';
+import { TextModule } from './texter/module';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { TaskModule } from './tasker/module';
     OrmModule,    
     AppLoggerModule,
     MailModule,
-    TaskModule
+    TaskModule,
+    TextModule
   ],
   exports: [],
   controllers: [],

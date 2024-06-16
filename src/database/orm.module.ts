@@ -8,29 +8,41 @@ import { DataSource } from 'typeorm';
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: async () => ({
-        type: 'postgres',
-        host: process.env.DATABASE_HOST,
-        port: parseInt(process.env.DATABASE_PORT),
-        database: process.env.DATABASE_NAME,
-        username: process.env.DATABASE_USER,
-        password: process.env.DATABASE_PASSWORD,
-        schema: 'public',
-        ssl: false,
-        connectTimeoutMS: 3000,
-        logNotifications: true,
-        applicationName: 'TraxionPay Core',
-        entities: [ __dirname + '/../**/*.entity.{js,ts}' ]
+        type: 'mssql',
+        replication: {
+          master: {
+            host: process.env.DATABASE_HOST,
+            port: Number(process.env.DATABASE_PORT),
+            database: process.env.DATABASE_NAME,
+            username: process.env.DATABASE_USER,
+            password: process.env.DATABASE_PASSWORD,
+          },
+          slaves: [
+            {
+              host: process.env.DATABASE_HOST,
+              port: Number(process.env.DATABASE_PORT),
+              database: process.env.DATABASE_NAME,
+              username: process.env.DATABASE_USER,
+              password: process.env.DATABASE_PASSWORD,
+            }
+          ]
+        },
+        options: {
+          encrypt: false,
+        },
+        autoLoadEntities: true,
+        logging: true,
+        logger: 'file',
+        synchronize: false,
+        maxQueryExecutionTime: 1000, //1 second threshold for long running execution
+        entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
       }),
       dataSourceFactory: async (options) => {
         return await new DataSource(options).initialize();
       },
     }),
   ],
-  exports: [
-    
-  ],
-  providers: [
-    
-  ]
+  exports: [],
+  providers: []
 })
 export class OrmModule {}
