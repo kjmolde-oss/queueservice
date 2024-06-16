@@ -10,7 +10,7 @@ import {
   IsBoolean,
   IsObject,
 } from 'class-validator';
-import { InstitutionAggregator } from 'src/database/entities/InstitutionAggregator';
+import { InstitutionAggregator } from 'src/database/entities/institution.aggregator.entity';
 
 export class ThirdPartyDto {
 

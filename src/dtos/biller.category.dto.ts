@@ -1,7 +1,8 @@
-import { Biller } from "src/database/entities/Biller";
+import { Biller } from "src/database/entities/biller.entity";
+
 
 export class BillerCategoryDto {
-  billerCategoryId: number;
+  id: number;
   name: string;
   logo: string;
   billers: Biller[]

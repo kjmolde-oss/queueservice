@@ -10,7 +10,7 @@ import {
   IsBoolean,
   IsObject,
 } from 'class-validator';
-import { Institution } from 'src/database/entities/Institution';
+import { Institution } from 'src/database/entities/institution.entity';
 
 export class  InstitutionDto {
 

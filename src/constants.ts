@@ -1,9 +1,16 @@
+
+export const SERVICE_QUEUE = 'SERVICE_QUEUE';
+
 export const MAIL_QUEUE = 'MAIL_QUEUE';
+export const SEND_OTP_EMAIL = 'SEND_OTP_EMAIL';
 export const CONFIRM_REGISTRATION = 'CONFIRM_REGISTRATION';
+
+export const SMS_QUEUE = 'SMS_QUEUE';
+export const SEND_OTP_SMS = 'SEND_OTP_SMS';
 
 export const TASK_QUEUE = 'TASK_QUEUE';
 export const PROCESS_GCASH_NOTIFICATION = 'ProcessGCashNotification';
-export const CALCULATE_TASK = 'CalculateTask';
-export const TEST_QUEUE = 'TestQueue';
+export const PROCESS_DRAGONPAY_NOTIFICATION = 'ProcessDragonPayNotification';
+export const QUERY_PENDING_GCASH_TRANSACTIONS = 'QueryPendingGCashTransactions';
 
-export const SERVICE_QUEUE = 'SERVICE_QUEUE';
+export const TEST_QUEUE = 'TestQueue';

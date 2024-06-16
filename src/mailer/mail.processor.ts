@@ -1,16 +1,17 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
-import { CONFIRM_REGISTRATION, MAIL_QUEUE } from "../constants";
+import { MAIL_QUEUE, SEND_OTP_EMAIL } from "../constants";
 import { Logger } from "nestjs-pino";
-import { MailerService } from "@nestjs-modules/mailer";
 import { ConfigService } from "@nestjs/config";
 import { Job } from "bull";
+import { SendgridService } from "./service/sendgrid.service";
+import { SendEmailDto } from "./dto/send-email.dto";
 
 @Injectable()
 @Processor(MAIL_QUEUE)
 export class MailProcessor {
   constructor(
-    private readonly mailerService: MailerService,
+    private readonly mailerService: SendgridService,
     private readonly configService: ConfigService,
     private readonly logger: Logger
   ) {}
@@ -33,6 +34,27 @@ export class MailProcessor {
     );
   }
 
+  @Process(SEND_OTP_EMAIL)
+  public async sendOTPViaEmail(
+    job: Job<{ sendEmailDto: SendEmailDto }>,
+  ) {
+    this.logger.debug(
+      job.data.sendEmailDto,
+      `Sending OTP code via email to '${job.data.sendEmailDto.emailTo}'`,
+      'Queue Service - Mailer'
+    );
+
+    try {
+      return this.mailerService.sendEmail(job.data.sendEmailDto);
+    } catch {
+      this.logger.error(
+        job.data.sendEmailDto,
+        `Failed to send OTP via email to '${job.data.sendEmailDto.emailTo}'`,
+      );
+    }
+  }
+
+  /*
   @Process(CONFIRM_REGISTRATION)
   public async confirmRegistration(
     job: Job<{ emailAddress: string; confirmUrl: string }>,
@@ -40,14 +62,11 @@ export class MailProcessor {
     this.logger.log(
       `Sending confirm registration email to '${job.data.emailAddress}'`,
     );
-
     try {
-      return this.mailerService.sendMail({
-        to: job.data.emailAddress,
-        from: this.configService.get('EMAIL_ADDRESS'),
+      return this.mailerService.sendEmail({
+        emailTo: job.data.emailAddress,
         subject: 'Registration',
-        template: './registration',
-        context: { confirmUrl: job.data.confirmUrl },
+        content: { confirmUrl: job.data.confirmUrl },
       });
     } catch {
       this.logger.error(
@@ -55,4 +74,5 @@ export class MailProcessor {
       );
     }
   }
+  */
 }
