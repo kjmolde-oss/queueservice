@@ -2,10 +2,15 @@ import { Controller } from "@nestjs/common";
 import { EventPattern, MessagePattern } from "@nestjs/microservices";
 import { TaskService } from "./task.service";
 import { Logger } from "nestjs-pino";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
+import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 
 @Controller()
 export class TaskController {
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly taskService: TaskService,
     private readonly logger: Logger
   ) {}
@@ -17,7 +22,48 @@ export class TaskController {
       'Received request to process GCash Notification.', 
       'Queue Service - GCash'
     );
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        transactionId: params['request']['body']['merchantTransId'],
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
     return await this.taskService.processGCashNotification(params);
+  }
+
+  @MessagePattern({ cmd: 'process-dragonpay-notification' })
+  async processDragonPayNotification(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process DragonPay Notification.', 
+      'Queue Service - DragonPay'
+    );
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        transactionId: params.txnid,
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
+    return await this.taskService.processDragonPayNotification(params);
+  }
+
+  @MessagePattern({ cmd: 'query-pending-gcash-transactions' })
+  async queryPendingGCashTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process pending GCash Transactions.', 
+      'Queue Service - GCash (pending txns)'
+    );
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        transactionId: null,
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
+    return await this.taskService.queryPendingGCashTransactions(params);
   }
 
   @EventPattern({ cmd: 'health' })

@@ -26,18 +26,11 @@ const defaultOpts = {
               targets: [
                 {
                   level   : "debug",
-                  target  : "pino-postgresql-transport",
+                  target  : "pino-mssql-transport",
                   options : {
-                    serviceName: "QUEUE_SERVICE",
+                    serviceName: "TRANSACTION_SERVICE",
                     tableName: "ApplicationLogs",
-                    connection: {
-                      host: process.env.DATABASE_HOST,
-                      port: parseInt(process.env.DATABASE_PORT),
-                      database: process.env.DATABASE_NAME,
-                      user: process.env.DATABASE_USER,
-                      password: process.env.DATABASE_PASSWORD,
-                      ssl: false,
-                    }
+                    connectionString: process.env.LOG_TO_DB_CONNECTION_STRING
                   },
                 },
                 {

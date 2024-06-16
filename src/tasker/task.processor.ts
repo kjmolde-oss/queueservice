@@ -1,23 +1,25 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
-import { PROCESS_GCASH_NOTIFICATION, TASK_QUEUE, TEST_QUEUE } from "../constants";
+import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { GCashService } from "./service/gcash.service";
+import { DragonPayService } from "./service/dragonpay.service";
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
 export class TaskProcessor {
   constructor(
     private readonly gcashService: GCashService,
+    private readonly dragonPayService: DragonPayService,
     private readonly logger: Logger,
-  ) {}
+  ) { }
 
   @OnQueueActive()
   public onActive(job: Job) {
     this.logger.debug(
-      job.data, 
-      `Processing job ${job.id} of type ${job.name}`, 
+      job.data,
+      `Processing job ${job.id} of type ${job.name}`,
       'Queue Service'
     );
   }
@@ -25,8 +27,8 @@ export class TaskProcessor {
   @OnQueueCompleted()
   public onComplete(job: Job) {
     this.logger.debug(
-      job.data, 
-      `Completed job ${job.id} of type ${job.name}`, 
+      job.data,
+      `Completed job ${job.id} of type ${job.name}`,
       'Queue Service'
     );
   }
@@ -35,21 +37,28 @@ export class TaskProcessor {
   public onError(job: Job<any>, error: any) {
     this.logger.error(
       { ...job, ...error },
-      `Failed job ${job.id} of type ${job.name}: ${error.message}`, 
+      `Failed job ${job.id} of type ${job.name}: ${error.message}`,
       'Queue Service'
     );
   }
 
   @Process(PROCESS_GCASH_NOTIFICATION)
   public async processGCashNotification(job: Job<{ params: any }>) {
+    let params = job.data;
 
-    let params = job.data.params;
-    let transactionId = params['txnid'];
+    this.logger.debug(
+      { params },
+      'Actual Processing of GCash Notification',
+      'Queue Service - GCash'
+    );
+
+    // extracting transaction ID for log tracing
+    let transactionId = params['request']['body']['merchantTransId'];
 
     try {
       this.logger.debug(
-        { transactionId: transactionId, ...params }, 
-        'Actual Processing of GCash Notification', 
+        { transactionId: transactionId, ...params },
+        'Actual Processing of GCash Notification',
         'Queue Service - GCash'
       );
       return this.gcashService.processNotification(params);
@@ -58,6 +67,57 @@ export class TaskProcessor {
         job,
         "Something went wrong with GCash Notification Processing: " + error.message,
         "Queue Service - GCash"
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_DRAGONPAY_NOTIFICATION)
+  public async processDragonPayNotification(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Actual Processing of DragonPay Notification',
+      'Queue Service - DragonPay'
+    );
+
+    // extracting transaction ID for log tracing
+    let transactionId = params['txnid'];
+
+    try {
+      this.logger.debug(
+        { transactionId: transactionId, ...params },
+        'Actual Processing of DragonPay Notification',
+        'Queue Service - DragonPay'
+      );
+      return this.dragonPayService.processNotification(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with DragonPay Notification Processing: " + error.message,
+        "Queue Service - DragonPay"
+      );
+    }
+    return true;
+  }
+
+  @Process(QUERY_PENDING_GCASH_TRANSACTIONS)
+  public async queryPendingGCashTransactions(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Pending GCash Transactions',
+      'Queue Service - GCash (pending txns)'
+    );
+    try {
+      return this.gcashService.queryPendingTransactions(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of GCash pending transactions: " + error.message,
+      'Queue Service - GCash (pending txns)'
       );
     }
     return true;

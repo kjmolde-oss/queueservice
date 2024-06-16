@@ -7,6 +7,7 @@ import { TaskController } from "./task.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { GCashService } from "./service/gcash.service";
 import { HttpModule } from "@nestjs/axios";
+import { DragonPayService } from "./service/dragonpay.service";
 
 @Module({
   imports: [
@@ -16,8 +17,17 @@ import { HttpModule } from "@nestjs/axios";
     TypeOrmModule.forFeature([]),
     HttpModule
   ],
-  providers: [TaskProcessor, TaskService, GCashService],
-  exports: [TaskService],
-  controllers: [TaskController],
+  providers: [
+    TaskProcessor, 
+    TaskService, 
+    GCashService,
+    DragonPayService
+  ],
+  exports: [
+    TaskService
+  ],
+  controllers: [
+    TaskController
+  ],
 })
 export class TaskModule {}
