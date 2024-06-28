@@ -1,0 +1,34 @@
+services:
+  dev:
+    build:
+      dockerfile: Dockerfile
+      context: .
+      target: development
+    env_file:
+      - ./.env
+    environment:
+      - NODE_ENV=development
+    command: npm run start:dev
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /usr/src/app
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
+    ports:
+      - 5020:5020
+    volumes:
+      - type: volume
+        source: queue
+        target: /usr/src/app
+      - /usr/src/app/node_modules
+      - ./logs:/usr/src/app/logs
+    restart: always
+    mem_reservation: 4g
+    mem_limit: 4g
+    memswap_limit: 4g
+volumes:
+  queue:
