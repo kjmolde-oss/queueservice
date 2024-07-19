@@ -54,7 +54,7 @@ export class DragonPayService {
       );
     } else {
       return await this.updateTransactionStatus(
-        transactionId, 
+        transactionId,
         params
       );
     }
@@ -69,7 +69,7 @@ export class DragonPayService {
       'Successful transaction received',
       'Queue Service - DragonPay'
     );
-    
+
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
@@ -91,7 +91,7 @@ export class DragonPayService {
       // sanity check 
       if (transaction.status === 1) {
         await runner.manager.getRepository(ServiceQueueTasks)
-        .update({ transactionId: transactionId }, { status: 1 });
+          .update({ transactionId: transactionId }, { status: 1 });
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -122,7 +122,7 @@ export class DragonPayService {
         });
         creditAmount += (transaction.transactionAmount - transaction.transactionFee);
       }
-      
+
       if (transaction.debitFromWalletId) {
         debitFromWallet = await walletRepository.findOneByOrFail({ id: transaction.debitFromWalletId });
         await ledgerRepository.insert({
@@ -194,7 +194,7 @@ export class DragonPayService {
           { currentBalance: (currentBalance + creditAmount) }
         );
       }
-      
+
       if (transaction.debitFromWalletId) {
         let currentBalance = debitFromWallet.currentBalance;
         await walletRepository.update(
@@ -205,6 +205,11 @@ export class DragonPayService {
 
       await runner.manager.getRepository(ServiceQueueTasks)
         .update({ transactionId: transactionId }, { status: 1 });
+
+      await transactionDetailsRepo.update(
+        { transactionReferenceNumber: transactionId },
+        { status: 1, dateTimeStatusUpdated: new Date() }
+      );
 
       this.logger.debug(
         { transactionId: transactionId },

@@ -72,6 +72,9 @@ export class TransactionDetails {
   @Column("datetime", { name: "DateTimeCreated", nullable: true })
   dateTimeCreated: Date | null;
 
+  @Column("datetime", { name: "DateTimeStatusUpdated", nullable: true })
+  dateTimeStatusUpdated: Date | null;
+
   @OneToMany(() => Ledger, (ledger) => ledger.transaction)
   ledgers: Ledger[];
 

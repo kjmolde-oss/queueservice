@@ -19,6 +19,7 @@ import * as moment from 'moment';
 import { v4 as uuid } from 'uuid';
 import { sign, verify } from "crypto";
 import { firstValueFrom } from "rxjs";
+import { UserConfig } from "src/database/entities/user.config.entity";
 
 @Injectable()
 export class GCashService {
@@ -268,7 +269,7 @@ export class GCashService {
 
       await transactionDetailsRepo.update(
         { transactionReferenceNumber: transactionId },
-        { status: 1 }
+        { status: 1, dateTimeStatusUpdated: new Date() }
       );
 
       this.logger.debug(
@@ -345,6 +346,60 @@ export class GCashService {
     }
   }
 
+  async sendNotificationToTransactionCreator(transactionId: number, status: string) {
+    this.logger.debug(
+      { transactionId: transactionId },
+      'Sending transaction notification to transaction creator',
+      'Queue Service - GCash'
+    );
+    const creator = await this.dataSource.getRepository(TransactionDetails)
+      .createQueryBuilder('td')
+      .innerJoin('td.batchReference', 'th')
+      .select([
+        'th.createdByUserId as userId',
+        'td.aggregatorReferenceNumber',
+        'td.integratorReferenceNumber',
+        'td.transactionReferenceNumber',
+        'td.transactionAmount',
+        'td.transactionFee'
+      ])
+      .where({
+        id: transactionId
+      })
+      .getRawOne();
+
+    if (creator && creator.userId) {
+      /* get notif url if present */
+      const userConfig = await this.dataSource.getRepository(UserConfig)
+        .findOneBy({
+          userId: creator.userId,
+          key: 'CASH_IN_CALLBACK_URL'
+        });
+
+      if (userConfig && userConfig.value) {
+        const url = userConfig.value;
+        let payload = {
+          merchantTransactionNumber: creator.integratorReferenceNumber,
+          aggregatorReferenceNumber: creator.aggregatorReferenceNumber,
+          status,
+          amount: (creator.transactionAmount - creator.transactionFee) / 100
+        };
+        const response = await firstValueFrom(
+          this.httpService.post(url, JSON.stringify(payload), {
+            headers: { 'content-type': 'application/json' },
+            timeout: 30000
+          }),
+        );
+        /* TODO: client is required to return a response immediately, do an incremental back-off when no response is received after 30 seconds */
+        this.logger.debug(
+          { transactionId: transactionId, ...response },
+          'Merchant notification webhok response sent.',
+          'Queue Service - GCash'
+        );
+      }
+    }
+  }
+
   async updatePendingTransaction(transactionId: number, transactionReferenceNumber: string) {
     let url = this.BASE_URL + '/order/query.htm';
     let messageId = uuid();
@@ -366,11 +421,11 @@ export class GCashService {
     let responseData = null;
     let postData = {
       request: data,
-      signature: (process.env.DEVELOPMENT_MODE ? '' : this.sign(data))
+      signature: (process.env.NODE_ENV == 'development' ? '' : this.sign(data))
     };
 
     try {
-      if (process.env.DEVELOPMENT_MODE) {
+      if (process.env.NODE_ENV == 'development') {
         responseData = {
           response: {
             head: {
@@ -402,7 +457,7 @@ export class GCashService {
         'Queue Service - GCash (pending txns)'
       );
 
-      let verify = process.env.DEVELOPMENT_MODE ?
+      let verify = process.env.NODE_ENV == 'development' ?
       true : this.verify(responseData.signature, responseData.response);
 
       if (verify) {
@@ -418,9 +473,10 @@ export class GCashService {
           await this.failedTransaction(
             transactionReferenceNumber
           );
-        }
+        } 
 
         /* TODO: send a callback message to the creator of the transaction via CASH IN CALLBACK URL */
+        this.sendNotificationToTransactionCreator(transactionId, responseBody?.statusDetail?.acquirementStatus);
         /* TODO: PayMe integration *callbacks* */
 
       }
