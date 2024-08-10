@@ -21,6 +21,7 @@ export class MailController {
     return this.mailService.sendOTP(sendEmailDto);
   }
 
+  
   /*
   @MessagePattern({ cmd: 'send-confirmation-email' })
   async sendConfirmationEmail(
