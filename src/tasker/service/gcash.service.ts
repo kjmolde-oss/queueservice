@@ -174,13 +174,14 @@ export class GCashService {
         await ledgerRepository.insert({
           transactionId: transaction.id,
           walletId: transaction.creditToWalletId,
-          amount: (transaction.transactionAmount - transaction.transactionFee),
+          amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
           creditDebit: 'cr',
           dateTimeCreated: new Date()
         });
-        creditAmount += (transaction.transactionAmount - transaction.transactionFee);
+        creditAmount += (Number(transaction.transactionAmount) - Number(transaction.transactionFee));
       }
 
+      /*
       if (transaction.debitFromWalletId) {
         debitFromWallet = await walletRepository.findOneByOrFail({ id: transaction.debitFromWalletId });
         await ledgerRepository.insert({
@@ -203,8 +204,8 @@ export class GCashService {
         debitAmount += transaction.transactionAmount;
       }
       // create ledger entries from breakdown of fees
-      let fees = await feesBreakdownRepository.findBy({
-        transactionId: transaction.id
+      let fees = await feesBreakdownRepository.findOneBy({
+        transactionId: transaction.id 
       });
       if (fees) {
         for (let fee of fees) {
@@ -244,10 +245,10 @@ export class GCashService {
           }
         }
       }
-
+      */
       // update wallets with current balances
       if (transaction.creditToWalletId) {
-        let currentBalance = creditToWallet.currentBalance;
+        let currentBalance = Number(creditToWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
@@ -343,6 +344,12 @@ export class GCashService {
       pendingTransactions.forEach(element => {
         this.updatePendingTransaction(element.id, element.transactionReferenceNumber);
       });
+    } else {
+      this.logger.debug(
+        { datetime: new Date(), ...params },
+        'No pending GCash transactions found.',
+        'Queue Service - GCash'
+      );
     }
   }
 
@@ -461,6 +468,13 @@ export class GCashService {
       true : this.verify(responseData.signature, responseData.response);
 
       if (verify) {
+        await this.dataSource.getRepository(ServiceQueueTasks)
+          .insert({
+            transactionId: transactionReferenceNumber,
+            payload: responseData,
+            status: 0,
+            dateTimeCreated: new Date()
+          });
         let responseBody = responseData.response.body;
         if (responseBody?.statusDetail?.acquirementStatus === 'SUCCESS') {
           await this.successfulTransaction(

@@ -8,6 +8,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { GCashService } from "./service/gcash.service";
 import { HttpModule } from "@nestjs/axios";
 import { DragonPayService } from "./service/dragonpay.service";
+import { InstapayService } from "./service/instapay.service";
 
 @Module({
   imports: [
@@ -21,7 +22,8 @@ import { DragonPayService } from "./service/dragonpay.service";
     TaskProcessor, 
     TaskService, 
     GCashService,
-    DragonPayService
+    DragonPayService,
+    InstapayService
   ],
   exports: [
     TaskService

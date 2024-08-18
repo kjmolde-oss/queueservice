@@ -1,10 +1,11 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
-import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
+import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, PROCESS_INSTAPAY_WEBHOOK, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { GCashService } from "./service/gcash.service";
 import { DragonPayService } from "./service/dragonpay.service";
+import { InstapayService } from "./service/instapay.service";
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
@@ -12,6 +13,7 @@ export class TaskProcessor {
   constructor(
     private readonly gcashService: GCashService,
     private readonly dragonPayService: DragonPayService,
+    private readonly instaPayService: InstapayService,
     private readonly logger: Logger,
   ) { }
 
@@ -117,7 +119,28 @@ export class TaskProcessor {
       this.logger.error(
         job,
         "Something went wrong with querying and processing of GCash pending transactions: " + error.message,
-      'Queue Service - GCash (pending txns)'
+        'Queue Service - GCash (pending txns)'
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_INSTAPAY_WEBHOOK)
+  public async processInstaPayWebhook(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of InstaPay Webhook',
+      'Queue Service - InstaPay Webhook'
+    );
+    try {
+      return this.instaPayService.processInstaPayWebhook(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        'Queue Service - InstaPay Webhook'
       );
     }
     return true;

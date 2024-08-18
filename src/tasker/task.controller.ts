@@ -56,14 +56,17 @@ export class TaskController {
       'Received request to query and process pending GCash Transactions.', 
       'Queue Service - GCash (pending txns)'
     );
-    await this.dataSource.getRepository(ServiceQueueTasks)
-      .insert({
-        transactionId: null,
-        payload: JSON.stringify(params),
-        status: 0,
-        dateTimeCreated: new Date()
-      });
     return await this.taskService.queryPendingGCashTransactions(params);
+  }
+
+  @MessagePattern({ cmd: 'process-instapay-webhook' })
+  async processInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process InstaPay Webhooks.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    return await this.taskService.processInstaPayWebhook(params);
   }
 
   @EventPattern({ cmd: 'health' })

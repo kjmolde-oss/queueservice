@@ -23,10 +23,19 @@ export class QrphReferenceLabel {
   @Column("text", { name: "RequestPayload", nullable: true })
   requestPayload: string | null;
 
+  @Column("varchar", { name: "AggregatorReferenceNumber", nullable: true, length: 150 })
+  aggregatorReferenceNumber: string | null;
+
   @ManyToOne(() => Person, (person) => person.qrphReferenceLabels)
   @JoinColumn([{ name: "PersonID", referencedColumnName: "id" }])
   person: Person;
 
   @Column("bigint", { name: "PersonID", nullable: true })
   personId: number | null;
+
+  @Column("datetime", { name: "DateTimeCreated", nullable: true })
+  dateTimeCreated: Date | null;
+
+  @Column("bit", { name: "IsExpired", nullable: true })
+  isExpired: boolean | null;
 }

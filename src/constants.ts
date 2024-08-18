@@ -12,5 +12,6 @@ export const TASK_QUEUE = 'TASK_QUEUE';
 export const PROCESS_GCASH_NOTIFICATION = 'ProcessGCashNotification';
 export const PROCESS_DRAGONPAY_NOTIFICATION = 'ProcessDragonPayNotification';
 export const QUERY_PENDING_GCASH_TRANSACTIONS = 'QueryPendingGCashTransactions';
+export const PROCESS_INSTAPAY_WEBHOOK = 'ProcessInstaPayWebhook';
 
 export const TEST_QUEUE = 'TestQueue';

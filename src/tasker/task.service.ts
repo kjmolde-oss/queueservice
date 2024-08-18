@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
+import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, PROCESS_INSTAPAY_WEBHOOK, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
 
@@ -39,6 +39,16 @@ export class TaskService {
       'Queue Service - GCash (pending txns)'
     );
     const job = await this.taskQueue.add(QUERY_PENDING_GCASH_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
+  public async processInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Processing of InstaPay Webhook pushed to Queue.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params);
     return ''+job.id || '';
   }
 
