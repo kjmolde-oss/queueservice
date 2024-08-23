@@ -116,11 +116,11 @@ export class DragonPayService {
         await ledgerRepository.insert({
           transactionId: transaction.id,
           walletId: transaction.creditToWalletId,
-          amount: (transaction.transactionAmount - transaction.transactionFee),
+          amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
           creditDebit: 'cr',
           dateTimeCreated: new Date()
         });
-        creditAmount += (transaction.transactionAmount - transaction.transactionFee);
+        creditAmount += (Number(transaction.transactionAmount) - Number(transaction.transactionFee));
       }
 
       if (transaction.debitFromWalletId) {
@@ -128,7 +128,7 @@ export class DragonPayService {
         await ledgerRepository.insert({
           transactionId: transaction.id,
           walletId: transaction.debitFromWalletId,
-          amount: (transaction.transactionAmount - transaction.transactionFee),
+          amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
           creditDebit: 'dr',
           dateTimeCreated: new Date()
         });
@@ -137,12 +137,12 @@ export class DragonPayService {
           await ledgerRepository.insert({
             transactionId: transaction.id,
             walletId: transaction.debitFromWalletId,
-            amount: transaction.transactionFee,
+            amount: Number(transaction.transactionFee),
             creditDebit: 'dr',
             dateTimeCreated: new Date()
           });
         }
-        debitAmount += transaction.transactionAmount;
+        debitAmount += Number(transaction.transactionAmount);
       }
       // create ledger entries from breakdown of fees
       let fees = await feesBreakdownRepository.findBy({
@@ -171,24 +171,24 @@ export class DragonPayService {
 
           if (account) {
             let feeWallet = await walletRepository.findOneBy({ id: account.walletId });
-            let currentBalance = feeWallet.currentBalance;
+            let currentBalance = Number(feeWallet.currentBalance);
             await ledgerRepository.insert({
               transactionId: transaction.id,
               walletId: account.walletId,
-              amount: fee.feeValue,
+              amount: Number(fee.feeValue),
               creditDebit: 'cr',
               dateTimeCreated: new Date()
             });
             await walletRepository.update(
               { id: account.walletId },
-              { currentBalance: (currentBalance + fee.feeValue) }
+              { currentBalance: (currentBalance + Number(fee.feeValue)) }
             );
           }
         }
       }
 
       if (transaction.creditToWalletId) {
-        let currentBalance = creditToWallet.currentBalance;
+        let currentBalance = Number(creditToWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
@@ -196,7 +196,7 @@ export class DragonPayService {
       }
 
       if (transaction.debitFromWalletId) {
-        let currentBalance = debitFromWallet.currentBalance;
+        let currentBalance = Number(debitFromWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.debitFromWalletId },
           { currentBalance: (currentBalance - debitAmount) }
