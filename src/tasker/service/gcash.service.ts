@@ -31,8 +31,8 @@ export class GCashService {
   private MERCHANT_TERMINAL_ID;
   private SUB_MERCHANT_ID;
   private PRODUCT_CODE;
-  private PUBLIC_KEY_FILE;
-  private PRIVATE_KEY_FILE;
+  private GCASH_KEY;
+  private PARTNER_KEY;
   private CALLBACK_URL;
   private ERROR_URL;
   private NOTIFICATION_URL;
@@ -51,27 +51,11 @@ export class GCashService {
     this.SUB_MERCHANT_ID = process.env.GC_SUB_MERCHANT_ID;
     this.MERCHANT_TERMINAL_ID = process.env.GC_MERCHANT_TERMINAL_ID;
     this.PRODUCT_CODE = process.env.GC_PRODUCT_CODE;
-    this.PUBLIC_KEY_FILE = process.env.PUBLIC_KEY_FILE;
-    this.PRIVATE_KEY_FILE = process.env.PRIVATE_KEY_FILE;
-    this.CALLBACK_URL = process.env.COOPNET_URL + 'gcash/success';
-    this.ERROR_URL = process.env.COOPNET_URL + 'gcash/error';
-    this.NOTIFICATION_URL = process.env.API_URL + 'transactions/funds/cash-in/callback/gcash';
-  }
-
-  sign(payload) {
-    let data = JSON.stringify(payload);
-    let signature = null;
-    try {
-      const keyData = readFileSync(
-        resolve(__dirname, 'auth/' + this.PRIVATE_KEY_FILE),
-      ).toString();
-      const privateKeyRaw = parsePrivateKey(keyData, 'ssh-private');
-      const privateKey = privateKeyRaw.toBuffer('pkcs8');
-      signature = sign('SHA256', Buffer.from(data), privateKey);
-    } catch (error) {
-      this.logger.error(error, error.toString, 'GCash Service (Queue) - Signature');
-    }
-    return signature.toString('base64');
+    this.PARTNER_KEY = process.env.GC_TRAXION_PRIVATE_KEY;
+    this.GCASH_KEY = process.env.GC_GCASH_PUBLIC_KEY;
+    this.CALLBACK_URL = process.env.API_URL + 'transactions/success-callback/gcash';
+    this.ERROR_URL = process.env.API_URL + 'transactions/error-callback/gcash';
+    this.NOTIFICATION_URL = process.env.API_URL + 'transactions/notification-receiver/gcash';
   }
 
   verify(signature, payload) {
@@ -79,11 +63,11 @@ export class GCashService {
     this.logger.debug(
       { payload: payload, signature: signature },
       'Signature verification.',
-      'GCash Service - Verification'
+      'Queue Service - GCash Verification'
     );
     try {
       const keyData = readFileSync(
-        resolve(__dirname, 'auth/' + this.PUBLIC_KEY_FILE),
+        resolve(this.GCASH_KEY),
       ).toString();
       const publicKeyRaw = parseKey(keyData, 'auto');
       const publicKey = publicKeyRaw.toBuffer('pkcs8');
@@ -97,16 +81,37 @@ export class GCashService {
       this.logger.debug(
         { valid: isValid },
         'Signature verification result.',
-        'GCash Service - Verification'
+        'Queue Service - GCash Verification'
       );
     } catch (error) {
       this.logger.error(
         { error: error },
         'Signature verification error.',
-        'GCash Service - Verification'
+        'Queue Service - GCash Verification'
       );
     }
     return isValid;
+  }
+
+  sign(payload) {
+    let data = JSON.stringify(payload);
+    let signature = null; 
+    try {
+      const keyData = readFileSync(
+        resolve(this.PARTNER_KEY),
+      ).toString();
+      this.logger.debug(
+        { key: keyData },
+        'Key Data String',
+        'GCash Service - Signature'
+      );
+      const privateKeyRaw = parsePrivateKey(keyData, 'ssh-private');
+      const privateKey = privateKeyRaw.toBuffer('pkcs8');
+      signature = sign('SHA256', Buffer.from(data), privateKey);
+    } catch (error) {
+      this.logger.error(error, error.toString, 'GCash Service - Signature');
+    }
+    return signature.toString('base64');
   }
 
   async processNotification(params) {
@@ -156,7 +161,7 @@ export class GCashService {
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
           code: 4090,
-          message: 'GCash transacion with Reference Number: ' + transactionId + ' already updated. Aborting. '
+          message: 'GCash transaction with Reference Number: ' + transactionId + ' already updated. Aborting. '
         });
       }
 
@@ -426,9 +431,10 @@ export class GCashService {
     };
 
     let responseData = null;
+    const signature = (process.env.NODE_ENV == 'development' ? '' : this.sign(data));
     let postData = {
       request: data,
-      signature: (process.env.NODE_ENV == 'development' ? '' : this.sign(data))
+      signature: signature
     };
 
     try {
@@ -459,7 +465,7 @@ export class GCashService {
         responseData = response.data;
       }
       this.logger.debug(
-        { transactionId: transactionId, ...responseData },
+        { ...responseData },
         'Response from GCash Order Query API.',
         'Queue Service - GCash (pending txns)'
       );
@@ -471,8 +477,8 @@ export class GCashService {
         await this.dataSource.getRepository(ServiceQueueTasks)
           .insert({
             transactionId: transactionReferenceNumber,
-            payload: responseData,
-            status: 0,
+            payload: JSON.stringify(responseData),
+            status: 1,
             dateTimeCreated: new Date()
           });
         let responseBody = responseData.response.body;
@@ -497,7 +503,7 @@ export class GCashService {
     } catch (error) {
       this.logger.error(
         { transactionId: transactionReferenceNumber, ...error },
-        'Error posting to GCash Order Query API. Error:' + error.message,
+        'Error posting to GCash Order Query API. Error: ' + error.message,
         'Queue Service - GCash (pending txns)'
       );
     }
