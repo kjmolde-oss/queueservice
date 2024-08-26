@@ -44,9 +44,25 @@ export class DragonPayService {
     };
   }
 
-  async processNotification(params) {
+  async processCashInNotification(params) {
     // check if failed or successful
     let transactionId = params.txnid;
+    if (params.status === 'S') {
+      return await this.successfulTransaction(
+        transactionId,
+        params
+      );
+    } else {
+      return await this.updateTransactionStatus(
+        transactionId,
+        params
+      );
+    }
+  }
+
+  async processCashOutNotification(params) {
+    // check if failed or successful
+    let transactionId = params.merchantTxnId;
     if (params.status === 'S') {
       return await this.successfulTransaction(
         transactionId,
@@ -87,7 +103,15 @@ export class DragonPayService {
       let walletRepository = runner.manager.getRepository(Wallet);
       let feesBreakdownRepository = runner.manager.getRepository(TransactionFeeBreakdown);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
+      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
+      if (!transaction) {
+        throw new RpcException({
+          data: { transactionId: transactionId, ...transaction },
+          statusCode: HttpStatusCode.BadRequest,
+          code: 4090,
+          message: 'DragonPay transacion with ID: ' + transactionId + ' not found. Aborting. '
+        });
+      }
       // sanity check 
       if (transaction.status === 1) {
         await runner.manager.getRepository(ServiceQueueTasks)
@@ -100,7 +124,7 @@ export class DragonPayService {
         });
       }
 
-      await transactionDetailsRepo.update({ transactionReferenceNumber: transactionId }, { status: 1 });
+      await transactionDetailsRepo.update({ id: transaction.id }, { status: 1 });
 
       let creditToWallet: Wallet, debitFromWallet: Wallet;
       let creditAmount: number = 0, debitAmount: number = 0;

@@ -1,6 +1,14 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
-import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, PROCESS_INSTAPAY_WEBHOOK, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
+import { 
+  PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
+  PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
+  PROCESS_GCASH_NOTIFICATION, 
+  PROCESS_INSTAPAY_WEBHOOK, 
+  QUERY_PENDING_GCASH_TRANSACTIONS, 
+  TASK_QUEUE, 
+  TEST_QUEUE 
+} from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { GCashService } from "./service/gcash.service";
@@ -74,13 +82,13 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process(PROCESS_DRAGONPAY_NOTIFICATION)
-  public async processDragonPayNotification(job: Job<{ params: any }>) {
+  @Process(PROCESS_DRAGONPAY_CASHIN_NOTIFICATION)
+  public async processDragonPayCashInNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
     this.logger.debug(
       { params },
-      'Actual Processing of DragonPay Notification',
+      'Actual Processing of DragonPay CashIn Notification',
       'Queue Service - DragonPay'
     );
 
@@ -90,14 +98,44 @@ export class TaskProcessor {
     try {
       this.logger.debug(
         { transactionId: transactionId, ...params },
-        'Actual Processing of DragonPay Notification',
+        'Actual Processing of DragonPay CashIn Notification',
         'Queue Service - DragonPay'
       );
-      return this.dragonPayService.processNotification(params);
+      return this.dragonPayService.processCashInNotification(params);
     } catch (error) {
       this.logger.error(
         job,
-        "Something went wrong with DragonPay Notification Processing: " + error.message,
+        "Something went wrong with DragonPay CashIn Notification Processing: " + error.message,
+        "Queue Service - DragonPay"
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION)
+  public async processDragonPayCashOutNotification(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Actual Processing of DragonPay CashOut Notification',
+      'Queue Service - DragonPay'
+    );
+
+    // extracting transaction ID for log tracing
+    let transactionId = params['merchantTxnId'];
+
+    try {
+      this.logger.debug(
+        { transactionId: transactionId, ...params },
+        'Actual Processing of DragonPay CashOut Notification',
+        'Queue Service - DragonPay'
+      );
+      return this.dragonPayService.processCashOutNotification(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with DragonPay CashOut Notification Processing: " + error.message,
         "Queue Service - DragonPay"
       );
     }

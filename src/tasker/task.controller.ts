@@ -32,11 +32,11 @@ export class TaskController {
     return await this.taskService.processGCashNotification(params);
   }
 
-  @MessagePattern({ cmd: 'process-dragonpay-notification' })
-  async processDragonPayNotification(params): Promise<string> {
+  @MessagePattern({ cmd: 'process-dragonpay-cashin-notification' })
+  async processDragonPayCashInNotification(params): Promise<string> {
     this.logger.debug(
       params, 
-      'Received request to process DragonPay Notification.', 
+      'Received request to process DragonPay CashIn Notification.', 
       'Queue Service - DragonPay'
     );
     await this.dataSource.getRepository(ServiceQueueTasks)
@@ -46,7 +46,24 @@ export class TaskController {
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.taskService.processDragonPayNotification(params);
+    return await this.taskService.processDragonPayCashInNotification(params);
+  }
+
+  @MessagePattern({ cmd: 'process-dragonpay-cashout-notification' })
+  async processDragonPayCashOutNotification(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process DragonPay CashIOut Notification.', 
+      'Queue Service - DragonPay'
+    );
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        transactionId: params.merchantTxnId,
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
+    return await this.taskService.processDragonPayCashOutNotification(params);
   }
 
   @MessagePattern({ cmd: 'query-pending-gcash-transactions' })

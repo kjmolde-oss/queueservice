@@ -183,7 +183,6 @@ export class InstapayService {
   }
 
   async receiveCreditTransfer(params, instapayTransactionLogId) {
-    await this.authenticate(params['instapayAuth']);
 
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -213,10 +212,8 @@ export class InstapayService {
 
         if (incomingReferenceLabel) {
           referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
-            .findOne({
-              where: {
-                referenceLabel: incomingReferenceLabel
-              }
+            .findOneBy({
+              referenceLabel: incomingReferenceLabel
             });
 
           if (referenceLabel) {
@@ -284,7 +281,7 @@ export class InstapayService {
         let header_id;
         await transactionHeaderRepo.insert({
           batchReferenceNumber: batchReferenceNumber,
-          //transactionCodeId: transactionCode.transactionCodeId,
+          transactionCodeId: 10, // ITP103020 transactionCode.transactionCodeId,
           tenderId: 1,
           applicationId: 1,
           transactionDate: new Date(),
@@ -319,19 +316,13 @@ export class InstapayService {
             creditToWallet,
             amount
           );
+
+          // inform recipient of the transaction
+          await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params); 
         }
-        /*
-        if (transaction.transactionFee?.breakdown) {
-          await this.helper.insertTransactionFees(
-            runner.manager,
-            transaction_details_id,
-            transaction.transactionFee?.breakdown
-          );
-        }
-        */
-       // inform recipient of the transaction
-        await this.informRecipient(account.userId, thirdPartyReferenceNumber, params); 
-        if (params.type == 'QP2M') {
+
+        
+        if (transactionType == 'QP2M') {
           // notify ctm core of the transaction, whether or not it's for them
           let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
           try {

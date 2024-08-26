@@ -1,6 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import { PROCESS_DRAGONPAY_NOTIFICATION, PROCESS_GCASH_NOTIFICATION, PROCESS_INSTAPAY_WEBHOOK, QUERY_PENDING_GCASH_TRANSACTIONS, TASK_QUEUE, TEST_QUEUE } from "../constants";
+import { 
+  PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
+  PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
+  PROCESS_GCASH_NOTIFICATION, 
+  PROCESS_INSTAPAY_WEBHOOK, 
+  QUERY_PENDING_GCASH_TRANSACTIONS, 
+  TASK_QUEUE, 
+  TEST_QUEUE 
+} from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
 
@@ -22,13 +30,23 @@ export class TaskService {
     return ''+job.id || '';
   }
 
-  public async processDragonPayNotification(params): Promise<string> {
+  public async processDragonPayCashInNotification(params): Promise<string> {
     this.logger.debug(
       params, 
-      'Processing of DragonPay Notification pushed to Queue.', 
+      'Processing of DragonPay CashIn Notification pushed to Queue.', 
       'Queue Service - DragonPay'
     );
-    const job = await this.taskQueue.add(PROCESS_DRAGONPAY_NOTIFICATION, params);
+    const job = await this.taskQueue.add(PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, params);
+    return ''+job.id || '';
+  }
+
+  public async processDragonPayCashOutNotification(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Processing of DragonPay CashIn Notification pushed to Queue.', 
+      'Queue Service - DragonPay'
+    );
+    const job = await this.taskQueue.add(PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, params);
     return ''+job.id || '';
   }
 
