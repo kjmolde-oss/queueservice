@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import { SEND_OTP_SMS, SMS_QUEUE } from "../constants";
+import { SEND_OTP_SMS, SEND_SMS_MESSAGE, SMS_QUEUE } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
-import { SendOtpDto } from "./dto/send-otp-dto";
+import { SendOtpDto, SendSmsDto } from "./dto/send-otp-dto";
 
 @Injectable()
 export class SMSService {
@@ -25,6 +25,24 @@ export class SMSService {
       this.logger.error(
         sendOtpDto,
         `Error queueing sending of otp code ${sendOtpDto.otpCode} to contact ${sendOtpDto.mobileNumber}`,
+        'SMS Queue - Send OTP'
+      );
+      throw error;
+    }
+  }
+
+  public async sendSMS(sendSmsDto: SendSmsDto): Promise<void> {
+    this.logger.debug(
+      sendSmsDto,
+      'Processing of SMS pushed to Queue.', 
+      'Queue Service - Texter'
+    );
+    try {
+      await this.smsQueue.add(SEND_SMS_MESSAGE, sendSmsDto);
+    } catch (error) {
+      this.logger.error(
+        sendSmsDto,
+        `Error queueing sending of otp code ${sendSmsDto.message} to contact ${sendSmsDto.mobileNumber}`,
         'SMS Queue - Send OTP'
       );
       throw error;

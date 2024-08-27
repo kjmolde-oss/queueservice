@@ -2,7 +2,7 @@ import { Controller } from "@nestjs/common";
 import { MessagePattern } from "@nestjs/microservices";
 import { SMSService } from "./sms.service";
 import { Logger } from "nestjs-pino";
-import { SendOtpDto } from "./dto/send-otp-dto";
+import { SendOtpDto, SendSmsDto } from "./dto/send-otp-dto";
 
 @Controller()
 export class SMSController {
@@ -19,5 +19,15 @@ export class SMSController {
       'Queue Service - Texter'
     );
     return this.smsService.sendOTP(sendOtpDto);
+  }
+
+  @MessagePattern({ cmd: 'send-sms-message' })
+  async sendSMSMessage(sendSmsDto: SendSmsDto): Promise<void> {
+    this.logger.debug(
+      sendSmsDto, 
+      'Received request to send Message via SMS.', 
+      'Queue Service - Texter'
+    );
+    return this.smsService.sendSMS(sendSmsDto);
   }
 }

@@ -7,6 +7,7 @@ export const CONFIRM_REGISTRATION = 'CONFIRM_REGISTRATION';
 
 export const SMS_QUEUE = 'SMS_QUEUE';
 export const SEND_OTP_SMS = 'SEND_OTP_SMS';
+export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
 export const TASK_QUEUE = 'TASK_QUEUE';
 export const PROCESS_GCASH_NOTIFICATION = 'ProcessGCashNotification';
