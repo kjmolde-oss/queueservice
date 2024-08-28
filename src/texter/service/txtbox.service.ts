@@ -36,7 +36,7 @@ export class TxtBoxService {
     } catch (error) {
       this.logger.error(
         { ...params, ...error },
-        'Error encountered while sending OTP via Email',
+        'Error encountered while sending OTP via SMS',
         'Queue Service - Texter (TextBox Service)'
       );
     }

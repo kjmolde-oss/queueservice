@@ -177,4 +177,25 @@ export class SendgridService {
 
     return true;
   }
+
+  async sendOTPEmail(sendEmailDto: SendEmailDto) {
+    const msg = {
+      to: sendEmailDto.emailTo,
+      from: this.NO_REPLY_EMAIL,
+      subject: sendEmailDto.subject,
+      text: 'TEST EMAIL',
+      html: sendEmailDto.content,
+    };
+
+    try {
+      await this.SG_MAIL.send(msg);
+    } catch (error) {
+      this.logger.error(
+        { ...msg, ...error },
+        'Error sending email.',
+        'Service Queue - Mailer (SendGrid)'
+      );
+    }
+    return true;
+  }
 }

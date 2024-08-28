@@ -8,6 +8,7 @@ import { TraxionSMSService } from "./service/traxionsms.service";
 import { WavecellService } from "./service/wavecell.service";
 import { TxtBoxService } from "./service/txtbox.service";
 import { SendOtpDto, SendSmsDto } from "./dto/send-otp-dto";
+import { TwilioSMSService } from "./service/twilio.service";
 
 @Injectable()
 @Processor(SMS_QUEUE)
@@ -17,6 +18,7 @@ export class SMSProcessor {
     private readonly wavecellService: WavecellService,
     private readonly txtBoxService: TxtBoxService,
     private readonly configService: ConfigService,
+    private readonly twilioSMSService: TwilioSMSService,
     private readonly logger: Logger
   ) {}
 
@@ -40,14 +42,17 @@ export class SMSProcessor {
 
   @Process(SEND_OTP_SMS)
   public async sendOTP(
-    job: Job<{ sendOtpDto: SendOtpDto }>,
+    job: Job<any>,
   ) {
-    this.logger.log(
-      `Sending OTP code ${job.data.sendOtpDto.otpCode} to contact '${job.data.sendOtpDto.mobileNumber}'`,
+    const data = job.data;
+    this.logger.  debug(
+      data, 
+      `Sending OTP code`,
+      'Queue Service - Texter'
     );
 
     try {
-      return this.sendOtpSms(job.data.sendOtpDto);
+      return this.sendOtpSms(data);
     } catch {
       this.logger.error(
         `Failed to send OTP code ${job.data.sendOtpDto.otpCode} to contact '${job.data.sendOtpDto.mobileNumber}'`,
@@ -56,7 +61,7 @@ export class SMSProcessor {
   }
 
   async sendOtpSms(sendOtpDto: SendOtpDto) {
-    let message = 'Your Traxionpay OTP is: ' + sendOtpDto.otpCode;
+    let message = "Your Traxionpay OTP is: " + sendOtpDto.otpCode;
     let data = {
       mobileNumber: sendOtpDto.mobileNumber,
       message,
@@ -77,10 +82,14 @@ export class SMSProcessor {
       'Actual sending of OTP via SMS',
       'Queue Service - Texter'
     );
+    
     if (provider == 'TXTBOX') {
       this.txtBoxService.sendSms(data);
+    } else if (provider == 'TWILIO') {
+      this.twilioSMSService.sendSMS(data);
     } else {
       this.traxionSmsService.sendSms(data);
     }
+    
   }
 }

@@ -38,6 +38,7 @@
     "moment": "^2.30.1",
     "mssql": "^10.0.2",
     "nestjs-pino": "^4.0.0",
+    "nestjs-twilio": "^4.4.0",
     "pg": "^8.12.0",
     "pino": "^8.19.0",
     "pino-abstract-transport": "^1.1.0",

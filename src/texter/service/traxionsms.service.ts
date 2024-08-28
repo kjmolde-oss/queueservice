@@ -40,7 +40,6 @@ export class TraxionSMSService {
         'Queue Service - Texter (Traxion SMS Service)'
       );
     }
-
     return true;
   }
 }

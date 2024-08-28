@@ -6,6 +6,7 @@ import { BullModule } from '@nestjs/bull';
 import { MailModule } from './mailer/module';
 import { TaskModule } from './tasker/module';
 import { TextModule } from './texter/module';
+import { TwilioModule } from 'nestjs-twilio';
 
 @Module({
   imports: [

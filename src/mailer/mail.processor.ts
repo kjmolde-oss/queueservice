@@ -36,20 +36,20 @@ export class MailProcessor {
 
   @Process(SEND_OTP_EMAIL)
   public async sendOTPViaEmail(
-    job: Job<{ sendEmailDto: SendEmailDto }>,
+    job: Job<any>,
   ) {
     this.logger.debug(
-      job.data.sendEmailDto,
-      `Sending OTP code via email to '${job.data.sendEmailDto.emailTo}'`,
+      job.data,
+      `Sending OTP code via email`,
       'Queue Service - Mailer'
     );
 
     try {
-      return this.mailerService.sendEmail(job.data.sendEmailDto);
+      return this.mailerService.sendOTPEmail(job.data);
     } catch {
       this.logger.error(
-        job.data.sendEmailDto,
-        `Failed to send OTP via email to '${job.data.sendEmailDto.emailTo}'`,
+        job.data,
+        `Failed to send OTP via email`,
       );
     }
   }
