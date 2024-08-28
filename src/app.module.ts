@@ -17,8 +17,8 @@ import { TwilioModule } from 'nestjs-twilio';
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         redis: {
-          host: configService.get<string>('redis.host'),
-          port: configService.get<number>('redis.port'),
+          host: process.env.REDIS_HOST,
+          port: Number(process.env.REDIS_PORT),
         },
       }),
     }),
