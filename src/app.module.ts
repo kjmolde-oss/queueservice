@@ -14,8 +14,7 @@ import { TwilioModule } from 'nestjs-twilio';
       isGlobal: true,
     }),
     BullModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
+      useFactory: async () => ({
         redis: {
           host: process.env.REDIS_HOST,
           port: Number(process.env.REDIS_PORT),
