@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { Logger } from 'nestjs-pino';
 
 @Injectable()
@@ -32,7 +32,12 @@ export class TxtBoxService {
     };
 
     try {
-      await firstValueFrom(this.httpService.post(url, data, { headers }));
+      const response = await lastValueFrom(this.httpService.post(url, data, { headers }));
+      this.logger.debug(
+        { response },
+        'Response from ' + url,
+        'Queue Service - Texter (TextBox Service)'
+      );
     } catch (error) {
       this.logger.error(
         { ...params, ...error },
