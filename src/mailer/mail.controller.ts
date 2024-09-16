@@ -21,6 +21,16 @@ export class MailController {
     return this.mailService.sendOTP(sendEmailDto);
   }
 
+  @MessagePattern({ cmd: 'send-email' })
+  async sendEmail(sendEmailDto: SendEmailDto): Promise<void> {
+    this.logger.debug(
+      sendEmailDto, 
+      'Received request to send EMAIL.', 
+      'Queue Service - Mailer'
+    );
+    return this.mailService.sendEmail(sendEmailDto);
+  }
+
   
   /*
   @MessagePattern({ cmd: 'send-confirmation-email' })

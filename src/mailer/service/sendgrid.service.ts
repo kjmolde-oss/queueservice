@@ -139,7 +139,7 @@ export class SendgridService {
       to: sendEmailDto.emailTo,
       from: this.NO_REPLY_EMAIL,
       subject: sendEmailDto.subject,
-      text: 'TEST EMAIL',
+      text: 'EMAIL',
       html: sendEmailDto.content,
     };
 
@@ -183,7 +183,7 @@ export class SendgridService {
       to: sendEmailDto.emailTo,
       from: this.NO_REPLY_EMAIL,
       subject: sendEmailDto.subject,
-      text: 'TEST EMAIL',
+      text: 'EMAIL',
       html: sendEmailDto.content,
     };
 

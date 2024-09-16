@@ -3,6 +3,7 @@ export const SERVICE_QUEUE = 'SERVICE_QUEUE';
 
 export const MAIL_QUEUE = 'MAIL_QUEUE';
 export const SEND_OTP_EMAIL = 'SEND_OTP_EMAIL';
+export const SEND_EMAIL = 'SEND_EMAIL';
 export const CONFIRM_REGISTRATION = 'CONFIRM_REGISTRATION';
 
 export const SMS_QUEUE = 'SMS_QUEUE';

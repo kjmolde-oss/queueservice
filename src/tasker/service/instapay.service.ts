@@ -59,7 +59,7 @@ export class InstapayService {
   async processInstaPayWebhook(params) {
     let instapayTransactionLogId;
     // save this transaction details received for audit
-    this.dataSource.getRepository(InstaPayTransactionLogs)
+    await this.dataSource.getRepository(InstaPayTransactionLogs)
       .insert({
         transactionDetails: JSON.stringify(params),
         thirdPartyReferenceNumber: params.partyReferenceNumber,

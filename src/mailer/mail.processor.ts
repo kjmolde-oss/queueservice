@@ -1,6 +1,6 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
-import { MAIL_QUEUE, SEND_OTP_EMAIL } from "../constants";
+import { MAIL_QUEUE, SEND_EMAIL, SEND_OTP_EMAIL } from "../constants";
 import { Logger } from "nestjs-pino";
 import { ConfigService } from "@nestjs/config";
 import { Job } from "bull";
@@ -50,6 +50,26 @@ export class MailProcessor {
       this.logger.error(
         job.data,
         `Failed to send OTP via email`,
+      );
+    }
+  }
+
+  @Process(SEND_EMAIL)
+  public async sendEmail(
+    job: Job<any>,
+  ) {
+    this.logger.debug(
+      job.data,
+      `Sending message via email`,
+      'Queue Service - Mailer'
+    );
+
+    try {
+      return this.mailerService.sendEmail(job.data);
+    } catch {
+      this.logger.error(
+        job.data,
+        `Failed to send email`,
       );
     }
   }

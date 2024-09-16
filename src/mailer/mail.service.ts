@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
-import { MAIL_QUEUE, SEND_OTP_EMAIL } from "../constants";
+import { MAIL_QUEUE, SEND_EMAIL, SEND_OTP_EMAIL } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
 import { SendEmailDto } from "./dto/send-email.dto";
@@ -27,6 +27,24 @@ export class MailService {
         sendEmailDto,
         `Error queueing sending of otp code to contact via email`,
         'SMS Queue - Send OTP'
+      );
+      throw error;
+    }
+  }
+
+  public async sendEmail(sendEmailDto: SendEmailDto): Promise<void> {
+    this.logger.debug(
+      sendEmailDto,
+      'Processing of EMAIL pushed to Queue.',
+      'Queue Service - Mailer'
+    );
+    try {
+      await this.mailQueue.add(SEND_EMAIL, sendEmailDto);
+    } catch (error) {
+      this.logger.error(
+        sendEmailDto,
+        `Error queueing sending of email`,
+        'SMS Queue - Send Email'
       );
       throw error;
     }

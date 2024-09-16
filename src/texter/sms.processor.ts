@@ -1,6 +1,6 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
-import { SEND_OTP_SMS, SMS_QUEUE } from "../constants";
+import { SEND_OTP_SMS, SEND_SMS_MESSAGE, SMS_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { ConfigService } from "@nestjs/config";
 import { Job } from "bull";
@@ -40,6 +40,26 @@ export class SMSProcessor {
     );
   }
 
+  @Process(SEND_SMS_MESSAGE)
+  public async sendSMSMessage(
+    job: Job<any>,
+  ) {
+    const data = job.data;
+    this.logger.  debug(
+      data, 
+      `Sending SMS message`,
+      'Queue Service - Texter'
+    );
+
+    try {
+      return this.sendSmsMessage(data);
+    } catch {
+      this.logger.error(
+        `Failed to sending SMS message'`,
+      );
+    }
+  }
+
   @Process(SEND_OTP_SMS)
   public async sendOTP(
     job: Job<any>,
@@ -70,6 +90,10 @@ export class SMSProcessor {
     this.sendSms(data);
   }
 
+  async sendSmsMessage(sendSmsDto: SendSmsDto) {
+    this.sendSms(sendSmsDto);
+  }
+
   async sendSms(sendSmsDto: SendSmsDto) {
     let provider = process.env.SMS_PROVIDER;
     let message = sendSmsDto.message;
@@ -79,7 +103,7 @@ export class SMSProcessor {
     };
     this.logger.debug(
       sendSmsDto,
-      'Actual sending of OTP via SMS',
+      'Actual sending of SMS',
       'Queue Service - Texter'
     );
     
