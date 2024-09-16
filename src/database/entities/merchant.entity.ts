@@ -47,8 +47,11 @@ export class Merchant {
   @Column("varchar", { name: "WebsiteURL", nullable: true, length: 255 })
   websiteUrl: string | null;
 
-  @Column("varchar", { name: "RedirectURL", nullable: true, length: 255 })
-  redirectUrl: string | null;
+  @Column("varchar", { name: "CashInWebhookURL", nullable: true, length: 255 })
+  cashInWebhookURL: string | null;
+
+  @Column("varchar", { name: "CashOutWebhookURL", nullable: true, length: 255 })
+  cashOutWebhookURL: string | null;
 
   @Column("varchar", { name: "Address1", nullable: true, length: 255 })
   address1: string | null;
