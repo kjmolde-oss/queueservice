@@ -21,8 +21,8 @@ export class PersonAddress {
   @Column("varchar", { name: "Address2", nullable: true, length: 255 })
   address2: string | null;
 
-  @Column("bigint", { name: "CityID", nullable: true })
-  cityId: string | null;
+  @Column("bigint", { name: "BarangayID", nullable: true })
+  barangayId: number | null;
 
   @Column("varchar", { name: "ZipCode", nullable: true, length: 5 })
   zipCode: string | null;
