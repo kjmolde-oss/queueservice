@@ -262,6 +262,15 @@ export class InstapayService {
           ])
           .getRawOne();
 
+
+        if (!account) {
+          this.logger.error(
+            { ...account, ...params },
+            'Account cannot be verified.',
+            'Queue Service - InstaPay Webhook'
+          );
+          return 0;
+        }
         if (account.kycStatus != 3) {
           this.logger.error(
             { transactionId: thirdPartyReferenceNumber, ...params },

@@ -25,6 +25,7 @@ import { MerchantMdr } from "./merchant.mdr.entity";
 import { MerchantSubmittedRequirement } from "./merchant.submitted.requirement.entity";
 import { City } from "./city.entity";
 import { User } from "./user.entity";
+import { BulkDisbursement } from "./bulk.disbursement.entity";
 
 @Index("PK_Merchant", ["id"], { unique: true })
 @Entity("Merchant", { schema: "dbo" })
@@ -175,6 +176,9 @@ export class Merchant {
 
   @OneToMany(() => MerchantMdr, (merchantMdr) => merchantMdr.merchant)
   merchantMdrs: MerchantMdr[];
+
+  @OneToMany(() => BulkDisbursement, (bulkDisbursement) => bulkDisbursement.merchant)
+  bulkDisbursements: BulkDisbursement[];
 
   @OneToMany(
     () => MerchantSubmittedRequirement,

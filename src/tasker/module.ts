@@ -9,6 +9,7 @@ import { GCashService } from "./service/gcash.service";
 import { HttpModule } from "@nestjs/axios";
 import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
+import { TransactionService } from "./service/transaction.service";
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { InstapayService } from "./service/instapay.service";
     TaskService, 
     GCashService,
     DragonPayService,
-    InstapayService
+    InstapayService,
+    TransactionService
   ],
   exports: [
     TaskService

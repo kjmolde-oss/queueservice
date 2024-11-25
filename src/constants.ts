@@ -16,5 +16,6 @@ export const PROCESS_DRAGONPAY_CASHIN_NOTIFICATION = 'ProcessDragonPayCashInNoti
 export const PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION = 'ProcessDragonPayCashOutNotification';
 export const QUERY_PENDING_GCASH_TRANSACTIONS = 'QueryPendingGCashTransactions';
 export const PROCESS_INSTAPAY_WEBHOOK = 'ProcessInstaPayWebhook';
+export const PROCESS_BULK_DISBURSEMENT = 'ProcessBulkDisbursement';
 
 export const TEST_QUEUE = 'TestQueue';

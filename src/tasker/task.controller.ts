@@ -85,6 +85,15 @@ export class TaskController {
     );
     return await this.taskService.processInstaPayWebhook(params);
   }
+  @MessagePattern({ cmd: 'process-bulk-disbursement' })
+  async processBulkDisbursement(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process Bulk Disbursement Request.', 
+      'Queue Service - Bulk Disbursement'
+    );
+    return await this.taskService.processBulkDisbursement(params);
+  }
 
   @EventPattern({ cmd: 'health' })
   async test(params): Promise<string> {

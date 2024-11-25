@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
 import { 
+  PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
   PROCESS_GCASH_NOTIFICATION, 
@@ -67,6 +68,16 @@ export class TaskService {
       'Queue Service - InstaPay Webhook'
     );
     const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params);
+    return ''+job.id || '';
+  }
+
+  public async processBulkDisbursement(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Processing of Bulk Disbursement pushed to Queue.', 
+      'Queue Service - Bulk Disbursement'
+    );
+    const job = await this.taskQueue.add(PROCESS_BULK_DISBURSEMENT, params);
     return ''+job.id || '';
   }
 

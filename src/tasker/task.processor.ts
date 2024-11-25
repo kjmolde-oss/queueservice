@@ -1,6 +1,7 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
 import { 
+  PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
   PROCESS_GCASH_NOTIFICATION, 
@@ -14,6 +15,7 @@ import { Job } from "bull";
 import { GCashService } from "./service/gcash.service";
 import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
+import { TransactionService } from "./service/transaction.service";
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
@@ -22,6 +24,7 @@ export class TaskProcessor {
     private readonly gcashService: GCashService,
     private readonly dragonPayService: DragonPayService,
     private readonly instaPayService: InstapayService,
+    private readonly transactionService: TransactionService,
     private readonly logger: Logger,
   ) { }
 
@@ -179,6 +182,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with processing of InstaPay Webhook: " + error.message,
         'Queue Service - InstaPay Webhook'
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_BULK_DISBURSEMENT)
+  public async processBulkDisbursement(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of Bulk Disbursement',
+      'Queue Service - Bulk Disbursement'
+    );
+    try {
+      return this.transactionService.processBulkDisbursement(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of Bulk Disbursement: " + error.message,
+        'Queue Service - Bulk Disbursement'
       );
     }
     return true;
