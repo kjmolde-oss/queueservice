@@ -37,7 +37,7 @@ export class TransactionService {
       'Wallet disbursement processing commences.',
       'Queue Service - Transaction Service'
     );
-
+    
     
 
   }
