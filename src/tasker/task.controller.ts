@@ -76,6 +76,16 @@ export class TaskController {
     return await this.taskService.queryPendingGCashTransactions(params);
   }
 
+  @MessagePattern({ cmd: 'run-monthly-accounting-cycle' })
+  async runMonthlyAccountingCycle(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to run the monthly accounting cycle for wallet balances.', 
+      'Queue Service - TraxionPay Wallets'
+    );
+    return await this.taskService.runMonthlyAccountingCycle(params);
+  }
+
   @MessagePattern({ cmd: 'process-instapay-webhook' })
   async processInstaPayWebhook(params): Promise<string> {
     this.logger.debug(

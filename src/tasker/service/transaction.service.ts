@@ -15,6 +15,11 @@ export class TransactionService {
 
   ) { }
 
+  async runMonthlyAccountingCycle(params) {
+    const run_date = params.date;
+    
+  }
+
   async processBulkDisbursement(params) {
     const request = await this.dataSource.getRepository(BulkDisbursement)
       .findOneBy({ id: params.id });

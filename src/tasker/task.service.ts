@@ -7,6 +7,7 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
   TEST_QUEUE 
 } from "../constants";
@@ -58,6 +59,16 @@ export class TaskService {
       'Queue Service - GCash (pending txns)'
     );
     const job = await this.taskQueue.add(QUERY_PENDING_GCASH_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
+  public async runMonthlyAccountingCycle(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Processing of the monthly accounting cycle for wallet balances pushed to Queue.', 
+      'Queue Service - TraxionPay Wallets'
+    );
+    const job = await this.taskQueue.add(RUN_MONTHLY_ACCOUNTING_CYCLE, params);
     return ''+job.id || '';
   }
 

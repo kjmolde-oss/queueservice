@@ -7,6 +7,7 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
   TEST_QUEUE 
 } from "../constants";
@@ -161,6 +162,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with querying and processing of GCash pending transactions: " + error.message,
         'Queue Service - GCash (pending txns)'
+      );
+    }
+    return true;
+  }
+
+  @Process(RUN_MONTHLY_ACCOUNTING_CYCLE)
+  public async runMonthlyAccountingCycle(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of Monthly Accounting Cycle for Wallet Balances',
+      'Queue Service - TraxionPay Wallets'
+    );
+    try {
+      return this.transactionService.runMonthlyAccountingCycle(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with running the monthly accounting cycle for wallet balances: " + error.message,
+        'Queue Service - TraxionPay Wallets'
       );
     }
     return true;
