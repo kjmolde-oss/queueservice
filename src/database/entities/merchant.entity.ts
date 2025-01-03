@@ -24,8 +24,8 @@ import { MerchantInstitution } from "./merchant.institution.entity";
 import { MerchantMdr } from "./merchant.mdr.entity";
 import { MerchantSubmittedRequirement } from "./merchant.submitted.requirement.entity";
 import { City } from "./city.entity";
-import { User } from "./user.entity";
 import { BulkDisbursement } from "./bulk.disbursement.entity";
+import { ManualDepositRequests } from "./manual.deposit.requests.entity";
 
 @Index("PK_Merchant", ["id"], { unique: true })
 @Entity("Merchant", { schema: "dbo" })
@@ -35,6 +35,9 @@ export class Merchant {
 
   @Column("varchar", { name: "MerchantCode", nullable: true, length: 150 })
   merchantCode: string | null;
+
+  @Column("varchar", { name: "SubMID", nullable: true, length: 150 })
+  subMID: string | null;
 
   @Column("varchar", { name: "BusinessName", nullable: true, length: 255 })
   businessName: string | null;
@@ -65,12 +68,6 @@ export class Merchant {
 
   @Column("varchar", { name: "ZipCode", nullable: true, length: 5 })
   zipCode: string | null;
-
-  @Column("bit", { name: "IsActive", nullable: true })
-  isActive: boolean | null;
-
-  @Column("bit", { name: "IsApproved", nullable: true })
-  isApproved: boolean | null;
 
   @Column("int", { name: "Status", nullable: true })
   status: number | null;
@@ -124,13 +121,6 @@ export class Merchant {
 
   @Column("bigint", { name: "PersonID", nullable: true })
   personId: number | null;
-
-  @ManyToOne(() => User, (user) => user.merchants)
-  @JoinColumn([{ name: "UserID", referencedColumnName: "id" }])
-  user: User;
-
-  @Column("bigint", { name: "UserID", nullable: true })
-  userId: number | null;
 
   @ManyToOne(() => BusinessType, (businessType) => businessType.merchants)
   @JoinColumn([{ name: "BusinessTypeID", referencedColumnName: "id" }])
@@ -194,4 +184,7 @@ export class Merchant {
 
   @OneToMany(() => UploadedFile, (uploadedFile) => uploadedFile.merchant)
   uploadedFiles: UploadedFile[];
+
+  @OneToMany(() => ManualDepositRequests, (manualDeposits) => manualDeposits.merchant)
+  manualDepositRequests: ManualDepositRequests[];
 }

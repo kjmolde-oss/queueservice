@@ -11,6 +11,9 @@ export const SEND_OTP_SMS = 'SEND_OTP_SMS';
 export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
 export const TASK_QUEUE = 'TASK_QUEUE';
+export const NOTIFICATION_QUEUE = 'NOTIFICATION_QUEUE';
+export const SEND_NOTIFICATION_TO_QUEUE = 'SendNotificationToQueue';
+export const SEND_PRIVATE_NOTIFICATION_TO_QUEUE = 'SendPrivateNotificationToQueue';
 export const PROCESS_GCASH_NOTIFICATION = 'ProcessGCashNotification';
 export const PROCESS_DRAGONPAY_CASHIN_NOTIFICATION = 'ProcessDragonPayCashInNotification';
 export const PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION = 'ProcessDragonPayCashOutNotification';

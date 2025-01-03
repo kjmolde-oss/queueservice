@@ -4,12 +4,9 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
-import { TransactionCode } from "./transaction.code.entity";
 import { Merchant } from "./merchant.entity";
-import { MerchantMdrRule } from "./merchant.mdr.rule.entity";
 
 @Index("PK_BulkDisbursement", ["id"], { unique: true })
 @Entity("BulkDisbursement", { schema: "dbo" })
@@ -19,6 +16,12 @@ export class BulkDisbursement {
 
   @Column("bigint", { name: "MerchantID", nullable: true })
   merchantId: number | null;
+
+  @Column("bigint", { name: "ApplicationID", nullable: true })
+  applicationId: number | null;
+
+  @Column("varchar", { name: "AccountNumber", nullable: true, length: 150 })
+  accountNumber: string | null;
 
   @ManyToOne(() => Merchant, (merchant) => merchant.bulkDisbursements)
   @JoinColumn([{ name: "MerchantID", referencedColumnName: "id" }])

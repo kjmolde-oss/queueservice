@@ -5,6 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { Token } from "./token.entity";
@@ -12,6 +13,8 @@ import { Person } from "./person.entity";
 import { Role } from "./role.entity";
 import { UserConfig } from "./user.config.entity";
 import { Merchant } from "./merchant.entity";
+import { ManualDepositRequests } from "./manual.deposit.requests.entity";
+import { DisabledServices } from "./disabled.services.entity";
 
 @Index("PK_User", ["id"], { unique: true })
 @Entity("User", { schema: "dbo" })
@@ -22,14 +25,17 @@ export class User {
   @Column("varchar", { name: "UserCode", nullable: true, length: 150 })
   userCode: string | null;
 
+  @Column("integer", { name: "UserLevel", nullable: true })
+  userLevel: number | null;
+
   @Column("varchar", { name: "PinCode", nullable: true, length: 150 })
   pinCode: string | null;
 
   @Column("varchar", { name: "Password", nullable: true, length: 150 })
   password: string | null;
 
-  @Column("varchar", { name: "IsActive", nullable: true, length: 150 })
-  isActive: string | null;
+  @Column("bit", { name: "IsActive", nullable: true })
+  isActive: boolean | null;
 
   @Column("bit", { name: "IsLocked", nullable: true })
   isLocked: boolean | null;
@@ -46,13 +52,10 @@ export class User {
   @Column("int", { name: "VersionNumber", nullable: true })
   versionNumber: number | null;
 
-  @OneToMany(() => Merchant, (merchant) => merchant.user)
-  merchants: Merchant[];
-
   @OneToMany(() => Token, (token) => token.user)
   tokens: Token[];
 
-  @ManyToOne(() => Person, (person) => person.users)
+  @OneToOne(() => Person, (person) => person.user)
   @JoinColumn([{ name: "PersonID", referencedColumnName: "id" }])
   person: Person;
 
@@ -68,4 +71,10 @@ export class User {
 
   @OneToMany(() => UserConfig, (userConfig) => userConfig.user)
   userConfigs: UserConfig[];
+
+  @OneToMany(() => DisabledServices, (disabledServices) => disabledServices.disabledBy)
+  disabledServices: DisabledServices[];
+
+  @OneToMany(() => ManualDepositRequests, (manualDeposits) => manualDeposits.creditedByUser)
+  manualDepositRequests: ManualDepositRequests[];
 }

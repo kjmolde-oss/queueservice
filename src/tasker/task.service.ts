@@ -13,13 +13,15 @@ import {
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
+import { DataSource } from "typeorm";
 
 @Injectable()
 export class TaskService {
   constructor(
     @InjectQueue(TASK_QUEUE) 
     private readonly taskQueue: Queue,
-    private readonly logger: Logger
+    private readonly logger: Logger,
+    private readonly dataSource: DataSource
   ) {}
 
   public async processGCashNotification(params): Promise<string> {

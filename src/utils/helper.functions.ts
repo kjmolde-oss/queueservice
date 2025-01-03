@@ -2,6 +2,15 @@ import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import { Readable } from 'stream';
 import ExcelJS from 'exceljs';
 import stream from 'stream';
+import axios from 'axios';
+import * as XLSX from 'xlsx';
+import { GetTransactionFeeDto } from './dto/get-transaction-fee.dto';
+import { TransactionFee } from 'src/database/entities/transaction.fee.entity';
+import { Brackets, EntityManager } from 'typeorm';
+import { User } from 'src/database/entities/user.entity';
+
+type WorksheetData = Record<string, any>[];
+type ParsedExcelData = Record<string, WorksheetData>;
 
 export function configureS3Client(region: string): S3Client {
   return new S3Client({ region });
@@ -26,12 +35,31 @@ export async function fetchFileFromBucket(
   }
 }
 
+export async function parseExcelFromURL(fileUrl: string): Promise<ParsedExcelData> {
+  try {
+    const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
+    const workbook = XLSX.read(response.data, { type: 'buffer' });
+
+    const sheetsData = {};
+    workbook.SheetNames.forEach(sheetName => {
+      const sheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(sheet);
+      sheetsData[sheetName] = jsonData;
+    });
+
+    return sheetsData;
+  } catch (error) {
+    console.log(error);
+    throw new Error(`Error parsing excel file: ${error.message}`);
+  }
+
+}
+
 export async function parseExcelFile(fileStream: stream.Readable): Promise<void> {
   try {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.read(fileStream);
 
-    // Iterate through sheets and rows
     workbook.eachSheet((worksheet, sheetId) => {
       console.log(`Sheet ID: ${sheetId}, Name: ${worksheet.name}`);
       worksheet.eachRow((row, rowNumber) => {
@@ -39,6 +67,40 @@ export async function parseExcelFile(fileStream: stream.Readable): Promise<void>
       });
     });
   } catch (error) {
-    throw new Error(`Failed to parse Excel file: ${error.message}`);
+    throw new Error(`Failed to parse excel file: ${error.message}`);
   }
 }
+
+export async function getPersonsTransactionalDetails(manager: EntityManager, account: string) {
+    /* account may be a primary email, mobile number, wallet code or account number  */
+    return await manager.getRepository(User)
+      .createQueryBuilder('u')
+      .innerJoin('u.person', 'p')
+      .leftJoin('p.personContacts', 'pc')
+      .leftJoin('p.wallets', 'w')
+      .where('w.walletCode = :walletCode', { walletCode: account })
+      .orWhere('w.accountNumber = :accountNumber', { accountNumber: account })
+      .orWhere(
+        new Brackets((qb) => {
+          qb.where('pc.value = :value', { value: account })
+            .andWhere('pc.isActive = :isActive', { isActive: true })
+            .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
+        })
+      )
+      .select([
+        'u.id as userId',
+        'w.id as walletId',
+        'w.walletCode as walletCode',
+        'w.accountNumber as accountNumber',
+        'p.id as personId',
+        'p.personCode as personCode',
+        'p.firstName as firstName',
+        'p.middleName as middleName',
+        'p.lastName as lastName',
+        "CONCAT(p.firstName,' ',p.middleName,' ',p.lastName) as fullName",
+        'pc.value as contactInfo'
+      ])
+      .getRawOne();
+  }
+
+export const SUPPORTED_CURRENCIES = [ "PHP" ];

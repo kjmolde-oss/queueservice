@@ -3,6 +3,7 @@ import {
   Entity,
   Index,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { PaymeBankAccount } from "./payme.bank.account.entity";
@@ -139,8 +140,8 @@ export class Person {
   )
   qrphReferenceLabels: QrphReferenceLabel[];
 
-  @OneToMany(() => User, (user) => user.person)
-  users: User[];
+  @OneToOne(() => User, (user) => user.person)
+  user: User;
 
   @OneToMany(() => Wallet, (wallet) => wallet.person)
   wallets: Wallet[];
