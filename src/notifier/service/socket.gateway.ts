@@ -16,7 +16,13 @@ import { DataSource } from 'typeorm';
 import { Notifications } from 'src/database/entities/notifications.entity';
 
 @Injectable()
-@WebSocketGateway(5030, { cors: true })
+@WebSocketGateway(5030, { 
+  cors: {
+    origin: /https?:\/\/(.*\.)?traxionpay\.com$/,
+    methods: ['GET', 'POST'],
+    credentials: true, // Include cookies, if necessary
+  }, 
+})
 export class SocketGateway
   implements 
   OnGatewayInit, 
