@@ -13,6 +13,7 @@ RUN npm install
 COPY . .
 
 EXPOSE 5020
+EXPOSE 5030
 
 RUN npm run build
 
@@ -37,5 +38,6 @@ COPY . .
 COPY --from=development /usr/src/app/dist ./dist
 
 EXPOSE 5020
+EXPOSE 5030
 
 CMD ["node", "dist/main"]
