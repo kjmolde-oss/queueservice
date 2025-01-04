@@ -18,7 +18,7 @@ import { Notifications } from 'src/database/entities/notifications.entity';
 @Injectable()
 @WebSocketGateway(5030, { 
   cors: {
-    origin: /https?:\/\/(.*\.)?traxionpay\.com$/,
+    origin: '*',
     methods: ['GET', 'POST'],
     credentials: true, // Include cookies, if necessary
   }, 
