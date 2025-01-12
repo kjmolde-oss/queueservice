@@ -86,7 +86,6 @@ export class SocketGateway
     /* Save client with their ID */
     this.clients.set(clientId, client);
     this.logger.debug(`Client connected with ID: ${clientId}`);
-    console.log(this.clients);
   }
 
   /* send by rest api */
