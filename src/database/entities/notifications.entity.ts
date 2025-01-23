@@ -32,6 +32,9 @@ export class Notifications {
   @Column("varchar", { name: "Attachment", nullable: true, length: 255 })
   attachment: string | null;
 
+  @Column("text", { name: "Data", nullable: true })
+  data: string | null;
+
   @Column("bit", { name: "IsRead", nullable: true })
   isRead: boolean | null;
 

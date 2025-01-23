@@ -112,6 +112,7 @@ export class SocketGateway
         type: message.type ?? 'message',
         notification: message.text,
         attachment: message.attachment ?? null,
+        data: message.data ? JSON.stringify(message.data) : null,
         isRead: false,
         dateTimeCreated: new Date()
       });
