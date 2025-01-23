@@ -182,8 +182,7 @@ export class SendgridService {
     const msg = {
       to: sendEmailDto.emailTo,
       from: this.NO_REPLY_EMAIL,
-      subject: sendEmailDto.subject,
-      text: 'EMAIL',
+      subject: sendEmailDto.subject, 
       html: sendEmailDto.content,
     };
 
