@@ -54,6 +54,13 @@ export class SocketGateway
     this.server.emit('message', data);
   }
 
+  /* Subscribe to notififcation event */
+  @SubscribeMessage('notify')
+  handleNotification(client: Socket, payload: { clientId: string; applicationId: number, message: string }) {
+    const { clientId, applicationId, message } = payload;
+    this.sendMessageToClient(clientId, applicationId, message);
+  }
+
   afterInit(server: Server) {
     this.logger.debug('Init');
   }
@@ -96,11 +103,11 @@ export class SocketGateway
 
   sendMessageToClient(clientId: string, applicationId: number, message: any) {
     const clientSocket = this.clients.get(clientId);
+    this.saveNotificationEntry(clientId, applicationId, message);
     if (clientSocket) {
-      this.saveNotificationEntry(clientId, applicationId, message);
       clientSocket.emit('notify', message); 
     } else {
-      this.logger.debug(`Client with ID ${clientId} not found.`);
+      this.logger.debug(`Client with ID ${clientId} on socket not found.`); 
     }
   }
 
@@ -110,18 +117,13 @@ export class SocketGateway
         applicationId: applicationId,
         personCode: clientId,
         type: message.type ?? 'message',
+        title: message.title ?? 'Notification',
         notification: message.text,
         attachment: message.attachment ?? null,
         data: message.data ? JSON.stringify(message.data) : null,
         isRead: false,
         dateTimeCreated: new Date()
       });
-  }
-
-  @SubscribeMessage('notify')
-  handleNotification(client: Socket, payload: { clientId: string; applicationId: number, message: string }) {
-    const { clientId, applicationId, message } = payload;
-    this.sendMessageToClient(clientId, applicationId, message);
   }
 
 }

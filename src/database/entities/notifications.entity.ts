@@ -26,6 +26,9 @@ export class Notifications {
   @Column("varchar", { name: "PersonCode", nullable: true, length: 50 })
   personCode: string | null;
 
+  @Column("varchar", { name: "Title", nullable: true, length: 50 })
+  title: string | null;
+
   @Column("varchar", { name: "Notification", nullable: true, length: 255 })
   notification: string | null;
 
