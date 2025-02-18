@@ -18,6 +18,7 @@ import * as microtime from "microtime";
 import { v4 as uuid } from "uuid";
 import { Application } from "src/database/entities/application.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
+import { WalletScopePerType } from "src/database/entities/wallet.scope.per.type.entity";
 
 @Injectable()
 export class TransactionService {
@@ -303,8 +304,8 @@ export class TransactionService {
         await runner.rollbackTransaction();
         return false;
       }
-
-      if (await this.walletLimitReached(runner.manager, debitFromWallet)) {
+      const limitCheck = await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount);
+      if (limitCheck['isLimit']) {
         this.logger.debug(
           { row_item },
           'Sender account reached its wallet limit and cannot proceed with the transaction.',
@@ -497,9 +498,65 @@ export class TransactionService {
     return Number(balance);
   }
 
-  async walletLimitReached(manager: EntityManager, wallet: Wallet) {
-    return false;
-  }
+  async walletLimitReached(manager: EntityManager, wallet: Wallet, amount:number) {
+    
+    const today = new Date();
+    const firstDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    const startOfDay = new Date(today.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(today.setHours(23, 59, 59, 999));
+
+    const transactionDetails = manager.getRepository(TransactionDetails)
+    .createQueryBuilder('td')
+    .innerJoinAndSelect('td.batchReference', 'batchReference') 
+    .where('td.debitFromWalletId = :debitFromWalletId', { debitFromWalletId: wallet.id })
+    .andWhere('td.status IN (:...statuses)', { statuses: [0, 1] })
+    .andWhere('batchReference.transactionCodeId IN (:...transactionCodeIds)', { transactionCodeIds: [4, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 27, 29] })
+    .select(['td.transactionAmount as transactionAmount']) 
+
+    const transactionDetailsMonthly = await transactionDetails
+    .andWhere('td.dateTimeCreated BETWEEN :firstDate AND :lastDate', { firstDate, lastDate })
+    .getRawMany(); 
+
+    const transactionDetailsDaily = await transactionDetails
+    .andWhere('td.dateTimeCreated BETWEEN :startOfDay AND :endOfDay', { startOfDay, endOfDay })
+    .getRawMany();  
+
+    let totalSpentMonthly = transactionDetailsMonthly.reduce((sum, tx) => sum + tx.transactionAmount, 0) + amount;
+    let totalSpentDaily  = transactionDetailsDaily.reduce((sum, tx) => sum + tx.transactionAmount, 0) + amount;
+  
+    let walletScopePerTypes = await manager.getRepository(WalletScopePerType)
+    .createQueryBuilder('ws')
+    .innerJoinAndSelect('ws.walletScopeRules', 'walletScopeRules') 
+    .where({ walletScopeId: wallet.walletScopeId})
+    .getMany();
+    
+    for(const walletScopePerType of walletScopePerTypes){
+      let ruleName = walletScopePerType.walletScopeRules.name;
+      let limitAmount = walletScopePerType.walletScopeRules.scopeAmount;
+
+      if( ruleName == 'Daily') {
+        if(totalSpentDaily > limitAmount) {
+          return {
+            isLimit: true,
+            type: 'daily'
+          };
+        }
+      } else if (ruleName == 'Monthly') {
+        if(totalSpentMonthly > limitAmount) {
+          return {
+            isLimit: true,
+            type: 'monthly'
+          }
+        } 
+      } 
+    } 
+    return {
+      isLimit: false,
+      type: null
+    };
+  } 
 
   async getTransactionFee(params: GetTransactionFeeDto, raw: boolean = false): Promise<any> {
     const {
