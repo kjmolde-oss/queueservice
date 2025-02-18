@@ -304,8 +304,9 @@ export class TransactionService {
         await runner.rollbackTransaction();
         return false;
       }
-      const limitCheck = await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount);
-      if (limitCheck['isLimit']) {
+
+      const checkerData = {type:null}; 
+      if (await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData)) {
         this.logger.debug(
           { row_item },
           'Sender account reached its wallet limit and cannot proceed with the transaction.',
@@ -498,7 +499,7 @@ export class TransactionService {
     return Number(balance);
   }
 
-  async walletLimitReached(manager: EntityManager, wallet: Wallet, amount:number) {
+  async walletLimitReached(manager: EntityManager, wallet: Wallet, amount:number, data:{type:string}) {
     
     const today = new Date();
     const firstDate = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -538,24 +539,17 @@ export class TransactionService {
 
       if( ruleName == 'Daily') {
         if(totalSpentDaily > limitAmount) {
-          return {
-            isLimit: true,
-            type: 'daily'
-          };
+          data.type = 'daily'
+          return true;
         }
       } else if (ruleName == 'Monthly') {
         if(totalSpentMonthly > limitAmount) {
-          return {
-            isLimit: true,
-            type: 'monthly'
-          }
+          data.type = 'monthly'
+          return true
         } 
       } 
     } 
-    return {
-      isLimit: false,
-      type: null
-    };
+    return false;
   } 
 
   async getTransactionFee(params: GetTransactionFeeDto, raw: boolean = false): Promise<any> {
