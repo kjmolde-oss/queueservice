@@ -91,8 +91,8 @@ export class SocketGateway
       clientId = client.id;
     }
     /* Save client with their ID */
-    this.clients.set(clientId, client);
-    this.logger.debug(`Client connected with ID: ${clientId}`);
+    this.clients.set(clientId.toLowerCase(), client);
+    this.logger.debug(`Client connected with ID: ${clientId.toLowerCase()}`);
   }
 
   /* send by rest api */
@@ -102,12 +102,12 @@ export class SocketGateway
   }
 
   sendMessageToClient(clientId: string, applicationId: number, message: any) {
-    const clientSocket = this.clients.get(clientId);
-    this.saveNotificationEntry(clientId, applicationId, message);
+    const clientSocket = this.clients.get(clientId.toLowerCase());
+    this.saveNotificationEntry(clientId.toLowerCase(), applicationId, message);
     if (clientSocket) {
       clientSocket.emit('notify', message); 
     } else {
-      this.logger.debug(`Client with ID ${clientId} on socket not found.`); 
+      this.logger.debug(`Client with ID ${clientId.toLowerCase()} on socket not found.`); 
     }
   }
 
