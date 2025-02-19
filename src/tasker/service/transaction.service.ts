@@ -515,7 +515,7 @@ export class TransactionService {
     .where('td.debitFromWalletId = :debitFromWalletId', { debitFromWalletId: wallet.id })
     .andWhere('td.status IN (:...statuses)', { statuses: [0, 1] })
     .andWhere('transactionCode.transactionCategoryId IN (:...transactionCategoryIDs)', { transactionCategoryIDs: [2, 4] })
-    .andWhere('transactionCode.fundSourceTypeId IN (:...fundSourceTypeIds)', { fundSourceTypeIds: [4, 3] })
+    .andWhere('transactionCode.fundSourceTypeId IN (:...fundSourceTypeIds)', { fundSourceTypeIds: [4] })
     .select(['td.transactionAmount as transactionAmount']) 
 
     const transactionDetailsMonthly = await transactionDetails
