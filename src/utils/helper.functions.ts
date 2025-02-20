@@ -8,6 +8,7 @@ import { GetTransactionFeeDto } from './dto/get-transaction-fee.dto';
 import { TransactionFee } from 'src/database/entities/transaction.fee.entity';
 import { Brackets, EntityManager } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
+import { Wallet } from 'src/database/entities/wallet.entity';
 
 type WorksheetData = Record<string, any>[];
 type ParsedExcelData = Record<string, WorksheetData>;
@@ -69,6 +70,30 @@ export async function parseExcelFile(fileStream: stream.Readable): Promise<void>
   } catch (error) {
     throw new Error(`Failed to parse excel file: ${error.message}`);
   }
+}
+
+export async function getCurrentBalance(manager: EntityManager, walletId: number) {
+  const wallet = await manager.getRepository(Wallet).findOneBy({ id: walletId });
+  return wallet?.currentBalance;
+}
+
+export async function numberFormat(num: number, decimals: number = 2, decimalSeparator: string = '.', thousandSeparator: string = ','): Promise<string> {
+  return num.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+  }).replace('.', decimalSeparator).replace(/,/g, thousandSeparator);
+}
+
+export async function dateFormat(date: Date): Promise<string> {
+  return date.toLocaleString('en-US', {
+      month: 'long',
+      day: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+  }).replace(',', '');
 }
 
 export async function getPersonsTransactionalDetails(manager: EntityManager, account: string) {

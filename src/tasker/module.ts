@@ -10,18 +10,29 @@ import { HttpModule } from "@nestjs/axios";
 import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
+import { ClientsModule, Transport } from "@nestjs/microservices";
 
 @Module({
   imports: [
     BullModule.registerQueue({
       name: TASK_QUEUE,
     }),
+    ClientsModule.register([
+      {
+        name: 'INTERNAL_SERVICE',
+        transport: Transport.TCP,
+        options: {
+          host: process.env.APP_HOST,
+          port: Number(process.env.APP_PORT)
+        },
+      },
+    ]),
     TypeOrmModule.forFeature([]),
     HttpModule
   ],
   providers: [
-    TaskProcessor, 
-    TaskService, 
+    TaskProcessor,
+    TaskService,
     GCashService,
     DragonPayService,
     InstapayService,
@@ -34,4 +45,4 @@ import { TransactionService } from "./service/transaction.service";
     TaskController
   ],
 })
-export class TaskModule {}
+export class TaskModule { }

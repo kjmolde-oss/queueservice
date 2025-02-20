@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
 import { Brackets, DataSource, EntityManager, Repository } from "typeorm";
@@ -16,6 +16,8 @@ import { Application } from "src/database/entities/application.entity";
 import * as microtime from "microtime";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { UserConfig } from "src/database/entities/user.config.entity";
+import { ClientProxy } from "@nestjs/microservices";
+import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 
 @Injectable()
 export class InstapayService {
@@ -39,6 +41,8 @@ export class InstapayService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly httpService: HttpService,
+    @Inject('INTERNAL_SERVICE') 
+    private readonly client: ClientProxy,
     private readonly logger: Logger
 
   ) {
@@ -257,6 +261,7 @@ export class InstapayService {
           )
           .select([
             'w.id as walletId',
+            'p.personCode as personCode',
             'p.kycStatus as kycStatus',
             'u.id as userId'
           ])
@@ -287,15 +292,17 @@ export class InstapayService {
         let referenceNumber = await this.generateTransactionReferenceNumber(params.applicationId);
         let batchReferenceNumber = uuid();
 
+        let transactionDate = new Date();
+
         let header_id;
         await transactionHeaderRepo.insert({
           batchReferenceNumber: batchReferenceNumber,
-          transactionCodeId: 10, // ITP103020 transactionCode.transactionCodeId,
+          transactionCodeId: 10, // ITP103020 transactionCode.transactionCodeId, P2P what about P2M?
           tenderId: 1,
           applicationId: 1,
-          transactionDate: new Date(),
+          transactionDate: transactionDate,
           remarks: 'Received credit transfer from InstaPay. Ref: ' + thirdPartyReferenceNumber,
-          dateTimeCreated: new Date()
+          dateTimeCreated: transactionDate
         }).then(result => {
           header_id = result.raw[0].ID;
         });
@@ -309,10 +316,10 @@ export class InstapayService {
           integratorReferenceNumber: thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
           transactionAmount: amount,
-          creditToWalletId: account?.walletId,
+          creditToWalletId: account.walletId,
           status: 1,
           remarks: 'Received credit transfer from InstaPay. Ref: ' + thirdPartyReferenceNumber,
-          dateTimeCreated: new Date()
+          dateTimeCreated: transactionDate
         }).then(result => {
           transaction_details_id = result.raw[0].ID;
         });
@@ -326,7 +333,42 @@ export class InstapayService {
             amount
           );
 
-          // inform recipient of the transaction
+          const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
+          const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+          const transfer_date = await dateFormat(transactionDate);
+
+          // inform recipient of the transaction via WebSockets
+          this.client.emit({ cmd: 'private-app-notification' }, {
+            personCode: account.personCode.toLowerCase(),
+            applicationId: referenceLabel?.applicationId || 1,
+            message: {
+              type: 'message',
+              title: 'Fund Transfer Notification',
+              text: `You have received PHP ${amount} from InstaPay on ${transfer_date} with Ref. No.: ${referenceNumber}. 
+              Your new balance is PHP ${new_recipient_balance_amount}.`,
+            }
+          });
+          if (referenceLabel) {
+            this.client.emit({ cmd: 'private-app-notification' }, { 
+              personCode: account.personCode.toLowerCase(),
+              applicationId: referenceLabel.applicationId,
+              message: {
+                type: 'success',
+                title: 'QRPH Payment Notification',
+                text: `You have received a payment of PHP ${amount} from InstaPay on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. 
+                Your new balance is PHP ${new_recipient_balance_amount}.`,
+                data: {
+                  transactionReferenceNumber: referenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel
+                }
+              }
+            }).subscribe({
+              next: () => console.log('Message sent successfully'),
+              error: (err) => console.error('Failed to send message', err),
+            });
+          }
+
+          // inform recipient of the transaction via webhook URL
           await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params); 
         }
 
@@ -366,6 +408,13 @@ export class InstapayService {
         }
 
         await runner.commitTransaction();
+      } else {
+        await runner.rollbackTransaction();
+        this.logger.error(
+          { ...params },
+          'Unexpected status received.',
+          'Queue Service - InstaPay Webhook'
+        );
       }
     } catch (error) {
       this.logger.error(
@@ -373,7 +422,7 @@ export class InstapayService {
         'An error occurred while processing InstaPay Webhook. ' + error.message,
         'Queue Service - InstaPay Webhook'
       );
-      runner.rollbackTransaction();
+      await runner.rollbackTransaction();
     }
 
     return {
