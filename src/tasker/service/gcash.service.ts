@@ -22,6 +22,7 @@ import { firstValueFrom } from "rxjs";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
+import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 
 @Injectable()
 export class GCashService {
@@ -157,6 +158,7 @@ export class GCashService {
       let ledgerRepository = runner.manager.getRepository(Ledger);
       let walletRepository = runner.manager.getRepository(Wallet);
       let personRepository = runner.manager.getRepository(Person);
+      let batchRepository = runner.manager.getRepository(TransactionHeader);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
       // sanity check, only update pendings
@@ -215,12 +217,13 @@ export class GCashService {
       const transfer_date = await dateFormat(transactionDate);
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+      const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
 
       if (person_object) {
         // inform recipient of the transaction update
         this.client.emit({ cmd: 'private-app-notification' }, {
           personCode: person_object.personCode.toLowerCase(),
-          applicationId: transaction.batchReference.applicationId || 1,
+          applicationId: batch_object?.applicationId || 1,
           message: {
             type: 'message',
             title: 'Fund Transfer Notification',

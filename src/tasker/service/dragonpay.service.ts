@@ -17,6 +17,7 @@ import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
+import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 
 @Injectable()
 export class DragonPayService {
@@ -106,6 +107,7 @@ export class DragonPayService {
       let walletRepository = runner.manager.getRepository(Wallet);
       let feesBreakdownRepository = runner.manager.getRepository(TransactionFeeBreakdown);
       let personRepository = runner.manager.getRepository(Person);
+      let batchRepository = runner.manager.getRepository(TransactionHeader);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
       if (!transaction) {
@@ -251,12 +253,13 @@ export class DragonPayService {
       const transfer_date = await dateFormat(transactionDate);
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+      const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
 
       if (person_object) {
         // inform recipient of the transaction update
         this.client.emit({ cmd: 'private-app-notification' }, {
           personCode: person_object.personCode.toLowerCase(),
-          applicationId: transaction.batchReference.applicationId || 1,
+          applicationId: batch_object?.applicationId || 1,
           message: {
             type: 'message',
             title: 'Fund Transfer Notification',
