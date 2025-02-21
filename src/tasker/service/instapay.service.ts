@@ -398,7 +398,7 @@ export class InstapayService {
         }
 
         // update qr reference label - attach aggregator
-        if (referenceLabel) {
+        if (referenceLabel && Number(referenceLabel.mode) !== 3) {
           await this.dataSource.getRepository(QrphReferenceLabel).
             update({
               id: referenceLabel.id
