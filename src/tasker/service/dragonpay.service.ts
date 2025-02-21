@@ -16,6 +16,7 @@ import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.b
 import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
+import { Person } from "src/database/entities/person.entity";
 
 @Injectable()
 export class DragonPayService {
@@ -104,6 +105,7 @@ export class DragonPayService {
       let ledgerRepository = runner.manager.getRepository(Ledger);
       let walletRepository = runner.manager.getRepository(Wallet);
       let feesBreakdownRepository = runner.manager.getRepository(TransactionFeeBreakdown);
+      let personRepository = runner.manager.getRepository(Person);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
       if (!transaction) {
@@ -248,19 +250,23 @@ export class DragonPayService {
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
 
-      // inform recipient of the transaction update
-      this.client.emit({ cmd: 'private-app-notification' }, {
-        personCode: transaction.creditToWallet.person.personCode.toLowerCase(),
-        applicationId: transaction.batchReference.applicationId || 1,
-        message: {
-          type: 'message',
-          title: 'Fund Transfer Notification',
-          text: `You have received PHP ${creditAmount} from DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-        }
-      }).subscribe({
-        next: () => console.log('Message sent successfully for ' + transactionId),
-        error: (err) => console.error('Failed to send message', err),
-      });
+      const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+
+      if (person_object) {
+        // inform recipient of the transaction update
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          personCode: person_object.personCode.toLowerCase(),
+          applicationId: transaction.batchReference.applicationId || 1,
+          message: {
+            type: 'message',
+            title: 'Fund Transfer Notification',
+            text: `You have received PHP ${creditAmount} from DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+          }
+        }).subscribe({
+          next: () => console.log('Message sent successfully for ' + transactionId),
+          error: (err) => console.error('Failed to send message', err),
+        });
+      }
 
       await runner.commitTransaction();
     } catch (error) {

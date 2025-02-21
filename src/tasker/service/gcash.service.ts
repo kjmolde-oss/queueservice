@@ -21,6 +21,7 @@ import { sign, verify } from "crypto";
 import { firstValueFrom } from "rxjs";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
+import { Person } from "src/database/entities/person.entity";
 
 @Injectable()
 export class GCashService {
@@ -155,6 +156,7 @@ export class GCashService {
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
       let ledgerRepository = runner.manager.getRepository(Ledger);
       let walletRepository = runner.manager.getRepository(Wallet);
+      let personRepository = runner.manager.getRepository(Person);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
       // sanity check, only update pendings
@@ -212,19 +214,23 @@ export class GCashService {
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
 
-      // inform recipient of the transaction update
-      this.client.emit({ cmd: 'private-app-notification' }, {
-        personCode: transaction.creditToWallet.person.personCode.toLowerCase(),
-        applicationId: transaction.batchReference.applicationId || 1,
-        message: {
-          type: 'message',
-          title: 'Fund Transfer Notification',
-          text: `You have received PHP ${creditAmount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-        }
-      }).subscribe({
-        next: () => console.log('Message sent successfully for ' + transactionId),
-        error: (err) => console.error('Failed to send message', err),
-      });
+      const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+
+      if (person_object) {
+        // inform recipient of the transaction update
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          personCode: person_object.personCode.toLowerCase(),
+          applicationId: transaction.batchReference.applicationId || 1,
+          message: {
+            type: 'message',
+            title: 'Fund Transfer Notification',
+            text: `You have received PHP ${creditAmount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+          }
+        }).subscribe({
+          next: () => console.log('Message sent successfully for ' + transactionId),
+          error: (err) => console.error('Failed to send message', err),
+        });
+      }
 
       this.logger.debug(
         { transactionId: transactionId },
