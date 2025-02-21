@@ -344,9 +344,11 @@ export class InstapayService {
             message: {
               type: 'message',
               title: 'Fund Transfer Notification',
-              text: `You have received PHP ${amount} from InstaPay on ${transfer_date} with Ref. No.: ${referenceNumber}. 
-              Your new balance is PHP ${new_recipient_balance_amount}.`,
+              text: `You have received PHP ${amount} from InstaPay on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             }
+          }).subscribe({
+            next: () => console.log('Message sent successfully for ' + referenceNumber),
+            error: (err) => console.error('Failed to send message', err),
           });
           if (referenceLabel) {
             this.client.emit({ cmd: 'private-app-notification' }, { 
@@ -355,15 +357,14 @@ export class InstapayService {
               message: {
                 type: 'success',
                 title: 'QRPH Payment Notification',
-                text: `You have received a payment of PHP ${amount} from InstaPay on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. 
-                Your new balance is PHP ${new_recipient_balance_amount}.`,
+                text: `You have received a payment of PHP ${amount} from InstaPay on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
                 data: {
                   transactionReferenceNumber: referenceNumber,
                   qrReferenceLabel: incomingReferenceLabel
                 }
               }
             }).subscribe({
-              next: () => console.log('Message sent successfully'),
+              next: () => console.log('Message sent successfully for ' + referenceNumber),
               error: (err) => console.error('Failed to send message', err),
             });
           }

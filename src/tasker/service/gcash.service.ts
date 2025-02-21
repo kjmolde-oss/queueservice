@@ -1,10 +1,10 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { readFileSync } from "fs";
 import { parseKey, parsePrivateKey } from 'sshpk';
 import { Logger } from "nestjs-pino";
 import { resolve } from "path";
-import { RpcException } from "@nestjs/microservices";
+import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Brackets, DataSource, LessThanOrEqual } from "typeorm";
@@ -20,6 +20,7 @@ import { v4 as uuid } from 'uuid';
 import { sign, verify } from "crypto";
 import { firstValueFrom } from "rxjs";
 import { UserConfig } from "src/database/entities/user.config.entity";
+import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 
 @Injectable()
 export class GCashService {
@@ -40,6 +41,8 @@ export class GCashService {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    @Inject('INTERNAL_SERVICE')
+    private readonly client: ClientProxy,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
   ) {
@@ -95,7 +98,7 @@ export class GCashService {
 
   sign(payload) {
     let data = JSON.stringify(payload);
-    let signature = null; 
+    let signature = null;
     try {
       const keyData = readFileSync(
         resolve(this.PARTNER_KEY),
@@ -152,11 +155,10 @@ export class GCashService {
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
       let ledgerRepository = runner.manager.getRepository(Ledger);
       let walletRepository = runner.manager.getRepository(Wallet);
-      let feesBreakdownRepository = runner.manager.getRepository(TransactionFeeBreakdown);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
-      // sanity check 
-      if (transaction.status === 1) {
+      // sanity check, only update pendings
+      if (transaction.status !== 0) {
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -174,109 +176,55 @@ export class GCashService {
         'Queue Service - GCash'
       );
 
+      let transactionDate = new Date();
+
       if (transaction.creditToWalletId) {
         creditToWallet = await walletRepository.findOneByOrFail({ id: transaction.creditToWalletId });
+        let credit_amount = (Number(transaction.transactionAmount) - Number(transaction.transactionFee))
         await ledgerRepository.insert({
           transactionId: transaction.id,
           walletId: transaction.creditToWalletId,
-          amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
+          amount: credit_amount,
           creditDebit: 'cr',
-          dateTimeCreated: new Date()
+          dateTimeCreated: transactionDate
         });
-        creditAmount += (Number(transaction.transactionAmount) - Number(transaction.transactionFee));
+        creditAmount += credit_amount;
       }
 
-      /*
-      if (transaction.debitFromWalletId) {
-        debitFromWallet = await walletRepository.findOneByOrFail({ id: transaction.debitFromWalletId });
-        await ledgerRepository.insert({
-          transactionId: transaction.id,
-          walletId: transaction.debitFromWalletId,
-          amount: (transaction.transactionAmount - transaction.transactionFee),
-          creditDebit: 'dr',
-          dateTimeCreated: new Date()
-        });
-        // also debit the transaction fee
-        if (transaction.transactionFee) {
-          await ledgerRepository.insert({
-            transactionId: transaction.id,
-            walletId: transaction.debitFromWalletId,
-            amount: transaction.transactionFee,
-            creditDebit: 'dr',
-            dateTimeCreated: new Date()
-          });
-        }
-        debitAmount += transaction.transactionAmount;
-      }
-      // create ledger entries from breakdown of fees
-      let fees = await feesBreakdownRepository.findOneBy({
-        transactionId: transaction.id 
-      });
-      if (fees) {
-        for (let fee of fees) {
-          let account = await runner.manager.getRepository(User)
-            .createQueryBuilder('u')
-            .innerJoin('u.person', 'p')
-            .leftJoin('p.personContacts', 'pc')
-            .leftJoin('p.wallets', 'w')
-            .where('w.walletCode = :walletCode', { walletCode: fee.account })
-            .orWhere('w.accountNumber = :accountNumber', { accountNumber: fee.account })
-            .orWhere(
-              new Brackets((qb) => {
-                qb.where('pc.value = :value', { value: fee.account })
-                  .andWhere('pc.isActive = :isActive', { isActive: true })
-                  .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
-              })
-            )
-            .select([
-              'w.id as walletId'
-            ])
-            .getRawOne();
-
-          if (account) {
-            let feeWallet = await walletRepository.findOneBy({ id: account.walletId });
-            let currentBalance = feeWallet.currentBalance;
-            await ledgerRepository.insert({
-              transactionId: transaction.id,
-              walletId: account.walletId,
-              amount: fee.feeValue,
-              creditDebit: 'cr',
-              dateTimeCreated: new Date()
-            });
-            await walletRepository.update(
-              { id: account.walletId },
-              { currentBalance: (currentBalance + fee.feeValue) }
-            );
-          }
-        }
-      }
-      */
       // update wallets with current balances
       if (transaction.creditToWalletId) {
-        let currentBalance = Number(creditToWallet.currentBalance);
+        let currentBalance = Number(creditToWallet?.currentBalance);
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
         );
       }
-      // this update to debit from wallet doesn't happen on gcash transactions
-      /*
-      if (transaction.debitFromWalletId) {
-        let currentBalance = debitFromWallet.currentBalance;
-        await walletRepository.update(
-          { id: transaction.debitFromWalletId },
-          { currentBalance: (currentBalance - debitAmount) }
-        );
-      }
-      */
 
       await runner.manager.getRepository(ServiceQueueTasks)
         .update({ transactionId: transactionId }, { status: 1 });
 
       await transactionDetailsRepo.update(
         { transactionReferenceNumber: transactionId },
-        { status: 1, dateTimeStatusUpdated: new Date() }
+        { status: 1, dateTimeStatusUpdated: transactionDate }
       );
+
+      const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
+      const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+      const transfer_date = await dateFormat(transactionDate);
+
+      // inform recipient of the transaction update
+      this.client.emit({ cmd: 'private-app-notification' }, {
+        personCode: transaction.creditToWallet.person.personCode.toLowerCase(),
+        applicationId: transaction.batchReference.applicationId || 1,
+        message: {
+          type: 'message',
+          title: 'Fund Transfer Notification',
+          text: `You have received PHP ${creditAmount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+        }
+      }).subscribe({
+        next: () => console.log('Message sent successfully for ' + transactionId),
+        error: (err) => console.error('Failed to send message', err),
+      });
 
       this.logger.debug(
         { transactionId: transactionId },
@@ -447,7 +395,7 @@ export class GCashService {
               version: "2.0",
               respTime: "2022-07-25T11:22:40+08:00",
               reqMsgId: "2fb26bf8-f2f9-4c91-a5ef-9a112f0788a7"
-            }, 
+            },
             body: {
               statusDetail: {
                 acquirementStatus: "SUCCESS",
@@ -471,7 +419,7 @@ export class GCashService {
       );
 
       let verify = process.env.NODE_ENV == 'development' ?
-      true : this.verify(responseData.signature, responseData.response);
+        true : this.verify(responseData.signature, responseData.response);
 
       if (verify) {
         await this.dataSource.getRepository(ServiceQueueTasks)
@@ -493,7 +441,7 @@ export class GCashService {
           await this.failedTransaction(
             transactionReferenceNumber
           );
-        } 
+        }
 
         /* TODO: send a callback message to the creator of the transaction via CASH IN CALLBACK URL */
         this.sendNotificationToTransactionCreator(transactionId, responseBody?.statusDetail?.acquirementStatus);

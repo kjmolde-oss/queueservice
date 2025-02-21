@@ -1,11 +1,11 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { readFileSync } from "fs";
 import { parseKey, parsePrivateKey } from 'sshpk';
 import { Logger } from "nestjs-pino";
 import { resolve } from "path";
 import { verify } from "crypto";
-import { RpcException } from "@nestjs/microservices";
+import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Brackets, DataSource } from "typeorm";
@@ -15,6 +15,7 @@ import { Ledger } from "src/database/entities/ledger.entity";
 import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.breakdown.entity";
 import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
+import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 
 @Injectable()
 export class DragonPayService {
@@ -28,6 +29,8 @@ export class DragonPayService {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    @Inject('INTERNAL_SERVICE')
+    private readonly client: ClientProxy,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
   ) {
@@ -79,7 +82,6 @@ export class DragonPayService {
   async successfulTransaction(transactionId: string, params) {
 
     // TODO: check the digest if they match
-
     this.logger.debug(
       { transactionId: transactionId, ...params },
       'Successful transaction received',
@@ -128,6 +130,7 @@ export class DragonPayService {
 
       let creditToWallet: Wallet, debitFromWallet: Wallet;
       let creditAmount: number = 0, debitAmount: number = 0;
+      let transactionDate = new Date();
 
       this.logger.debug(
         { transactionId: transactionId, ...transaction },
@@ -142,7 +145,7 @@ export class DragonPayService {
           walletId: transaction.creditToWalletId,
           amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
           creditDebit: 'cr',
-          dateTimeCreated: new Date()
+          dateTimeCreated: transactionDate
         });
         creditAmount += (Number(transaction.transactionAmount) - Number(transaction.transactionFee));
       }
@@ -154,7 +157,7 @@ export class DragonPayService {
           walletId: transaction.debitFromWalletId,
           amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
           creditDebit: 'dr',
-          dateTimeCreated: new Date()
+          dateTimeCreated: transactionDate
         });
         // also debit the transaction fee
         if (transaction.transactionFee) {
@@ -163,7 +166,7 @@ export class DragonPayService {
             walletId: transaction.debitFromWalletId,
             amount: Number(transaction.transactionFee),
             creditDebit: 'dr',
-            dateTimeCreated: new Date()
+            dateTimeCreated: transactionDate
           });
         }
         debitAmount += Number(transaction.transactionAmount);
@@ -201,7 +204,7 @@ export class DragonPayService {
               walletId: account.walletId,
               amount: Number(fee.feeValue),
               creditDebit: 'cr',
-              dateTimeCreated: new Date()
+              dateTimeCreated: transactionDate
             });
             await walletRepository.update(
               { id: account.walletId },
@@ -232,7 +235,7 @@ export class DragonPayService {
 
       await transactionDetailsRepo.update(
         { transactionReferenceNumber: transactionId },
-        { status: 1, dateTimeStatusUpdated: new Date() }
+        { status: 1, dateTimeStatusUpdated: transactionDate }
       );
 
       this.logger.debug(
@@ -240,6 +243,24 @@ export class DragonPayService {
         'Committing transaction',
         'Queue Service - DragonPay'
       );
+
+      const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
+      const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+      const transfer_date = await dateFormat(transactionDate);
+
+      // inform recipient of the transaction update
+      this.client.emit({ cmd: 'private-app-notification' }, {
+        personCode: transaction.creditToWallet.person.personCode.toLowerCase(),
+        applicationId: transaction.batchReference.applicationId || 1,
+        message: {
+          type: 'message',
+          title: 'Fund Transfer Notification',
+          text: `You have received PHP ${creditAmount} from DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+        }
+      }).subscribe({
+        next: () => console.log('Message sent successfully for ' + transactionId),
+        error: (err) => console.error('Failed to send message', err),
+      });
 
       await runner.commitTransaction();
     } catch (error) {
