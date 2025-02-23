@@ -41,7 +41,7 @@ export class InstapayService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly httpService: HttpService,
-    @Inject('INTERNAL_SERVICE') 
+    @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
     private readonly logger: Logger
 
@@ -129,8 +129,8 @@ export class InstapayService {
       });
       if (!application) {
         this.logger.error(
-          application, 
-          'Application details not found.', 
+          application,
+          'Application details not found.',
           'Queue Service - InstaPay Webhook'
         );
       }
@@ -138,8 +138,8 @@ export class InstapayService {
       return `${application.code}0${seconds}`;
     } catch (error) {
       this.logger.error(
-        error, 
-        'Error generating transaction reference number', 
+        error,
+        'Error generating transaction reference number',
         'Queue Service - InstaPay Webhook'
       );
     }
@@ -191,16 +191,19 @@ export class InstapayService {
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
+
+    const aggregatorId = 2; // defaults to InstaPay
+    const accountNumber = params['accountNumber'];
+    const amount = parseFloat(params['amount']) * 100; // convert the value to cents
+    const thirdPartyReferenceNumber = params['referenceNumber'];
+    const transactionType = params['type'];
+    const incomingReferenceLabel = params.referenceLabel ?? null;
+    const senderAccountNumber = params.senderAccountNumber ?? null;
+    const senderAccountName = params.senderAccountName ?? null;
+    let institutionId = params.institutionID ?? 2122;
+
     try {
       if (params['status'] == 'ACTC') {
-        const aggregatorId = 2; // defaults to InstaPay
-        const accountNumber = params['accountNumber'];
-        const amount = parseFloat(params['amount']) * 100; // convert the value to cents
-        const thirdPartyReferenceNumber = params['referenceNumber'];
-        const transactionType = params['type'];
-        const incomingReferenceLabel = params.referenceLabel ?? null;
-        let institutionId = params.institutionID ?? 2122;
-
         let bic = params?.referenceNumber.slice(8, 19);
         const institution = await this.getBankDataByBic(bic);
 
@@ -282,7 +285,7 @@ export class InstapayService {
             'Person is not yet verified.',
             'Queue Service - InstaPay Webhook'
           );
-          return 0;
+          //return 0;
         }
 
         let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
@@ -297,9 +300,9 @@ export class InstapayService {
         let header_id;
         await transactionHeaderRepo.insert({
           batchReferenceNumber: batchReferenceNumber,
-          transactionCodeId: 10, // ITP103020 transactionCode.transactionCodeId, P2P what about P2M?
-          tenderId: 1,
-          applicationId: 1,
+          transactionCodeId: transactionType == 'QP2M' ? 14 : 10, // ITP103020 | ITP303020 P2P | P2M
+          tenderId: 2,
+          applicationId: referenceLabel?.applicationId || 1,
           transactionDate: transactionDate,
           remarks: 'Received credit transfer from InstaPay. Ref: ' + thirdPartyReferenceNumber,
           dateTimeCreated: transactionDate
@@ -351,7 +354,7 @@ export class InstapayService {
             error: (err) => console.error('Failed to send message', err),
           });
           if (referenceLabel) {
-            this.client.emit({ cmd: 'private-app-notification' }, { 
+            this.client.emit({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
               applicationId: referenceLabel.applicationId,
               message: {
@@ -370,31 +373,7 @@ export class InstapayService {
           }
 
           // inform recipient of the transaction via webhook URL
-          await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params); 
-        }
-
-        
-        if (transactionType == 'QP2M') {
-          // notify ctm core of the transaction, whether or not it's for them
-          let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
-          try {
-            const ctmResponse = await firstValueFrom(
-              this.httpService.post(url, JSON.stringify(params), {
-                headers: this.AUTH_HEADER,
-              }),
-            );
-            this.logger.debug(
-              { params: params, response: ctmResponse },
-              'Successful webhook call response from ctm core.',
-              'Queue Service - InstaPay Webhook'
-            );
-          } catch (error) {
-            this.logger.error(
-              { params },
-              'Webhook call issue with ctm core: ' + error.message,
-              'Queue Service - InstaPay Webhook'
-            );
-          }
+          await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params);
         }
 
         // update qr reference label - attach aggregator
@@ -403,12 +382,13 @@ export class InstapayService {
             update({
               id: referenceLabel.id
             },
-            {
-              aggregatorReferenceNumber: thirdPartyReferenceNumber,
-            });
+              {
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              });
         }
 
         await runner.commitTransaction();
+
       } else {
         await runner.rollbackTransaction();
         this.logger.error(
@@ -426,6 +406,29 @@ export class InstapayService {
       await runner.rollbackTransaction();
     }
 
+    if (transactionType == 'QP2M') {
+      // notify ctm core of the transaction, whether or not it's for them
+      let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
+      try {
+        const ctmResponse = await firstValueFrom(
+          this.httpService.post(url, JSON.stringify(params), {
+            headers: this.AUTH_HEADER,
+          }),
+        );
+        this.logger.debug(
+          { params: params, response: ctmResponse },
+          'Successful webhook call response from ctm core.',
+          'Queue Service - InstaPay Webhook'
+        );
+      } catch (error) {
+        this.logger.error(
+          { params },
+          'Webhook call issue with ctm core: ' + error.message,
+          'Queue Service - InstaPay Webhook'
+        );
+      }
+    }
+
     return {
       isProcessed: true,
     };
@@ -433,11 +436,11 @@ export class InstapayService {
 
   async informRecipient(userId: number, aggregatorReferenceNumber: string, params) {
     const config = await this.dataSource.getRepository(UserConfig)
-        .findOneBy({
-          userId: userId,
-          key: 'CASH_IN_CALLBACK_URL',
-          status: 1
-        });
+      .findOneBy({
+        userId: userId,
+        key: 'CASH_IN_CALLBACK_URL',
+        status: 1
+      });
 
     // if available
     if (config) {
