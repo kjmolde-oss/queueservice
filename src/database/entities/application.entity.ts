@@ -24,6 +24,9 @@ export class Application {
   @Column("varchar", { name: "Code", nullable: true, length: 10 })
   code: string | null;
 
+  @Column("varchar", { name: "Code2", nullable: true, length: 2 })
+  code2: string | null;
+
   @Column("varchar", { name: "Name", nullable: true, length: 150 })
   name: string | null;
 

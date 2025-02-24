@@ -18,6 +18,7 @@ import { TransactionHeader } from "src/database/entities/transaction.header.enti
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { ClientProxy } from "@nestjs/microservices";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
+import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers";
 
 @Injectable()
 export class InstapayService {
@@ -121,11 +122,23 @@ export class InstapayService {
     */
   }
 
-  async generateTransactionReferenceNumber(applicationID: number): Promise<string> {
+  async toBase36BigInt(num: bigint): Promise<string> {
+    if (num === 0n) return "0";
+    const base36Chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let result = "";
+    while (num > 0n) {
+      const remainder = Number(num % 36n);
+      result = base36Chars[remainder] + result;
+      num = num / 36n;
+    }
+    return result;
+  }
+
+  async generateTransactionReferenceNumber(applicationId: number): Promise<string> {
     const applicationRepository = this.dataSource.getRepository(Application);
     try {
       const application = await applicationRepository.findOneBy({
-        id: applicationID
+        id: applicationId
       });
       if (!application) {
         this.logger.error(
@@ -134,8 +147,8 @@ export class InstapayService {
           'Queue Service - InstaPay Webhook'
         );
       }
-      let seconds = microtime.now();
-      return `${application.code}0${seconds}`;
+      let seconds = await this.toBase36BigInt(BigInt(microtime.now()));
+      return `${application.code2}${seconds}`;
     } catch (error) {
       this.logger.error(
         error,
@@ -213,7 +226,7 @@ export class InstapayService {
 
         let isPayme = false;
         let isCtm = false;
-        let transactionFee = [];
+        let transactionFee = 0;
         let transactionFeeCashout = [];
         let referenceLabel;
 
@@ -227,7 +240,7 @@ export class InstapayService {
             let referenceData = JSON.parse(referenceLabel.requestPayload);
 
             if (referenceData?.transactionFee) {
-              transactionFee.push(referenceData.transactionFee);
+              transactionFee = referenceData.transactionFee;
             }
 
             if (referenceData?.transactionFeeCashout) {
@@ -282,10 +295,10 @@ export class InstapayService {
         if (account.kycStatus != 3) {
           this.logger.error(
             { transactionId: thirdPartyReferenceNumber, ...params },
-            'Person is not yet verified.',
+            'NOTICE: Person is not yet verified.',
             'Queue Service - InstaPay Webhook'
           );
-          //return 0;
+          // return 0;
         }
 
         let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
@@ -304,7 +317,7 @@ export class InstapayService {
           tenderId: 2,
           applicationId: referenceLabel?.applicationId || 1,
           transactionDate: transactionDate,
-          remarks: 'Received credit transfer from InstaPay. Ref: ' + thirdPartyReferenceNumber,
+          remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
           dateTimeCreated: transactionDate
         }).then(result => {
           header_id = result.raw[0].ID;
@@ -319,10 +332,12 @@ export class InstapayService {
           integratorReferenceNumber: thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
           transactionAmount: amount,
+          transactionFee: transactionFee,
           creditToWalletId: account.walletId,
           status: 1,
-          remarks: 'Received credit transfer from InstaPay. Ref: ' + thirdPartyReferenceNumber,
-          dateTimeCreated: transactionDate
+          remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
+          dateTimeCreated: transactionDate,
+          dateTimeStatusUpdated: transactionDate
         }).then(result => {
           transaction_details_id = result.raw[0].ID;
         });
@@ -347,7 +362,7 @@ export class InstapayService {
             message: {
               type: 'message',
               title: 'Fund Transfer Notification',
-              text: `You have received PHP ${amount} from InstaPay on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              text: `You have received PHP ${amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             }
           }).subscribe({
             next: () => console.log('Message sent successfully for ' + referenceNumber),
@@ -360,9 +375,10 @@ export class InstapayService {
               message: {
                 type: 'success',
                 title: 'QRPH Payment Notification',
-                text: `You have received a payment of PHP ${amount} from InstaPay on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                text: `You have received a payment of PHP ${amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
                 data: {
                   transactionReferenceNumber: referenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
                   qrReferenceLabel: incomingReferenceLabel
                 }
               }
@@ -377,14 +393,21 @@ export class InstapayService {
         }
 
         // update qr reference label - attach aggregator
-        if (referenceLabel && Number(referenceLabel.mode) !== 3) {
-          await this.dataSource.getRepository(QrphReferenceLabel).
-            update({
-              id: referenceLabel.id
-            },
-              {
-                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+        if (referenceLabel) {
+          if (Number(referenceLabel.mode) !== 3) {
+            await this.dataSource.getRepository(QrphReferenceLabel)
+              .update({ id: referenceLabel.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber });
+          } else {
+            /* insert an entry to mode 3 fund transfers  */
+            await this.dataSource.getRepository(QRPHMode3FundTransfers)
+              .insert({
+                referenceLabelId: referenceLabel.id,
+                referenceNumber: thirdPartyReferenceNumber,
+                amount: amount,
+                type: 'cr',
+                dateTimeCreated: transactionDate
               });
+          }
         }
 
         await runner.commitTransaction();
