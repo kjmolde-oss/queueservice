@@ -215,6 +215,7 @@ export class GCashService {
       const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
+      const cr_amount = await numberFormat(creditAmount / 100);
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
@@ -227,7 +228,7 @@ export class GCashService {
           message: {
             type: 'message',
             title: 'Fund Transfer Notification',
-            text: `You have received PHP ${creditAmount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            text: `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
           }
         }).subscribe({
           next: () => console.log('Message sent successfully for ' + transactionId),

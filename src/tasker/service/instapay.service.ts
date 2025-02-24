@@ -207,7 +207,8 @@ export class InstapayService {
 
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
-    const amount = parseFloat(params['amount']) * 100; // convert the value to cents
+    const pesoAmount = params['amount'];
+    const amount = parseFloat(pesoAmount) * 100; // convert the value to cents
     const thirdPartyReferenceNumber = params['referenceNumber'];
     const transactionType = params['type'];
     const incomingReferenceLabel = params.referenceLabel ?? null;
@@ -353,6 +354,7 @@ export class InstapayService {
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+          const peso_amount = await numberFormat(pesoAmount);
           const transfer_date = await dateFormat(transactionDate);
 
           // inform recipient of the transaction via WebSockets
@@ -362,7 +364,7 @@ export class InstapayService {
             message: {
               type: 'message',
               title: 'Fund Transfer Notification',
-              text: `You have received PHP ${amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              text: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             }
           }).subscribe({
             next: () => console.log('Message sent successfully for ' + referenceNumber),
@@ -375,7 +377,7 @@ export class InstapayService {
               message: {
                 type: 'success',
                 title: 'QRPH Payment Notification',
-                text: `You have received a payment of PHP ${amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
                 data: {
                   transactionReferenceNumber: referenceNumber,
                   aggregatorReferenceNumber: thirdPartyReferenceNumber,
