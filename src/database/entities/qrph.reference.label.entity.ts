@@ -36,10 +36,6 @@ export class QrphReferenceLabel {
 
   @Column("bigint", { name: "PersonID", nullable: true })
   personId: number | null;
-
-  @ManyToOne(() => Application, (application) => application.transactionHeaders)
-  @JoinColumn([{ name: "ApplicationID", referencedColumnName: "id" }])
-  application: Application;
   
   @Column("bigint", { name: "ApplicationID", nullable: true })
   applicationId: number | null;

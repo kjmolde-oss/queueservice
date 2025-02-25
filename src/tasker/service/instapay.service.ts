@@ -276,6 +276,7 @@ export class InstapayService {
         let transactionFee = 0;
         let transactionFeeCashout = [];
         let referenceLabel;
+        let applicationId = 1;
 
         if (incomingReferenceLabel) {
           referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
@@ -285,6 +286,7 @@ export class InstapayService {
 
           if (referenceLabel) {
             let referenceData = JSON.parse(referenceLabel.requestPayload);
+            applicationId = referenceLabel.applicationId;
 
             if (referenceData?.transactionFee) {
               transactionFee = referenceData.transactionFee;
@@ -352,7 +354,7 @@ export class InstapayService {
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
         let walletRepo = runner.manager.getRepository(Wallet);
 
-        let referenceNumber = await this.generateTransactionReferenceNumber(params.applicationId);
+        let referenceNumber = await this.generateTransactionReferenceNumber(applicationId);
         let batchReferenceNumber = uuid();
 
         let transactionDate = new Date();
@@ -362,7 +364,7 @@ export class InstapayService {
           batchReferenceNumber: batchReferenceNumber,
           transactionCodeId: transactionType == 'QP2M' ? 14 : 10, // ITP103020 | ITP303020 P2P | P2M
           tenderId: 2,
-          applicationId: referenceLabel?.applicationId || 1,
+          applicationId: applicationId,
           transactionDate: transactionDate,
           remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
           dateTimeCreated: transactionDate
@@ -406,7 +408,7 @@ export class InstapayService {
           // inform recipient of the transaction via WebSockets
           this.client.emit({ cmd: 'private-app-notification' }, {
             personCode: account.personCode.toLowerCase(),
-            applicationId: referenceLabel?.applicationId || 1,
+            applicationId: applicationId,
             message: {
               type: 'message',
               title: 'Fund Transfer Notification',
@@ -419,7 +421,7 @@ export class InstapayService {
           if (referenceLabel) {
             this.client.emit({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
-              applicationId: referenceLabel.applicationId,
+              applicationId: applicationId,
               message: {
                 type: 'success',
                 title: 'QRPH Payment Notification',
