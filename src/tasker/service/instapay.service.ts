@@ -639,6 +639,9 @@ export class InstapayService {
           }
         }
       }
+
+      await runner.commitTransaction();
+      
     }  catch (error) {
       this.logger.error(
         { ...params },
