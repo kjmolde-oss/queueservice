@@ -18,7 +18,7 @@ import { TransactionHeader } from "src/database/entities/transaction.header.enti
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { ClientProxy } from "@nestjs/microservices";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
-import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers";
+import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 
 @Injectable()
 export class InstapayService {
