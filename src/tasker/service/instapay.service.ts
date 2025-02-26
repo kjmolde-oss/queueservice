@@ -309,7 +309,7 @@ export class InstapayService {
           }
         }
 
-        const transactionFeeObject = await getTransactionFee({
+        const transactionFeeObject = await getTransactionFee(this.dataSource, {
           amount: amount,
           institutionId: institutionId,
           transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),

@@ -159,7 +159,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     return crypto.CryptoJS.AES.decrypt(encrypted, passphrase, { format: OpenSslFormatter }).toString(crypto.CryptoJS.enc.Utf8);
   }
 
-  export async function getTransactionFee(params: GetTransactionFeeDto): Promise<any> {
+  export async function getTransactionFee(dataSource, params: GetTransactionFeeDto): Promise<any> {
     const {
       applicationId,
       institutionId,
@@ -168,7 +168,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       merchantId
     } = params;
 
-    const transactionFeeRepository = this.dataSource.getRepository(TransactionFee);
+    const transactionFeeRepository = dataSource.getRepository(TransactionFee);
     let amount = params.amount;
     let result_object = {
       amount: amount,
