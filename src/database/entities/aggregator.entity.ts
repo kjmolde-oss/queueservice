@@ -105,12 +105,6 @@ export class Aggregator {
   transactionDetailsTransfers: TransactionDetailsTransfer[];
 
   @OneToMany(
-    () => TransactionFee,
-    (transactionFee) => transactionFee.aggregator
-  )
-  transactionFees: TransactionFee[];
-
-  @OneToMany(
     () => WalletLinkedEloadAccount,
     (walletLinkedEloadAccount) => walletLinkedEloadAccount.aggregator
   )
