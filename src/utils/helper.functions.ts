@@ -234,11 +234,11 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
 
     switch (query.feeType) {
       case 3:
-        feeValue = (amount * feeValue / 10000); // percentage type plus addOnFee
+        feeValue = Math.round((amount * feeValue / 10000) * 100) / 100; // percentage type plus addOnFee
         feeValue += query.addOnFee;
         break;
       case 2:
-        feeValue = (amount * feeValue / 10000); // percentage type
+        feeValue = Math.round((amount * feeValue / 10000) * 100) / 100; // percentage type
         break;
       case 1:
       default:
