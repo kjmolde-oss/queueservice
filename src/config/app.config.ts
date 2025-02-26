@@ -10,5 +10,15 @@ export default () => ({
   twilio: {
     accountsid: process.env.TWILIO_ACCOUNT_SID,
     authtoken: process.env.TWILIO_AUTH_TOKEN,
+  },
+  app: {
+    accessToken: {
+      secret: process.env.JWT_ACCESS_TOKEN_SECRET || 'jwtaccesstokensecretkey',
+      expiry: process.env.JWT_ACCESS_TOKEN_EXPIRATION_TIME || 3600, /* default to 1 hour */
+    },
+    refreshToken: {
+      secret: process.env.JWT_REFRESH_TOKEN_SECRET || 'jwtrefreshtokensecretkey',
+      expiry: process.env.JWT_REFRESH_TOKEN_EXPIRATION_TIME || 1209600, /* default to 14 days */
+    },
   }
 });

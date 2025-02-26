@@ -7,11 +7,13 @@ import { MailModule } from './mailer/module';
 import { TaskModule } from './tasker/module';
 import { TextModule } from './texter/module';
 import { NotificationModule } from './notifier/notifier.module';
+import appConfig from './config/app.config';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      load: [appConfig]
     }),
     BullModule.forRootAsync({
       useFactory: async () => ({

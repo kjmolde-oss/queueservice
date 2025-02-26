@@ -9,6 +9,8 @@ import { TransactionFee } from 'src/database/entities/transaction.fee.entity';
 import { Brackets, EntityManager } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Wallet } from 'src/database/entities/wallet.entity';
+import * as crypto from "node-cryptojs-aes";
+
 
 type WorksheetData = Record<string, any>[];
 type ParsedExcelData = Record<string, WorksheetData>;
@@ -126,6 +128,35 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
         'pc.value as contactInfo'
       ])
       .getRawOne();
+  }
+
+  let OpenSslFormatter = {
+    stringify(params) {
+      let salt = crypto.CryptoJS.enc.Hex.parse(params.salt.toString()).toString(crypto.CryptoJS.enc.Latin1);
+      let ct = params.ciphertext.toString(crypto.CryptoJS.enc.Latin1);
+      return crypto.CryptoJS.enc.Latin1.parse('Salted__' + salt + ct).toString(crypto.CryptoJS.enc.Base64);
+    },
+    parse(str) {
+      let strng = crypto.CryptoJS.enc.Base64.parse(str).toString(crypto.CryptoJS.enc.Latin1);
+      let salted = strng.substr(0, 8);
+      if (salted !== 'Salted__') {
+        throw new Error('Error parsing salt');
+      }
+      let salt = strng.substr(8, 8);
+      let ct = strng.substr(16);
+      return crypto.CryptoJS.lib.CipherParams.create({
+        ciphertext: crypto.CryptoJS.enc.Latin1.parse(ct),
+        salt: crypto.CryptoJS.enc.Latin1.parse(salt)
+      });
+    }
+  };
+  
+  export function aesEncrypt(input: any, passphrase: string) {
+    return crypto.CryptoJS.AES.encrypt(input, passphrase, { format: OpenSslFormatter }).toString();
+  }
+  
+  export function aesDecrypt(encrypted: any, passphrase: string) {
+    return crypto.CryptoJS.AES.decrypt(encrypted, passphrase, { format: OpenSslFormatter }).toString(crypto.CryptoJS.enc.Utf8);
   }
 
 export const SUPPORTED_CURRENCIES = [ "PHP" ];

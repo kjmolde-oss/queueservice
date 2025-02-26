@@ -8,6 +8,7 @@ import { NotificationService } from "./notifier.service";
 import { NotificationController } from "./notifier.controller";
 import { SocketService } from "./service/socket.service";
 import { SocketGateway } from "./service/socket.gateway";
+import { JwtModule } from "@nestjs/jwt";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { SocketGateway } from "./service/socket.gateway";
       name: NOTIFICATION_QUEUE,
     }),
     TypeOrmModule.forFeature([]),
+    JwtModule.register({}),
     HttpModule
   ],
   providers: [

@@ -8,12 +8,15 @@ import {
   MessageBody,
   ConnectedSocket,
 } from '@nestjs/websockets';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Socket, Server } from 'socket.io';
 import { Logger } from "nestjs-pino";
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Notifications } from 'src/database/entities/notifications.entity';
+import { JwtService } from "@nestjs/jwt";
+import { ConfigService } from '@nestjs/config';
+import { aesDecrypt } from 'src/utils/helper.functions';
 
 @Injectable()
 @WebSocketGateway(5030, { 
@@ -31,6 +34,8 @@ export class SocketGateway
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
     private readonly logger: Logger
   ) {}
 
@@ -85,14 +90,38 @@ export class SocketGateway
    * @param client 
    * @param args 
    */
-  handleConnection(client: Socket, ...args: any[]) {
+  async handleConnection(client: Socket, ...args: any[]) {
+    const headers = client.handshake.headers;
+    const authToken = headers.authorization;
     let clientId = client.handshake.query.clientId as string;
     if (!clientId) {
       clientId = client.id;
+      throw new UnauthorizedException('Please provide your client id (person code).');
     }
-    /* Save client with their ID */
-    this.clients.set(clientId.toLowerCase(), client);
-    this.logger.debug(`Client connected with ID: ${clientId.toLowerCase()}`);
+    try {
+      console.log(authToken);
+      const token = authToken.split(' ')[1];
+      if (!token) {
+        throw new UnauthorizedException('Token is not provided.');
+      }
+      const decoded = await this.jwtService.verifyAsync(
+        token,
+        { secret: this.configService.get<string>('app.accessToken.secret') }
+      );
+      let user = JSON.parse(aesDecrypt(decoded.user, decoded.random));
+      (client as any).user = decoded;
+
+      let now = new Date().getTime() / 1000;
+      if (now > decoded.exp) {
+        throw new UnauthorizedException('Token is expired.');
+      }
+      /* Save client with their ID */
+      this.clients.set(clientId.toLowerCase(), client);
+      this.logger.debug(`Client connected with ID: ${clientId.toLowerCase()}`);
+    } catch (error) {
+      this.logger.debug('Unauthorized connection attempt.', error.message);
+      client.disconnect();
+    }
   }
 
   /* send by rest api */
