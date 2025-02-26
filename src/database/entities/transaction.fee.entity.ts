@@ -8,7 +8,6 @@ import {
 } from "typeorm";
 import { TransactionCode } from "./transaction.code.entity";
 import { Institution } from "./institution.entity";
-import { Aggregator } from "./aggregator.entity";
 import { Merchant } from "./merchant.entity";
 import { Application } from "./application.entity";
 
@@ -58,13 +57,6 @@ export class TransactionFee {
 
   @Column("bigint", { name: "InstitutionID", nullable: true })
   institutionId: number | null;
-
-  @ManyToOne(() => Aggregator, (aggregator) => aggregator.transactionFees)
-  @JoinColumn([{ name: "AggregatorID", referencedColumnName: "id" }])
-  aggregator: Aggregator;
-
-  @Column("bigint", { name: "AggregatorID", nullable: true })
-  aggregatorId: number | null;
 
   @ManyToOne(() => Merchant, (merchant) => merchant.transactionFees)
   @JoinColumn([{ name: "MerchantID", referencedColumnName: "id" }])

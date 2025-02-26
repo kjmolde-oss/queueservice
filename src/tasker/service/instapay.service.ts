@@ -17,7 +17,7 @@ import * as microtime from "microtime";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { ClientProxy } from "@nestjs/microservices";
-import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
+import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 
 @Injectable()
@@ -162,7 +162,8 @@ export class InstapayService {
     manager: EntityManager,
     transactionDetailsId: number,
     creditToWallet: Wallet,
-    creditAmount: number
+    creditAmount: number,
+    totalTransactionFee: number = 0
   ) {
     let currentBalance = Number(creditToWallet.currentBalance);
     this.logger.debug(
@@ -182,6 +183,16 @@ export class InstapayService {
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
+    if (totalTransactionFee) {
+      // create a ledger entry
+      await manager.getRepository(Ledger).insert({
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: totalTransactionFee,
+        creditDebit: 'dr',
+        dateTimeCreated: new Date()
+      });
+    }
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -298,6 +309,22 @@ export class InstapayService {
           }
         }
 
+        const transactionFeeObject = await getTransactionFee({
+          amount: amount,
+          institutionId: institutionId,
+          transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
+          transactionCode: null,
+          applicationId: null,
+          userId: null,
+          merchantId: params.merchantId || null
+        });
+
+        /*
+        transaction.totalAmount = Number(transactionFee.totalAmount);
+        transaction.feeAmount = Number(transactionFee.feeAmount);
+        transaction.creditAmount = Number(transactionFee.amount);
+        */
+
         if (amount < 0) {
           this.logger.error(
             { transactionId: thirdPartyReferenceNumber, ...params },
@@ -380,8 +407,8 @@ export class InstapayService {
           aggregatorId: aggregatorId,
           integratorReferenceNumber: thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
-          transactionAmount: amount,
-          transactionFee: transactionFee,
+          transactionAmount: transactionFeeObject.totalAmount,
+          transactionFee: transactionFeeObject.feeAmount,
           creditToWalletId: account.walletId,
           status: 1,
           remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
@@ -392,12 +419,14 @@ export class InstapayService {
         });
 
         const creditToWallet = await walletRepo.findOneBy({ id: account?.walletId });
+
         if (creditToWallet) {
           await this.creditToWalletWithLedgerEntry(
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            amount
+            transactionFeeObject.amount, // credit amount to the recipient and the fee will be debited from wallet too.
+            transactionFeeObject.feeAmount
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);

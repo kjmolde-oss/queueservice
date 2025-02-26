@@ -159,4 +159,102 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     return crypto.CryptoJS.AES.decrypt(encrypted, passphrase, { format: OpenSslFormatter }).toString(crypto.CryptoJS.enc.Utf8);
   }
 
+  export async function getTransactionFee(params: GetTransactionFeeDto): Promise<any> {
+    const {
+      applicationId,
+      institutionId,
+      transactionCodeId,
+      transactionCode,
+      merchantId
+    } = params;
+
+    const transactionFeeRepository = this.dataSource.getRepository(TransactionFee);
+    let amount = params.amount;
+    let result_object = {
+      amount: amount,
+      feeAmount: 0,
+      totalAmount: amount
+    };
+
+    if (amount <= 0) {
+      throw new Error('Invalid amount detected, fee is unassignable.');
+    }
+
+    let selections = [
+      'tf.floor as floor',
+      'tf.ceiling as ceiling',
+      'tf.feeAmount as feeAmount',
+      'tf.addOnFee as addOnFee',
+      'tf.feeType as feeType',
+      'tf.feeProcessType as feeProcessType',
+    ];
+    let qb = transactionFeeRepository.createQueryBuilder('tf')
+      .innerJoin('tf.transactionCode', 'tc')
+      .select(selections)
+      .where(
+        new Brackets((qb) => {
+          qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
+            .orWhere('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
+        })
+      )
+      .andWhere('tf.institutionId = :institutionId', { institutionId: institutionId })
+      .andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
+    if (merchantId)
+      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
+    if (applicationId)
+      qb.andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
+
+    let query = await qb.getRawOne();
+
+    if (!query) {
+      query = await transactionFeeRepository.createQueryBuilder('tf')
+        .innerJoin('tf.transactionCode', 'tc')
+        .select(selections)
+        .where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
+        .where(
+          new Brackets((qb) => {
+            qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
+              .orWhere('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
+          })
+        )
+        .andWhere('tf.institutionId = :institutionId', { institutionId: institutionId })
+        .andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount })
+        .getRawOne();
+    }
+
+    console.log({ ...query, ...params }, 'Transaction fee details fetched.', 'Helper Function');
+
+    if (!query) {
+      throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
+    }
+
+    let feeValue = query.feeAmount;
+    let totalAmount = amount;
+    let creditAmount = amount;
+
+    switch (query.feeType) {
+      case 3:
+        feeValue = (amount * feeValue / 10000); // percentage type plus addOnFee
+        feeValue += query.addOnFee;
+        break;
+      case 2:
+        feeValue = (amount * feeValue / 10000); // percentage type
+        break;
+      case 1:
+      default:
+    }
+
+    if (query.feeProcessType == 2) {
+      creditAmount -= feeValue;
+    } else {
+      totalAmount += feeValue;
+    }
+
+    return {
+      amount: creditAmount,
+      feeAmount: feeValue,
+      totalAmount: totalAmount
+    };
+  }
+
 export const SUPPORTED_CURRENCIES = [ "PHP" ];
