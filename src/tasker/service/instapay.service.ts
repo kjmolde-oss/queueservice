@@ -64,11 +64,12 @@ export class InstapayService {
 
   async processInstaPayWebhook(params) {
     let instapayTransactionLogId;
+    delete params.instapayAuth;
     // save this transaction details received for audit
     await this.dataSource.getRepository(InstaPayTransactionLogs)
       .insert({
         transactionDetails: JSON.stringify(params),
-        thirdPartyReferenceNumber: params.partyReferenceNumber,
+        thirdPartyReferenceNumber: params.referenceNumber,
         datetimeRecorded: new Date()
       }).then(result => {
         instapayTransactionLogId = result.raw[0].ID;
@@ -482,7 +483,7 @@ export class InstapayService {
         if (referenceLabel) {
           if (Number(referenceLabel.mode) !== 3) {
             await this.dataSource.getRepository(QrphReferenceLabel)
-              .update({ id: referenceLabel.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber });
+              .update({ id: referenceLabel.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber, isExpired: true });
           } else {
             /* insert an entry to mode 3 fund transfers  */
             await this.dataSource.getRepository(QRPHMode3FundTransfers)
@@ -494,6 +495,11 @@ export class InstapayService {
                 dateTimeCreated: transactionDate
               });
           }
+        }
+
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: 1, transactionId: referenceNumber });
         }
 
         await runner.commitTransaction();

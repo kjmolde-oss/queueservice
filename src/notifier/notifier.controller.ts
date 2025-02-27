@@ -22,13 +22,15 @@ export class NotificationController {
       'Received request to send Broadcast App Notification.', 
       'Queue Service - Notifier'
     );
+    const jobId = await this.notificationService.broadcastNotification(params);
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
+        jobId: jobId,
         payload: JSON.stringify(params),
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.notificationService.broadcastNotification(params);
+    return jobId;
   }
 
   @MessagePattern({ cmd: 'private-app-notification' })
@@ -38,13 +40,16 @@ export class NotificationController {
       'Received request to send Private App Notification.', 
       'Queue Service - Notifier'
     );
+    const jobId = await this.notificationService.privateNotification(params);
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
+        jobId: jobId,
         payload: JSON.stringify(params),
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.notificationService.privateNotification(params);
+
+    return jobId;
   }
 
 }

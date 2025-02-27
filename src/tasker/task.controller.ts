@@ -22,14 +22,16 @@ export class TaskController {
       'Received request to process GCash Notification.', 
       'Queue Service - GCash'
     );
+    const jobId = await this.taskService.processGCashNotification(params);
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
+        jobId: jobId,
         transactionId: params['request']['body']['merchantTransId'],
         payload: JSON.stringify(params),
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.taskService.processGCashNotification(params);
+    return jobId;
   }
 
   @MessagePattern({ cmd: 'process-dragonpay-cashin-notification' })
@@ -39,14 +41,16 @@ export class TaskController {
       'Received request to process DragonPay CashIn Notification.', 
       'Queue Service - DragonPay'
     );
+    const jobId = await this.taskService.processDragonPayCashInNotification(params);
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
+        jobId: jobId,
         transactionId: params.txnid,
         payload: JSON.stringify(params),
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.taskService.processDragonPayCashInNotification(params);
+    return jobId;
   }
 
   @MessagePattern({ cmd: 'process-dragonpay-cashout-notification' })
@@ -56,14 +60,16 @@ export class TaskController {
       'Received request to process DragonPay CashIOut Notification.', 
       'Queue Service - DragonPay'
     );
+    const jobId = await this.taskService.processDragonPayCashOutNotification(params);
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
+        jobId: jobId,
         transactionId: params.merchantTxnId,
         payload: JSON.stringify(params),
         status: 0,
         dateTimeCreated: new Date()
       });
-    return await this.taskService.processDragonPayCashOutNotification(params);
+    return jobId;
   }
 
   @MessagePattern({ cmd: 'query-pending-gcash-transactions' })

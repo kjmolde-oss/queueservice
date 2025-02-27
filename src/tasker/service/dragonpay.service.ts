@@ -265,6 +265,10 @@ export class DragonPayService {
             type: 'message',
             title: 'Fund Transfer Notification',
             text: `You have received PHP ${cr_amount} from DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            data: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
+            }
           }
         }).subscribe({
           next: () => console.log('Message sent successfully for ' + transactionId),

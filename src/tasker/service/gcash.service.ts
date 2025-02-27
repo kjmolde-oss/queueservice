@@ -79,9 +79,9 @@ export class GCashService {
       let data = JSON.stringify(payload);
       isValid = verify(
         'SHA256',
-        Buffer.from(data),
+        new Uint8Array(Buffer.from(data)),
         publicKey,
-        Buffer.from(signature, 'base64'),
+        new Uint8Array(Buffer.from(signature, 'base64')),
       );
       this.logger.debug(
         { valid: isValid },
@@ -112,7 +112,7 @@ export class GCashService {
       );
       const privateKeyRaw = parsePrivateKey(keyData, 'ssh-private');
       const privateKey = privateKeyRaw.toBuffer('pkcs8');
-      signature = sign('SHA256', Buffer.from(data), privateKey);
+      signature = sign('SHA256', new Uint8Array(Buffer.from(data)), privateKey);
     } catch (error) {
       this.logger.error(error, error.toString, 'GCash Service - Signature');
     }
@@ -163,6 +163,10 @@ export class GCashService {
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
       // sanity check, only update pendings
       if (transaction.status !== 0) {
+        /* update the service queue task here as successful since the transaction is already updated */
+        await runner.manager.getRepository(ServiceQueueTasks)
+          .update({ transactionId: transactionId }, { status: 1 });
+
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -229,6 +233,10 @@ export class GCashService {
             type: 'message',
             title: 'Fund Transfer Notification',
             text: `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            data: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
+            }
           }
         }).subscribe({
           next: () => console.log('Message sent successfully for ' + transactionId),
