@@ -17,8 +17,9 @@ import * as microtime from "microtime";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import { ClientProxy } from "@nestjs/microservices";
-import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
+import { dateFormat, getCurrentBalance, getPersonsTransactionalDetails, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
+import { Merchant } from "src/database/entities/merchant.entity";
 
 @Injectable()
 export class InstapayService {
@@ -309,22 +310,6 @@ export class InstapayService {
           }
         }
 
-        const transactionFeeObject = await getTransactionFee(this.dataSource, {
-          amount: amount,
-          institutionId: institutionId,
-          transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
-          transactionCode: null,
-          applicationId: null,
-          userId: null,
-          merchantId: params.merchantId || null
-        });
-
-        /*
-        transaction.totalAmount = Number(transactionFee.totalAmount);
-        transaction.feeAmount = Number(transactionFee.feeAmount);
-        transaction.creditAmount = Number(transactionFee.amount);
-        */
-
         if (amount < 0) {
           this.logger.error(
             { transactionId: thirdPartyReferenceNumber, ...params },
@@ -353,6 +338,7 @@ export class InstapayService {
           )
           .select([
             'w.id as walletId',
+            'p.id as personId',
             'p.personCode as personCode',
             'p.kycStatus as kycStatus',
             'u.id as userId'
@@ -376,6 +362,27 @@ export class InstapayService {
           );
           // return 0;
         }
+
+        const merchantDetails = await runner.manager.getRepository(Merchant)
+          .findOneBy({
+            personId: account.personId
+          });
+
+        const transactionFeeObject = await getTransactionFee(this.dataSource, {
+          amount: amount,
+          institutionId: institutionId,
+          transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
+          transactionCode: null,
+          applicationId: null,
+          userId: null,
+          merchantId: merchantDetails?.id || null
+        });
+
+        /*
+        transaction.totalAmount = Number(transactionFee.totalAmount);
+        transaction.feeAmount = Number(transactionFee.feeAmount);
+        transaction.creditAmount = Number(transactionFee.amount);
+        */
 
         let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
@@ -468,7 +475,7 @@ export class InstapayService {
           }
 
           // inform recipient of the transaction via webhook URL
-          await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params);
+          await this.informRecipient(merchantDetails?.cashInWebhookURL, thirdPartyReferenceNumber, params);
         }
 
         // update qr reference label - attach aggregator
@@ -536,18 +543,11 @@ export class InstapayService {
     };
   }
 
-  async informRecipient(userId: number, aggregatorReferenceNumber: string, params) {
-    const config = await this.dataSource.getRepository(UserConfig)
-      .findOneBy({
-        userId: userId,
-        key: 'CASH_IN_CALLBACK_URL',
-        status: 1
-      });
-
+  async informRecipient(cashInUrl: string, aggregatorReferenceNumber: string, params) {
     // if available
-    if (config) {
+    if (cashInUrl) {
       try {
-        let url = config.value || null;
+        let url = cashInUrl;
         if (url) {
           let payload = {
             referenceNumber: aggregatorReferenceNumber,
@@ -569,14 +569,14 @@ export class InstapayService {
           );
         } else {
           this.logger.debug(
-            { userId },
-            'User does not have acash in call back URL.',
+            { params },
+            'User does not have a cash in call back URL.',
             'Queue Service - InstaPay Webhook'
           );
         }
       } catch (error) {
         this.logger.error(
-          { userId, params },
+          { params },
           '3rd Party webhook call issue: ' + JSON.stringify(error),
           'Queue Service - InstaPay Webhook'
         );
