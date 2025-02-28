@@ -499,7 +499,7 @@ export class InstapayService {
 
         if (instapayTransactionLogId) {
           await runner.manager.getRepository(InstaPayTransactionLogs)
-            .update({ id: instapayTransactionLogId }, { status: 1, transactionId: referenceNumber });
+            .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction_details_id });
         }
 
         await runner.commitTransaction();
