@@ -70,6 +70,8 @@ export class InstapayService {
       .insert({
         transactionDetails: JSON.stringify(params),
         thirdPartyReferenceNumber: params.referenceNumber,
+        senderAccountName: params.senderAccountName,
+        senderAccountNumber: params.senderAccountNumber,
         datetimeRecorded: new Date()
       }).then(result => {
         instapayTransactionLogId = result.raw[0].ID;
