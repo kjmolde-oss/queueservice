@@ -435,8 +435,8 @@ export class InstapayService {
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            transactionFeeObject.amount, // credit amount to the recipient and the fee will be debited from wallet too.
-            transactionFeeObject.feeAmount
+            transactionFeeObject.amount
+            //transactionFeeObject.feeAmount
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
