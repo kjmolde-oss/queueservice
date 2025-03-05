@@ -2,7 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
-import { Brackets, DataSource, EntityManager, Repository } from "typeorm";
+import { Brackets, DataSource, EntityManager } from "typeorm";
 import { firstValueFrom } from "rxjs";
 import { v4 as uuid } from 'uuid';
 import { Institution } from "src/database/entities/institution.entity";
@@ -15,9 +15,8 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { Application } from "src/database/entities/application.entity";
 import * as microtime from "microtime";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
-import { UserConfig } from "src/database/entities/user.config.entity";
 import { ClientProxy } from "@nestjs/microservices";
-import { dateFormat, getCurrentBalance, getPersonsTransactionalDetails, getTransactionFee, numberFormat } from "src/utils/helper.functions";
+import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 
@@ -46,7 +45,6 @@ export class InstapayService {
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
     private readonly logger: Logger
-
   ) {
     this.INSTAPAY_FEE = parseFloat(process.env.INSTAPAY_FEE);
     this.BATCH_INSTAPAY_FEE = parseFloat(process.env.BATCH_INSTAPAY_FEE);
@@ -81,49 +79,6 @@ export class InstapayService {
     } else {
       return await this.checkTransaction(params);
     }
-
-    /*
-    let response = await firstValueFrom(
-      this.transactionClient.send(
-        { cmd: 'instapay-webhook' },
-        { ...data, instapayAuth },
-      ),
-    );
-
-    // if sms notification is required
-    let smsData = response.sms;
-    if (smsData?.mobile) {
-      this.queueClient.emit({ cmd: 'send-sms-notification' }, smsData);
-      if (smsData?.receiverMobile) {
-        smsData.mobile = smsData?.receiverMobile;
-        this.queueClient.emit({ cmd: 'send-sms-notification' }, smsData);
-      }
-    }
-
-    // if email notification is required
-    let receiptData = response?.receiptData;
-    if (receiptData && receiptData.email) {
-      let emailData = {
-        emailTo: receiptData.email,
-        subject: 'Bank Transfer Receipt',
-        template: 'BankTransferReceiptEmail',
-        context: {
-          AccountName: receiptData.accountName,
-          AccountNo: receiptData.accountNumber,
-          Amount: receiptData.amount,
-          Fee: receiptData.fee,
-          Date: receiptData.date,
-          Channel: receiptData.channel,
-          RefNo: receiptData.aggregatorReferenceNumber,
-          TraceNo: receiptData.referenceNumber,
-          Bank: receiptData?.bank,
-        },
-      };
-      this.queueClient.emit({ cmd: 'send-email-notification' }, emailData);
-    }
-    delete response?.receiptData;
-    return response;
-    */
   }
 
   async toBase36BigInt(num: bigint): Promise<string> {
@@ -545,7 +500,7 @@ export class InstapayService {
         );
       }
     }
-
+    // return whatever
     return {
       isProcessed: true,
     };
@@ -619,7 +574,7 @@ export class InstapayService {
 
         if (transaction) {
           // update to successful, not receiving so just update wallet with ledger entries
-          await transactionDetailsRepo.update({ id: transaction.id }, { status: 1 });
+          await transactionDetailsRepo.update({ id: transaction.id }, { status: 1, dateTimeStatusUpdated: new Date() });
           // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
           const debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
           if (debitFromWallet) {
@@ -627,52 +582,75 @@ export class InstapayService {
               runner.manager,
               transaction.id,
               debitFromWallet,
-              amount
+              amount,
+              transaction.transactionFee
             );
-
-            /*
+            
             let transactionDate = new Date();
             const newRecipientBalance = await getCurrentBalance(runner.manager, debitFromWallet.id);
             const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
             const peso_amount = await numberFormat(pesoAmount);
             const transfer_date = await dateFormat(transactionDate);
 
+            let account = await runner.manager.getRepository(User)
+              .createQueryBuilder('u')
+              .innerJoin('u.person', 'p')
+              .leftJoin('p.personContacts', 'pc')
+              .leftJoin('p.wallets', 'w')
+              .where('w.accountNumber = :accountNumber', { accountNumber: debitFromWallet.accountNumber })
+              .select([
+                'w.id as walletId',
+                'p.id as personId',
+                'p.personCode as personCode',
+                'p.kycStatus as kycStatus',
+                'u.id as userId'
+              ])
+              .getRawOne();
+
+            let header = await runner.manager.getRepository(TransactionHeader)
+              .findOneBy({ id: transaction.batchReferenceId });
+
             // inform recipient of the transaction via WebSockets
             this.client.emit({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
-              applicationId: referenceLabel?.applicationId || 1,
+              applicationId: header.applicationId || 1,
               message: {
                 type: 'message',
                 title: 'Fund Transfer Notification',
-                text: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                text: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
               }
             }).subscribe({
-              next: () => console.log('Message sent successfully for ' + referenceNumber),
+              next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
               error: (err) => console.error('Failed to send message', err),
             });
-            if (referenceLabel) {
+
+            if (incomingReferenceLabel) {
+              let referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
+                .findOneBy({
+                  referenceLabel: incomingReferenceLabel
+                });
               this.client.emit({ cmd: 'private-app-notification' }, {
                 personCode: account.personCode.toLowerCase(),
-                applicationId: referenceLabel.applicationId,
+                applicationId: referenceLabel.applicationId || 1,
                 message: {
                   type: 'success',
                   title: 'QRPH Payment Notification',
-                  text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                  text: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
                   data: {
-                    transactionReferenceNumber: referenceNumber,
+                    transactionReferenceNumber: transaction.transactionReferenceNumber,
                     aggregatorReferenceNumber: thirdPartyReferenceNumber,
                     qrReferenceLabel: incomingReferenceLabel
                   }
                 }
               }).subscribe({
-                next: () => console.log('Message sent successfully for ' + referenceNumber),
+                next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
                 error: (err) => console.error('Failed to send message', err),
               });
             }
 
             // inform recipient of the transaction via webhook URL
-            await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params);
-            */
+            // await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params);
+            
           }
         }
       }
@@ -687,353 +665,10 @@ export class InstapayService {
       );
       await runner.rollbackTransaction();
     }
-
-    // await this.authenticate(params['instapayAuth']);
-    // try {
-    //   let isNotifyAdmin = false;
-    //   let rawReference = params['referenceNumber'];
-    //   let date = rawReference.slice(0, 8);
-    //   let suffix = rawReference.slice(-12);
-    //   let generatedReference = '10' + date + suffix;
-    //   var smsData = {
-    //     mobile: null,
-    //     receiverMobile: null,
-    //     message: '',
-    //   };
-    //   var receiptData = {};
-
-    //   // fetch transaction data via third party reference number
-    //   const { Result: result, TransactionDetails: transaction } =
-    //     await this.databaseService.getTransactionDetails({
-    //       partyReferenceNumber: generatedReference,
-    //     });
-
-    //   this.logger.verbose('Instapay Webhook Processing: ' + result);
-    //   if (result) {
-    //     let transactionBody = JSON.parse(transaction).transactionDetails[0];
-    //     let transactionDetails =
-    //       transactionBody?.otherDetails?.transactionDetails[0];
-    //     let amount =
-    //       transactionDetails?.instapayAmount ?? transactionDetails?.amount; // fetch amount sent to instapay
-    //     let accountNumber = transactionDetails.accountNumber;
-    //     let mobileNumber = transactionDetails?.mobileNumber;
-    //     let receiverMobileNumber = transactionDetails?.receiverMobileNumber;
-    //     let message = transactionDetails?.notifyRecipient
-    //       ? transactionDetails?.messageToRecipient
-    //       : null;
-    //     let aggregatorReferenceNumber =
-    //       transactionBody.aggregatorReferenceNumber;
-    //     let transactionCode = transactionBody?.transactionCode || '20002';
-    //     let code = 'basic';
-    //     let transactionOutput = {
-    //       batchReferenceNumber: transactionBody?.batchReferenceNumber,
-    //       transactionDetails: [
-    //         {
-    //           transactionReferenceNumber:
-    //             transactionBody?.transactionReferenceNumber,
-    //           amount,
-    //         },
-    //       ],
-    //     };
-
-    //     // build receipt data
-    //     this.logger.verbose(
-    //       'Transaction Details: ' + JSON.stringify(transactionDetails),
-    //     );
-    //     const { UserDetails: user } =
-    //       await this.databaseService.getUserDetailsByThirdpartyReference({
-    //         partyReferenceNumber: generatedReference,
-    //       });
-
-    //     let email = '';
-    //     let userDetails = JSON.parse(user)?.dataList;
-    //     if (userDetails) {
-    //       this.logger.verbose('User Details: ' + JSON.stringify(userDetails));
-    //       email = userDetails[0]?.emailAddress;
-    //     }
-
-    //     let bankName = '';
-    //     const { Data: bank } = await this.databaseService.getInstitution(
-    //       transactionDetails?.institutionID,
-    //     );
-
-    //     if (bank?.Name) {
-    //       this.logger.verbose('Bank Details: ' + JSON.stringify(bank));
-    //       bankName = bank.Name;
-    //     }
-
-    //     switch (transactionCode.toLowerCase()) {
-    //       case '20007':
-    //         code = 'qr';
-    //         break;
-    //       case '110004':
-    //         code = 'QCRT';
-    //         break;
-    //       case '110002':
-    //         code = 'QP2M';
-    //         break;
-    //       case '60002':
-    //         code = 'dbc';
-    //         break;
-    //       case '40002':
-    //         code = 'ctm';
-    //         break;
-    //       case '20002-instapay':
-    //         code = 'batch';
-    //         break;
-    //       case '20002-instapay2':
-    //         code = 'bulk';
-    //         break;
-    //       case '70002':
-    //         code = 'remittance';
-    //         break;
-    //       case '120002':
-    //         code = 'payme';
-    //         break;
-    //       case '130001':
-    //         code = 'crypto';
-    //         break;
-    //     }
-
-    //     if (amount == parseFloat(params['amount'])) {
-    //       let status = 0;
-    //       if (params['status'] == 'ACTC') {
-    //         status = 1;
-    //         await this.successTransaction(
-    //           aggregatorReferenceNumber,
-    //           generatedReference,
-    //           code,
-    //         );
-
-    //         // TODO: check if p2m
-    //         params['accountNumber'] = accountNumber;
-    //         params['referenceNumber'] = generatedReference;
-    //         let ctmPayload = { ...params, transactionOutput, type: 'QP2M' };
-    //         let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
-    //         try {
-    //           const ctmResponse = await firstValueFrom(
-    //             this.httpService.post(url, JSON.stringify(ctmPayload), {
-    //               headers: this.AUTH_HEADER,
-    //             }),
-    //           );
-    //           console.log('Success ctm webhook call: ', ctmResponse);
-    //         } catch (error) {
-    //           console.log('Webhook call issue ctm: ', error);
-    //         }
-
-    //         // process successful transaction notification
-    //         smsData.message = `Your bank transfer transaction with reference number ${generatedReference} has been processed successfully.`;
-
-    //         // append success message if present
-    //         if (message) {
-    //           smsData.message += ` Message: ${message}`;
-    //         }
-
-    //         if (code != 'bulk') {
-    //           receiptData = {
-    //             email,
-    //             accountName: transactionDetails?.accountName,
-    //             accountNumber: accountNumber,
-    //             amount: amount,
-    //             fee: transactionBody?.transactionFee ?? transactionDetails?.fee,
-    //             date: params?.date,
-    //             channel: 'INSTAPAY',
-    //             referenceNumber: generatedReference,
-    //             aggregatorReferenceNumber,
-    //             bank: bankName,
-    //           };
-    //         }
-
-    //         this.logger.verbose('Receipt Data: ' + JSON.stringify(receiptData));
-    //       } else if (params['status'] == 'RJCT') {
-    //         status = 2;
-    //         await this.reverseTransaction(
-    //           aggregatorReferenceNumber,
-    //           generatedReference,
-    //           code,
-    //         );
-
-    //         // process failed transaction notification
-    //         smsData.message = `Sorry, your bank transfer transaction with reference number ${generatedReference} cannot be processed. Please try again later.`;
-    //       } else {
-    //         status = 3;
-    //         // TODO: actually notify admin
-    //         isNotifyAdmin = true;
-    //         await this.manualCheckingTransaction(
-    //           aggregatorReferenceNumber,
-    //           generatedReference,
-    //         );
-    //       }
-
-    //       if (code == 'bulk') {
-    //         try {
-    //           let url = this.BRANKAS_URL;
-    //           let payload = {
-    //             referenceNumber: aggregatorReferenceNumber,
-    //             status,
-    //             errorCode: params?.errorCode ?? '',
-    //             amount,
-    //             referenceLabel: params?.referenceLabel || '',
-    //           };
-    //           const brankasResponse = await firstValueFrom(
-    //             this.httpService.post(url, JSON.stringify(payload), {
-    //               headers: { 'content-type': 'application/json' },
-    //             }),
-    //           );
-
-    //           console.log('Success webhook call: ', brankasResponse);
-    //         } catch (error) {
-    //           console.log('Webhook call issue: ', error);
-    //         }
-    //       }
-
-    //       // fetch transaction creator
-    //       const { CreatedBy: user } =
-    //         await this.databaseService.getTransactionCreator({
-    //           referenceNumber: generatedReference,
-    //         });
-
-    //       // fetch user config
-    //       const { DataList: userConfigData, Result: result } =
-    //         await this.personDatabaseService.getUserConfig({
-    //           userCode: user,
-    //         });
-
-    //       // if available
-    //       if (result) {
-    //         try {
-    //           let userConfig = JSON.parse(userConfigData)?.dataList?.[0];
-    //           let userConfigDetails = userConfig?.configDetails;
-    //           let urlObject = userConfigDetails.find(
-    //             (item) => item.key === 'CASH_OUT_CALLBACK_URL',
-    //           );
-    //           let url = urlObject?.value || null;
-
-    //           if (url) {
-    //             let payload = {
-    //               referenceNumber: aggregatorReferenceNumber,
-    //               status,
-    //               errorCode: params?.errorCode ?? '',
-    //               amount,
-    //               referenceLabel: params?.referenceLabel || '',
-    //             };
-    //             const thirdPartyResponse = await firstValueFrom(
-    //               this.httpService.post(url, JSON.stringify(payload), {
-    //                 headers: { 'content-type': 'application/json' },
-    //               }),
-    //             );
-
-    //             this.logger.verbose(
-    //               '3rd Party success webhook call: ' +
-    //                 JSON.stringify(thirdPartyResponse),
-    //             );
-    //           } else {
-    //             this.logger.verbose('No callback URL found: ' + user);
-    //           }
-    //         } catch (error) {
-    //           this.logger.verbose(
-    //             '3rd Party webhook call issue: ' + JSON.stringify(error),
-    //           );
-    //         }
-    //       }
-
-    //       // add separate callback to receiver for on-us transactions
-    //       let bic = params?.referenceNumber.slice(8, 19);
-    //       if (bic === 'TRXPPHM2XXX') {
-    //         // fetch transaction receiver
-    //         const { UserCode: user } =
-    //           await this.databaseService.getUserByAccountNumber(accountNumber);
-
-    //         // fetch user config
-    //         const { DataList: userConfigData, Result: configResult } =
-    //           await this.personDatabaseService.getUserConfig({
-    //             userCode: user,
-    //           });
-
-    //         // if available
-    //         if (configResult) {
-    //           try {
-    //             let userConfig = JSON.parse(userConfigData)?.dataList?.[0];
-    //             let userConfigDetails = userConfig?.configDetails;
-    //             let urlObject = userConfigDetails.find(
-    //               (item) => item.key === 'CASH_IN_CALLBACK_URL',
-    //             );
-    //             let url = urlObject?.value || null;
-
-    //             if (url) {
-    //               let payload = {
-    //                 referenceNumber: aggregatorReferenceNumber,
-    //                 status,
-    //                 errorCode: params?.errorCode ?? '',
-    //                 amount,
-    //                 referenceLabel: params?.referenceLabel || '',
-    //               };
-    //               const thirdPartyResponse = await firstValueFrom(
-    //                 this.httpService.post(url, JSON.stringify(payload), {
-    //                   headers: { 'content-type': 'application/json' },
-    //                 }),
-    //               );
-
-    //               this.logger.verbose(
-    //                 '3rd Party success webhook call: ' +
-    //                   JSON.stringify(thirdPartyResponse),
-    //               );
-    //             } else {
-    //               this.logger.verbose('No callback URL found: ' + user);
-    //             }
-    //           } catch (error) {
-    //             this.logger.verbose(
-    //               '3rd Party webhook call issue: ' + JSON.stringify(error),
-    //             );
-    //           }
-    //         }
-    //       }
-    //     }
-
-    //     // only set mobile number if everything is processed without issues
-    //     if (!isNotifyAdmin) {
-    //       smsData.mobile = mobileNumber;
-
-    //       if (params['status'] == 'ACTC') {
-    //         smsData.receiverMobile = receiverMobileNumber;
-    //       }
-    //     }
-
-    //     // save inquiry data
-    //     delete params.instapayAuth;
-    //     delete params.isReceiving;
-    //     await this.saveInquiry(generatedReference, 200, params);
-
-    //     // finish webhook rechecking
-    //     await this.databaseService.updatePendingWebhook({
-    //       referenceNumber: rawReference,
-    //     });
-    //   } else {
-    //     if (!params?.isRecheck) {
-    //       // save for rechecking
-    //       this.logger.verbose(`Saving webhook: ${params?.referenceNumber}`);
-    //       const { Result: result } =
-    //         await this.databaseService.insertPendingWebhook({
-    //           ...params,
-    //           isRecheck: true,
-    //         });
-
-    //       if (!result) {
-    //         this.logger.error(
-    //           `Error saving webhook: ${params?.referenceNumber} - ${result}`,
-    //         );
-    //       }
-    //     }
-    //   }
-    // } catch (error) {
-    //   console.log(error);
-    // }
-
-    // return {
-    //   isProcessed: true,
-    //   sms: smsData,
-    //   receiptData,
-    // };
+    // return whatever
+    return {
+      isProcessed: true,
+    };
   }
 
 }
