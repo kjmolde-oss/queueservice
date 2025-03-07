@@ -419,7 +419,7 @@ export class InstapayService {
               message: {
                 type: 'success',
                 title: 'QRPH Payment Notification',
-                text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                 data: {
                   transactionReferenceNumber: referenceNumber,
                   aggregatorReferenceNumber: thirdPartyReferenceNumber,
@@ -635,7 +635,7 @@ export class InstapayService {
                 message: {
                   type: 'success',
                   title: 'QRPH Payment Notification',
-                  text: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+                  text: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                   data: {
                     transactionReferenceNumber: transaction.transactionReferenceNumber,
                     aggregatorReferenceNumber: thirdPartyReferenceNumber,
