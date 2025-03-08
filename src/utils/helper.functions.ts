@@ -6,10 +6,15 @@ import axios from 'axios';
 import * as XLSX from 'xlsx';
 import { GetTransactionFeeDto } from './dto/get-transaction-fee.dto';
 import { TransactionFee } from 'src/database/entities/transaction.fee.entity';
-import { Brackets, EntityManager } from 'typeorm';
+import { Brackets, DataSource, EntityManager } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Wallet } from 'src/database/entities/wallet.entity';
 import * as crypto from "node-cryptojs-aes";
+import { readFileSync } from "fs";
+import { resolve } from "path";
+import { parsePrivateKey } from 'sshpk';
+import { sign } from "crypto";
+import * as moment from "moment";
 
 
 type WorksheetData = Record<string, any>[];
@@ -98,6 +103,25 @@ export async function dateFormat(date: Date): Promise<string> {
   }).replace(',', '');
 }
 
+export function getInstaPayAuthToken() {
+  let date = moment().format('YYYYMMDD');
+  let passphrase = 'INSTAPAY' + date;
+  let token = null;
+  try {
+    const keyData = readFileSync(
+      resolve(process.env.INSTAPAY_PRIVATE_KEY_PATH),
+    ).toString();
+    const privateKeyRaw = parsePrivateKey(keyData, 'ssh-private');
+    const privateKey = privateKeyRaw.toBuffer('pkcs8');
+
+    token = sign('SHA256', new Uint8Array(Buffer.from(passphrase)), privateKey);
+  } catch (error) {
+    console.log("=========", error);
+  }
+  console.log("---------------------",token, process.env.INSTAPAY_PRIVATE_KEY_PATH)
+  return token.toString('base64');
+}
+
 export async function getPersonsTransactionalDetails(manager: EntityManager, account: string) {
     /* account may be a primary email, mobile number, wallet code or account number  */
     return await manager.getRepository(User)
@@ -159,7 +183,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     return crypto.CryptoJS.AES.decrypt(encrypted, passphrase, { format: OpenSslFormatter }).toString(crypto.CryptoJS.enc.Utf8);
   }
 
-  export async function getTransactionFee(dataSource, params: GetTransactionFeeDto): Promise<any> {
+  export async function getTransactionFee(dataSource: EntityManager, params: GetTransactionFeeDto): Promise<any> {
     const {
       applicationId,
       institutionId,

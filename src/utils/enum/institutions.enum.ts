@@ -7,3 +7,6 @@ export enum InstitutionsList {
   DRAGONPAY_CASHIN_WEB = 36833,
   INSTAPAY_FUNDTRANSFER = 36714
 }
+
+export const TPAY_BIC = "TRXPPHM2XXX";
+export const TPAY_INSTITUTION_ID = 36714;

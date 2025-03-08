@@ -11,8 +11,6 @@ import { Brackets, DataSource, LessThanOrEqual } from "typeorm";
 import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
-import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.breakdown.entity";
-import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { Aggregator } from "src/database/entities/aggregator.entity";
 import * as moment from 'moment';
