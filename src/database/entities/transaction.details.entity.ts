@@ -15,6 +15,7 @@ import { Ledger } from "./ledger.entity";
 import { Institution } from "./institution.entity";
 import { Aggregator } from "./aggregator.entity";
 import { InstaPayTransactionLogs } from "./instapay.transaction.logs.entity";
+import { BulkDisbursementItems } from "./bulk.disbursement.item.entity";
 
 @Index("PK_TransactionDetails", ["id"], { unique: true })
 @Entity("TransactionDetails", { schema: "dbo" })
@@ -82,6 +83,10 @@ export class TransactionDetails {
 
   @OneToOne(() => InstaPayTransactionLogs, (itp) => itp.transaction)
   instapay: InstaPayTransactionLogs;
+
+  @OneToOne(() => BulkDisbursementItems, (bdi) => bdi.transactionDetails)
+  @JoinColumn([{ name: "TransactionReferenceNumber", referencedColumnName: "transactionReferenceNumber" }])
+  bulkDisbursementItem: BulkDisbursementItems;
 
   @OneToMany(
     () => TransactionDetailBillsPayment,
