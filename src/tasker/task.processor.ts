@@ -7,6 +7,7 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
   TEST_QUEUE 
@@ -17,6 +18,7 @@ import { GCashService } from "./service/gcash.service";
 import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
+import { UnionbankService } from "./service/unionbank.service";
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
@@ -26,6 +28,7 @@ export class TaskProcessor {
     private readonly dragonPayService: DragonPayService,
     private readonly instaPayService: InstapayService,
     private readonly transactionService: TransactionService,
+    private readonly unionbankService: UnionbankService,
     private readonly logger: Logger,
   ) { }
 
@@ -225,6 +228,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with processing of Bulk Disbursement: " + error.message,
         'Queue Service - Bulk Disbursement'
+      );
+    }
+    return true;
+  }
+
+  @Process(QUERY_PENDING_UNIONBANK_TRANSACTIONS)
+  public async queryPendingUnionbankTransactions(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Pending Unionbank Transactions',
+      'Queue Service - Unionbank (pending txns)'
+    );
+    try {
+      return this.unionbankService.queryPendingTransactions(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of Unionbank pending transactions: " + error.message,
+        'Queue Service - Unionbank (pending txns)'
       );
     }
     return true;

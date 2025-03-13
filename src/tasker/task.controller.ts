@@ -101,6 +101,7 @@ export class TaskController {
     );
     return await this.taskService.processInstaPayWebhook(params);
   }
+
   @MessagePattern({ cmd: 'process-bulk-disbursement' })
   async processBulkDisbursement(params): Promise<string> {
     this.logger.debug(
@@ -109,6 +110,16 @@ export class TaskController {
       'Queue Service - Bulk Disbursement'
     );
     return await this.taskService.processBulkDisbursement(params);
+  }
+
+  @MessagePattern({ cmd: 'query-pending-unionbank-transactions' })
+  async queryPendingUnionbankTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process pending Unionbank Transactions.', 
+      'Queue Service - Unionbank (pending txns)'
+    );
+    return await this.taskService.queryPendingUnionbankTransactions(params);
   }
 
   @EventPattern({ cmd: 'health' })

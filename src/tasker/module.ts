@@ -11,6 +11,7 @@ import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { UnionbankService } from "./service/unionbank.service";
 
 @Module({
   imports: [
@@ -36,7 +37,8 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
     GCashService,
     DragonPayService,
     InstapayService,
-    TransactionService
+    TransactionService,
+    UnionbankService
   ],
   exports: [
     TaskService
