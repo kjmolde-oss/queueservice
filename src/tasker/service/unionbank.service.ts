@@ -2,12 +2,9 @@ import { HttpService } from "@nestjs/axios";
 import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
-import { Brackets, DataSource, EntityManager, LessThanOrEqual } from "typeorm";
+import { DataSource, EntityManager, LessThanOrEqual } from "typeorm";
 import { firstValueFrom } from "rxjs";
 import { v4 as uuid } from "uuid";
-import { Institution } from "src/database/entities/institution.entity";
-import { QrphReferenceLabel } from "src/database/entities/qrph.reference.label.entity";
-import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { User } from "src/database/entities/user.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
@@ -19,7 +16,6 @@ import { ClientProxy, RpcException } from "@nestjs/microservices";
 import {
   dateFormat,
   getCurrentBalance,
-  getTransactionFee,
   numberFormat,
 } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
@@ -42,7 +38,6 @@ export class UnionbankService {
   private PASSWORD;
   private banks;
   private tokenData;
-  private routes;
 
   constructor(
     @InjectDataSource()
@@ -418,6 +413,7 @@ export class UnionbankService {
     }
   }
 
+  // TODO: migrate to helper functions
   async failedTransaction(transactionId, responsePayloadFromAggregator) {
     await this.dataSource.getRepository(TransactionDetails).update(
       { id: transactionId },
