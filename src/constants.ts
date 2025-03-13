@@ -21,5 +21,6 @@ export const QUERY_PENDING_GCASH_TRANSACTIONS = 'QueryPendingGCashTransactions';
 export const RUN_MONTHLY_ACCOUNTING_CYCLE = 'RunMonthlyAccountingCycle';
 export const PROCESS_INSTAPAY_WEBHOOK = 'ProcessInstaPayWebhook';
 export const PROCESS_BULK_DISBURSEMENT = 'ProcessBulkDisbursement';
+export const QUERY_PENDING_UNIONBANK_TRANSACTIONS = 'QueryPendingUnionbankTransactions';
 
 export const TEST_QUEUE = 'TestQueue';
