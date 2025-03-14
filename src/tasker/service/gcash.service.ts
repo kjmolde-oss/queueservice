@@ -247,10 +247,11 @@ export class GCashService {
       // inform recipient of the transaction via webhook URL
       await this.informRecipient(merchantDetails?.cashInWebhookURL, {
         referenceNumber: transaction.transactionReferenceNumber,
+        aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+        referenceLabel: 'GCASH',
         status: 1,
         errorCode: '',
         amount: cr_amount,
-        referenceLabel: transaction.aggregatorReferenceNumber,
       });
 
       this.logger.debug(
