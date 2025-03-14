@@ -122,7 +122,7 @@ export class InstapayService {
     transactionDetailsId: number,
     creditToWallet: Wallet,
     creditAmount: number,
-    totalTransactionFee: number = 0
+    totalTransactionFee?: number
   ) {
     let currentBalance = Number(creditToWallet.currentBalance);
     this.logger.debug(
@@ -391,7 +391,6 @@ export class InstapayService {
             transaction_details_id,
             creditToWallet,
             transactionFeeObject.amount
-            //transactionFeeObject.feeAmount
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
