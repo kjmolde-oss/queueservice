@@ -433,11 +433,12 @@ export class InstapayService {
 
           // inform recipient of the transaction via webhook URL
           await this.informRecipient(merchantDetails?.cashInWebhookURL, {
-            referenceNumber: thirdPartyReferenceNumber,
+            transactionReferenceNumber: referenceNumber,
+            aggregatorReferenceNumber: thirdPartyReferenceNumber,
+            qrReferenceLabel: params.referenceLabel || '',
             status: 1,
             errorCode: params?.errorCode ?? '',
-            amount: parseFloat(params['amount']),
-            referenceLabel: params?.referenceLabel || '',
+            amount: parseFloat(params['amount'])
           });
         }
 
@@ -655,22 +656,24 @@ export class InstapayService {
             }
             // inform recipient of the transaction via webhook URL
             await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
-              referenceNumber: thirdPartyReferenceNumber,
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
               status: 1,
               errorCode: params?.errorCode ?? '',
-              amount: parseFloat(params['amount']),
-              referenceLabel: params?.referenceLabel || '',
+              amount: parseFloat(params['amount'])
             });
           }
         } else {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL
             await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
-              referenceNumber: thirdPartyReferenceNumber,
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
               status: -1,
               errorCode: params?.errorCode ?? '',
               amount: parseFloat(params['amount']),
-              referenceLabel: params?.referenceLabel || '',
             });
           }
         }
