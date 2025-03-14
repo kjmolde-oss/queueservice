@@ -516,6 +516,11 @@ export class InstapayService {
     // if available
     if (webhookUrl) {
       try {
+        this.logger.debug(
+          { payload },
+          `3rd Party webhook call to ${webhookUrl}`,
+          'Queue Service - InstaPay Webhook'
+        );
         const thirdPartyResponse = await firstValueFrom(
           this.httpService.post(webhookUrl, JSON.stringify(payload), {
             headers: { 'content-type': 'application/json' },
@@ -523,14 +528,14 @@ export class InstapayService {
         );
         this.logger.debug(
           { thirdPartyResponse },
-          '3rd Party success webhook call: ' + JSON.stringify(thirdPartyResponse),
+          '3rd Party success webhook call.',
           'Queue Service - InstaPay Webhook'
         );
 
       } catch (error) {
         this.logger.error(
           { payload },
-          '3rd Party webhook call issue: ' + JSON.stringify(error),
+          '3rd Party webhook call issue: ' + error.message,
           'Queue Service - InstaPay Webhook'
         );
       }

@@ -21,6 +21,7 @@ import { UserConfig } from "src/database/entities/user.config.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
+import { Merchant } from "src/database/entities/merchant.entity";
 
 @Injectable()
 export class GCashService {
@@ -221,6 +222,7 @@ export class GCashService {
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
+      const merchantDetails = await runner.manager.getRepository(Merchant).findOneBy({ personId: creditToWallet.personId });
 
       if (person_object) {
         // inform recipient of the transaction update
@@ -241,6 +243,15 @@ export class GCashService {
           error: (err) => console.error('Failed to send message', err),
         });
       }
+
+      // inform recipient of the transaction via webhook URL
+      await this.informRecipient(merchantDetails?.cashInWebhookURL, {
+        referenceNumber: transaction.transactionReferenceNumber,
+        status: 1,
+        errorCode: '',
+        amount: cr_amount,
+        referenceLabel: transaction.aggregatorReferenceNumber,
+      });
 
       this.logger.debug(
         { transactionId: transactionId },
@@ -282,6 +293,42 @@ export class GCashService {
       { transactionReferenceNumber: transactionId },
       { status: -1 }
     );
+  }
+
+  async informRecipient(webhookUrl: string, payload: any) {
+    // if available
+    if (webhookUrl) {
+      try {
+        this.logger.debug(
+          { payload },
+          `3rd Party webhook call to ${webhookUrl}`,
+          'Queue Service - GCash Webhook'
+        );
+        const thirdPartyResponse = await firstValueFrom(
+          this.httpService.post(webhookUrl, JSON.stringify(payload), {
+            headers: { 'content-type': 'application/json' },
+          }),
+        );
+        this.logger.debug(
+          { thirdPartyResponse },
+          '3rd Party success webhook call.',
+          'Queue Service - GCash Webhook'
+        );
+
+      } catch (error) {
+        this.logger.error(
+          { payload },
+          '3rd Party webhook call issue: ' + error.message,
+          'Queue Service - GCash Webhook'
+        );
+      }
+    } else {
+      this.logger.debug(
+        { payload },
+        'User does not have a cash in call back URL.',
+        'Queue Service - GCash Webhook'
+      );
+    }
   }
 
   async queryPendingTransactions(params) {
