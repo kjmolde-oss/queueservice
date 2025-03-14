@@ -77,7 +77,7 @@ export class InstapayService {
     if (params['isReceiving']) {
       return await this.receiveCreditTransfer(params, instapayTransactionLogId);
     } else {
-      return await this.checkTransaction(params);
+      return await this.checkTransaction(params, instapayTransactionLogId);
     }
   }
 
@@ -159,7 +159,7 @@ export class InstapayService {
     transactionDetailsId: number,
     debitFromWallet: Wallet,
     debitAmount: number,
-    totalTransactionFee: number = 0
+    totalTransactionFee?: number
   ) {
     let currentBalance = Number(debitFromWallet.currentBalance);
     let total_debit = Number(debitAmount);
@@ -548,7 +548,7 @@ export class InstapayService {
     }
   }
 
-  async checkTransaction(params) {
+  async checkTransaction(params, instapayTransactionLogId) {
 
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -676,6 +676,11 @@ export class InstapayService {
               amount: parseFloat(params['amount']),
             });
           }
+        }
+
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction.id.toString() });
         }
       }
 
