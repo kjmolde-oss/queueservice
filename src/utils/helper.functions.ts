@@ -276,9 +276,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     }
 
     return {
-      amount: creditAmount,
-      feeAmount: feeValue,
-      totalAmount: totalAmount
+      amount:  Math.round(creditAmount),
+      feeAmount: Math.round(feeValue),
+      totalAmount: Math.round(totalAmount)
     };
   }
 

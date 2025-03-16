@@ -235,7 +235,7 @@ export class InstapayService {
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
     const pesoAmount = params['amount'];
-    const amount = parseFloat(pesoAmount) * 100; // convert the value to cents
+    const amount = Math.round(parseFloat(pesoAmount) * 100); // convert the value to cents
     const thirdPartyReferenceNumber = params['referenceNumber'];
     const transactionType = params['type'];
     const incomingReferenceLabel = params.referenceLabel ?? null;
