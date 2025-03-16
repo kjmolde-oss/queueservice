@@ -121,8 +121,7 @@ export class InstapayService {
     manager: EntityManager,
     transactionDetailsId: number,
     creditToWallet: Wallet,
-    creditAmount: number,
-    totalTransactionFee?: number
+    creditAmount: number
   ) {
     let currentBalance = Number(creditToWallet.currentBalance);
     this.logger.debug(
@@ -142,6 +141,7 @@ export class InstapayService {
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
+    /*
     if (totalTransactionFee) {
       this.logger.debug(
         { currentBalance, creditAmount },
@@ -157,6 +157,7 @@ export class InstapayService {
         dateTimeCreated: new Date()
       });
     }
+    */
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -400,8 +401,7 @@ export class InstapayService {
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            transactionFeeObject.amount,
-            null
+            transactionFeeObject.amount
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
