@@ -127,7 +127,7 @@ export class InstapayService {
     let currentBalance = Number(creditToWallet.currentBalance);
     this.logger.debug(
       { currentBalance, creditAmount },
-      'Crediting to wallet: ' + creditToWallet.accountNumber,
+      'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
       'TraxionPay Service'
     );
     await manager.getRepository(Wallet).update(
@@ -143,6 +143,11 @@ export class InstapayService {
       dateTimeCreated: new Date()
     });
     if (totalTransactionFee) {
+      this.logger.debug(
+        { currentBalance, creditAmount },
+        'Debiting transaction fee from wallet (creditToWallet): ' + creditToWallet.accountNumber,
+        'TraxionPay Service'
+      );
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
@@ -165,6 +170,11 @@ export class InstapayService {
     let total_debit = Number(debitAmount);
     if (totalTransactionFee) {
       total_debit += Number(totalTransactionFee);
+      this.logger.debug(
+        { currentBalance, total_debit },
+        'Debiting transaction fee from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
+        'TraxionPay Service'
+      );
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
@@ -183,7 +193,7 @@ export class InstapayService {
     }
     this.logger.debug(
       { currentBalance, total_debit },
-      'Debiting from wallet: ' + debitFromWallet.accountNumber,
+      'Debiting debit amount from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
       'TraxionPay Service'
     );
     await manager.getRepository(Wallet).update(
@@ -390,7 +400,8 @@ export class InstapayService {
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            transactionFeeObject.amount
+            transactionFeeObject.amount,
+            null
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
