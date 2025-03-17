@@ -383,8 +383,8 @@ export class InstapayService {
           aggregatorId: aggregatorId,
           integratorReferenceNumber: thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
-          transactionAmount: transactionFeeObject.totalAmount,
-          transactionFee: transactionFeeObject.feeAmount,
+          transactionAmount: Math.round(transactionFeeObject.totalAmount),
+          transactionFee: Math.round(transactionFeeObject.feeAmount),
           creditToWalletId: account.walletId,
           status: 1,
           remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
@@ -488,7 +488,7 @@ export class InstapayService {
       }
     } catch (error) {
       this.logger.error(
-        { ...params },
+        { ...params, ...error },
         'An error occurred while processing InstaPay Webhook. ' + error.message,
         'Queue Service - InstaPay Webhook'
       );
@@ -511,7 +511,7 @@ export class InstapayService {
         );
       } catch (error) {
         this.logger.error(
-          { params },
+          { ...params, ...error },
           'Webhook call issue with ctm core: ' + error.message,
           'Queue Service - InstaPay Webhook'
         );
@@ -545,14 +545,14 @@ export class InstapayService {
 
       } catch (error) {
         this.logger.error(
-          { payload },
+          { ...payload, ...error },
           '3rd Party webhook call issue: ' + error.message,
           'Queue Service - InstaPay Webhook'
         );
       }
     } else {
       this.logger.debug(
-        { payload },
+        { ...payload },
         'User does not have a cash in call back URL.',
         'Queue Service - InstaPay Webhook'
       );
