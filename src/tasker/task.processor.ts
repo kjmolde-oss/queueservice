@@ -10,7 +10,8 @@ import {
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
-  TEST_QUEUE 
+  TEST_QUEUE, 
+  TRIGGER_INSTAPAY_WEBHOOK
 } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
@@ -206,6 +207,27 @@ export class TaskProcessor {
       this.logger.error(
         job,
         "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+    }
+    return true;
+  }
+
+  @Process(TRIGGER_INSTAPAY_WEBHOOK)
+  public async triggerInstaPayWebhook(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of InstaPay Webhook Trigger',
+      'Queue Service - InstaPay Webhook'
+    );
+    try {
+      return this.instaPayService.triggerInstaPayWebhook(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with triggering of existing InstaPay Webhook: " + error.message,
         'Queue Service - InstaPay Webhook'
       );
     }

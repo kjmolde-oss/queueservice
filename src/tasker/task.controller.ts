@@ -102,6 +102,16 @@ export class TaskController {
     return await this.taskService.processInstaPayWebhook(params);
   }
 
+  @MessagePattern({ cmd: 'trigger-instapay-webhook' })
+  async triggerInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to trigger an existing InstaPay Webhooks.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    return await this.taskService.triggerInstaPayWebhook(params);
+  }
+
   @MessagePattern({ cmd: 'process-bulk-disbursement' })
   async processBulkDisbursement(params): Promise<string> {
     this.logger.debug(

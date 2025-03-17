@@ -20,6 +20,7 @@ export const PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION = 'ProcessDragonPayCashOutNo
 export const QUERY_PENDING_GCASH_TRANSACTIONS = 'QueryPendingGCashTransactions';
 export const RUN_MONTHLY_ACCOUNTING_CYCLE = 'RunMonthlyAccountingCycle';
 export const PROCESS_INSTAPAY_WEBHOOK = 'ProcessInstaPayWebhook';
+export const TRIGGER_INSTAPAY_WEBHOOK = 'TriggerInstaPayWebhook';
 export const PROCESS_BULK_DISBURSEMENT = 'ProcessBulkDisbursement';
 export const QUERY_PENDING_UNIONBANK_TRANSACTIONS = 'QueryPendingUnionbankTransactions';
 

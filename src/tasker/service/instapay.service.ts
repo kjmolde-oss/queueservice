@@ -80,6 +80,23 @@ export class InstapayService {
       return await this.checkTransaction(params, instapayTransactionLogId);
     }
   }
+  
+  async triggerInstaPayWebhook(params) {
+    // save this transaction details received for audit
+    const webhook = await this.dataSource.getRepository(InstaPayTransactionLogs)
+      .findOneBy({
+        id: params.id
+      });
+    if (webhook && webhook.status != 1) {
+      return await this.reprocessWebhook(webhook);
+    }
+    this.logger.error(
+      { ...params, ...webhook },
+      'Webhook not found.',
+      'Queue Service - InstaPay Webhook'
+    );
+    return 0;
+  }
 
   async toBase36BigInt(num: bigint): Promise<string> {
     if (num === 0n) return "0";
@@ -91,6 +108,15 @@ export class InstapayService {
       num = num / 36n;
     }
     return result;
+  }
+
+  async reprocessWebhook(webhook: InstaPayTransactionLogs) {
+    let params = JSON.parse(webhook.transactionDetails);
+    if (params['isReceiving']) {
+      return await this.receiveCreditTransfer(params, webhook.id);
+    } else {
+      return await this.checkTransaction(params, webhook.id);
+    }
   }
 
   async generateTransactionReferenceNumber(applicationId: number): Promise<string> {
@@ -124,20 +150,21 @@ export class InstapayService {
     creditAmount: number
   ) {
     let currentBalance = Number(creditToWallet.currentBalance);
+    const credit_amount = Math.round(creditAmount);
     this.logger.debug(
-      { currentBalance, creditAmount },
+      { currentBalance, credit_amount },
       'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
       'TraxionPay Service'
     );
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
-      { currentBalance: (currentBalance + creditAmount) }
+      { currentBalance: (currentBalance + credit_amount) }
     );
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
-      amount: creditAmount,
+      amount: credit_amount,
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });

@@ -85,6 +85,16 @@ export class TaskService {
     return ''+job.id || '';
   }
 
+  public async triggerInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Triggerring of existing InstaPay Webhook pushed to Queue.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params);
+    return ''+job.id || '';
+  }
+
   public async processBulkDisbursement(params): Promise<string> {
     this.logger.debug(
       params, 
