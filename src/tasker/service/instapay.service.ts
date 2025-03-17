@@ -516,7 +516,7 @@ export class InstapayService {
     } catch (error) {
       this.logger.error(
         { ...params, ...error },
-        'An error occurred while processing InstaPay Webhook. ' + error.message,
+        `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - InstaPay Webhook'
       );
       await runner.rollbackTransaction();
