@@ -491,7 +491,7 @@ export class InstapayService {
               .insert({
                 referenceLabelId: referenceLabel.id,
                 referenceNumber: thirdPartyReferenceNumber,
-                amount: amount,
+                amount: Math.round(amount),
                 type: 'cr',
                 dateTimeCreated: transactionDate
               });

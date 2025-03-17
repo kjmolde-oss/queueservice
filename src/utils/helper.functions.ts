@@ -193,7 +193,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     } = params;
 
     const transactionFeeRepository = dataSource.getRepository(TransactionFee);
-    let amount = Number(params.amount);
+    let amount = Math.round(params.amount);
     let result_object = {
       amount: amount,
       feeAmount: 0,
@@ -253,14 +253,14 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
     }
 
-    let feeValue = Number(query.feeAmount);
-    let totalAmount = Number(amount);
-    let creditAmount = Number(amount);
+    let feeValue = Math.round(query.feeAmount);
+    let totalAmount = Math.round(amount);
+    let creditAmount = Math.round(amount);
 
     switch (query.feeType) {
       case 3:
         feeValue = Math.round(amount * feeValue / 10000); // percentage type plus addOnFee
-        feeValue += Number(query.addOnFee);
+        feeValue += Math.round(query.addOnFee);
         break;
       case 2:
         feeValue = Math.round(amount * feeValue / 10000); // percentage type
@@ -270,9 +270,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     }
 
     if (query.feeProcessType == 2) {
-      creditAmount -= Number(feeValue);
+      creditAmount -= Math.round(feeValue);
     } else {
-      totalAmount += Number(feeValue);
+      totalAmount += Math.round(feeValue);
     }
 
     return {
