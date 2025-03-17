@@ -365,7 +365,7 @@ export class InstapayService {
           });
 
         const transactionFeeObject = await getTransactionFee(runner.manager, {
-          amount: amount,
+          amount: Math.round(amount),
           institutionId: institutionId,
           transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
           transactionCode: null,
@@ -428,7 +428,7 @@ export class InstapayService {
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            transactionFeeObject.amount
+            Math.round(transactionFeeObject.amount)
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);

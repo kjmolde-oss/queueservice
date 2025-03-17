@@ -189,11 +189,12 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       institutionId,
       transactionCodeId,
       transactionCode,
-      merchantId
+      merchantId,
+      amount
     } = params;
 
     const transactionFeeRepository = dataSource.getRepository(TransactionFee);
-    let amount = Math.round(params.amount);
+    // let amount = Math.round(params.amount);
     let result_object = {
       amount: amount,
       feeAmount: 0,

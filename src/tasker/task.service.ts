@@ -10,7 +10,8 @@ import {
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
-  TEST_QUEUE 
+  TEST_QUEUE, 
+  TRIGGER_INSTAPAY_WEBHOOK
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
@@ -91,7 +92,7 @@ export class TaskService {
       'Triggerring of existing InstaPay Webhook pushed to Queue.', 
       'Queue Service - InstaPay Webhook'
     );
-    const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params);
+    const job = await this.taskQueue.add(TRIGGER_INSTAPAY_WEBHOOK, params);
     return ''+job.id || '';
   }
 
