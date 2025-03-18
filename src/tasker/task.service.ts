@@ -7,6 +7,7 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
@@ -53,6 +54,16 @@ export class TaskService {
       'Queue Service - DragonPay'
     );
     const job = await this.taskQueue.add(PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, params);
+    return ''+job.id || '';
+  }
+
+  public async queryPendingTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Query and Processing of DP/Others Pending Transactions pushed to Queue.', 
+      'Queue Service - GCash (pending txns)'
+    );
+    const job = await this.taskQueue.add(QUERY_PENDING_TRANSACTIONS, params);
     return ''+job.id || '';
   }
 

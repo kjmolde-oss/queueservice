@@ -72,6 +72,16 @@ export class TaskController {
     return jobId;
   }
 
+  @MessagePattern({ cmd: 'query-pending-transactions' })
+  async queryPendingTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process pending Transactions.', 
+      'Queue Service - Dpay Others (pending txns)'
+    );
+    return await this.taskService.queryPendingTransactions(params);
+  }
+
   @MessagePattern({ cmd: 'query-pending-gcash-transactions' })
   async queryPendingGCashTransactions(params): Promise<string> {
     this.logger.debug(

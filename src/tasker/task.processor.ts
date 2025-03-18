@@ -7,6 +7,7 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
@@ -145,6 +146,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with DragonPay CashOut Notification Processing: " + error.message,
         "Queue Service - DragonPay"
+      );
+    }
+    return true;
+  }
+
+  @Process(QUERY_PENDING_TRANSACTIONS)
+  public async queryPendingTransactions(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Pending Dp/Other Transactions',
+      'Queue Service - DPay (pending txns)'
+    );
+    try {
+      return 1; //this.gcashService.queryPendingTransactions(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of pending Dp/Other transactions: " + error.message,
+        'Queue Service - DPay (pending txns)'
       );
     }
     return true;
