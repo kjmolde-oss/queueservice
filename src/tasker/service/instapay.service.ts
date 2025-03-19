@@ -80,7 +80,7 @@ export class InstapayService {
       return await this.checkTransaction(params, instapayTransactionLogId);
     }
   }
-  
+
   async triggerInstaPayWebhook(params) {
     // save this transaction details received for audit
     const webhook = await this.dataSource.getRepository(InstaPayTransactionLogs)
@@ -88,7 +88,17 @@ export class InstapayService {
         id: params.id
       });
     if (webhook && webhook.status != 1) {
-      return await this.reprocessWebhook(webhook);
+      const transaction = await this.dataSource.getRepository(TransactionDetails)
+        .findOneBy({
+          aggregatorReferenceNumber: webhook.transactionId
+        });
+      if (transaction && transaction.id) {
+        // update the webhook record, since transaction is already updated and webhook is not
+        await this.dataSource.getRepository(InstaPayTransactionLogs)
+          .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
+      } else {
+        return await this.reprocessWebhook(webhook);
+      }
     }
     this.logger.error(
       { ...params, ...webhook },
@@ -168,23 +178,6 @@ export class InstapayService {
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
-    /*
-    if (totalTransactionFee) {
-      this.logger.debug(
-        { currentBalance, creditAmount },
-        'Debiting transaction fee from wallet (creditToWallet): ' + creditToWallet.accountNumber,
-        'TraxionPay Service'
-      );
-      // create a ledger entry
-      await manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: creditToWallet.id,
-        amount: totalTransactionFee,
-        creditDebit: 'dr',
-        dateTimeCreated: new Date()
-      });
-    }
-    */
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -374,12 +367,6 @@ export class InstapayService {
           merchantId: merchantDetails?.id || null
         });
 
-        /*
-        transaction.totalAmount = Number(transactionFee.totalAmount);
-        transaction.feeAmount = Number(transactionFee.feeAmount);
-        transaction.creditAmount = Number(transactionFee.amount);
-        */
-
         let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
         let walletRepo = runner.manager.getRepository(Wallet);
@@ -421,7 +408,7 @@ export class InstapayService {
           transaction_details_id = result.raw[0].ID;
         });
 
-        const creditToWallet = await walletRepo.findOneBy({ id: account?.walletId });
+        const creditToWallet = await walletRepo.findOneBy({ id: account.walletId });
 
         if (creditToWallet) {
           await this.creditToWalletWithLedgerEntry(
@@ -473,11 +460,17 @@ export class InstapayService {
           await this.informRecipient(merchantDetails?.cashInWebhookURL, {
             transactionReferenceNumber: referenceNumber,
             aggregatorReferenceNumber: thirdPartyReferenceNumber,
-            qrReferenceLabel: params.referenceLabel || '',
+            qrReferenceLabel: incomingReferenceLabel || '',
             status: 1,
             errorCode: params?.errorCode ?? '',
             amount: parseFloat(params['amount'])
           });
+        } else {
+          this.logger.error(
+            { transactionId: thirdPartyReferenceNumber, ...params },
+            'Credit to wallet not found.',
+            'Queue Service - InstaPay Webhook'
+          );
         }
 
         // update qr reference label - attach aggregator
@@ -569,7 +562,6 @@ export class InstapayService {
           '3rd Party success webhook call.',
           'Queue Service - InstaPay Webhook'
         );
-
       } catch (error) {
         this.logger.error(
           { ...payload, ...error },
