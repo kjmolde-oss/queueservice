@@ -515,7 +515,7 @@ export class InstapayService {
       await runner.rollbackTransaction();
     }
 
-    if (transactionType == 'QP2M') {
+    if (transactionType == 'QP2M' && this.CTM_URL.length > 0) {
       // notify ctm core of the transaction, whether or not it's for them
       let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
       try {
