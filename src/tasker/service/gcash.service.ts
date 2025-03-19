@@ -292,7 +292,7 @@ export class GCashService {
     );
     await this.dataSource.getRepository(TransactionDetails).update(
       { transactionReferenceNumber: transactionId },
-      { status: -1 }
+      { status: -2, dateTimeStatusUpdated: new Date() }
     );
   }
 
