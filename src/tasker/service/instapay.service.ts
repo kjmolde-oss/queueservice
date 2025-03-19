@@ -408,7 +408,7 @@ export class InstapayService {
           transactionReferenceNumber: referenceNumber,
           institutionId: institutionId,
           aggregatorId: aggregatorId,
-          integratorReferenceNumber: thirdPartyReferenceNumber,
+          integratorReferenceNumber: incomingReferenceLabel || thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
           transactionAmount: Math.round(transactionFeeObject.totalAmount),
           transactionFee: Math.round(transactionFeeObject.feeAmount),
