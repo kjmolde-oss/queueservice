@@ -166,15 +166,22 @@ export class InstapayService {
       'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
       'TraxionPay Service'
     );
+    // use atomic updates
+    await manager.getRepository(Wallet).increment(
+      { id: creditToWallet.id }, 
+      "currentBalance", Math.round(credit_amount)
+    );
+    /*
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
       { currentBalance: (currentBalance + credit_amount) }
     );
+    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
-      amount: credit_amount,
+      amount: Math.round(credit_amount),
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
@@ -191,44 +198,48 @@ export class InstapayService {
     let total_debit = Number(debitAmount);
     if (totalTransactionFee) {
       total_debit += Number(totalTransactionFee);
+      if (currentBalance >= total_debit) {
+        this.logger.debug(
+          { currentBalance, total_debit },
+          'Debiting transaction fee from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
+          'TraxionPay Service'
+        );
+        // create a ledger entry
+        await manager.getRepository(Ledger).insert({
+          transactionId: transactionDetailsId,
+          walletId: debitFromWallet.id,
+          amount: Math.round(totalTransactionFee),
+          creditDebit: 'dr',
+          dateTimeCreated: new Date()
+        });
+      }
+    }
+    if (currentBalance >= total_debit) {
       this.logger.debug(
         { currentBalance, total_debit },
-        'Debiting transaction fee from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
+        'Debiting debit amount from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
         'TraxionPay Service'
       );
+      // use atomic updates
+      await manager.getRepository(Wallet).decrement(
+        { id: debitFromWallet.id }, 
+        "currentBalance", Math.round(total_debit)
+      );
+      /*
+      await manager.getRepository(Wallet).update(
+        { id: debitFromWallet.id },
+        { currentBalance: Number(currentBalance - total_debit) }
+      );
+      */
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: debitFromWallet.id,
-        amount: totalTransactionFee,
+        amount: Math.round(debitAmount),
         creditDebit: 'dr',
         dateTimeCreated: new Date()
       });
     }
-    if (currentBalance < total_debit) {
-      this.logger.debug(
-        { debitFromWallet },
-        'Account to be debited does not have enough balance to proceed with the transaction.',
-        'TraxionPay Service'
-      );
-    }
-    this.logger.debug(
-      { currentBalance, total_debit },
-      'Debiting debit amount from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
-      'TraxionPay Service'
-    );
-    await manager.getRepository(Wallet).update(
-      { id: debitFromWallet.id },
-      { currentBalance: Number(currentBalance - total_debit) }
-    );
-    // create a ledger entry
-    await manager.getRepository(Ledger).insert({
-      transactionId: transactionDetailsId,
-      walletId: debitFromWallet.id,
-      amount: Number(debitAmount),
-      creditDebit: 'dr',
-      dateTimeCreated: new Date()
-    });
   }
 
   async authenticate(auth) {
@@ -344,7 +355,7 @@ export class InstapayService {
           return 0;
         }
         if (account.kycStatus != 3) {
-          this.logger.error(
+          this.logger.warn(
             { transactionId: thirdPartyReferenceNumber, ...params },
             'NOTICE: Person is not yet verified.',
             'Queue Service - InstaPay Webhook'
@@ -554,6 +565,7 @@ export class InstapayService {
         );
         const thirdPartyResponse = await firstValueFrom(
           this.httpService.post(webhookUrl, JSON.stringify(payload), {
+            timeout: 30000,
             headers: { 'content-type': 'application/json' },
           }),
         );
@@ -694,7 +706,9 @@ export class InstapayService {
               amount: parseFloat(params['amount'])
             });
           }
-        } else {
+        } else if (params['status'] == 'RJCT' || params['status'] == 'ACWP') {
+          // update to failed due to rejected or legacy system
+          await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL
             await this.informRecipient(merchantDetails?.cashOutWebhookURL, {

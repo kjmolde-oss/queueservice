@@ -200,11 +200,18 @@ export class GCashService {
 
       // update wallets with current balances
       if (transaction.creditToWalletId) {
-        let currentBalance = Number(creditToWallet?.currentBalance);
+        // use atomic update
+        await walletRepository.increment(
+          { id: transaction.creditToWalletId }, 
+          "currentBalance", Math.round(creditAmount)
+        );
+        //let currentBalance = Number(creditToWallet?.currentBalance);
+        /*
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
         );
+        */
       }
 
       await runner.manager.getRepository(ServiceQueueTasks)
@@ -248,7 +255,7 @@ export class GCashService {
       await this.informRecipient(merchantDetails?.cashInWebhookURL, {
         referenceNumber: transaction.transactionReferenceNumber,
         aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
-        referenceLabel: 'GCASH',
+        qrReferenceLabel: '',
         status: 1,
         errorCode: '',
         amount: cr_amount,
@@ -307,6 +314,7 @@ export class GCashService {
         );
         const thirdPartyResponse = await firstValueFrom(
           this.httpService.post(webhookUrl, JSON.stringify(payload), {
+            timeout: 30000,
             headers: { 'content-type': 'application/json' },
           }),
         );

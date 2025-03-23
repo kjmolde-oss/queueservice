@@ -22,6 +22,8 @@ import { WalletScopePerType } from "src/database/entities/wallet.scope.per.type.
 import { Institution } from "src/database/entities/institution.entity";
 import { firstValueFrom } from "rxjs";
 import { BulkDisbursementItems } from "src/database/entities/bulk.disbursement.item.entity";
+import { AccountingFailedAuditLogs } from "src/database/entities/accounting.failed.audit.logs.entity";
+import { MonthlyWalletBalances } from "src/database/entities/monthly.wallet.balances.entity";
 
 @Injectable()
 export class TransactionService {
@@ -34,13 +36,232 @@ export class TransactionService {
     private readonly httpService: HttpService,
     private readonly logger: Logger
 
-  ) { 
+  ) {
     this.INSTAPAY_URL = process.env.INSTAPAY_URL;
   }
 
   async runMonthlyAccountingCycle(params) {
-    const run_date = params.date;
+    // run date is the last day of the month
+    const run_date = params.date + ' 23:59:59';
+    // get the first day of the month in date format
+    const first_day = moment(run_date).startOf('month').format('YYYY-MM-DD 00:00:00');
+    /**
+     * 1. get all wallets
+     * 2. get all credit and debit transactions for the month
+     * 3. get all ledger entries for each transaction
+     * 4. validate each transaction with the ledger entries
+     * 5. compute the total balance of the wallet
+     * 6. update the wallet balance if necessary
+     * 7. create a record of the accounting cycle
+     */
+    const walletRepository = this.dataSource.getRepository(Wallet);
+    const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+    const ledgerRepository = this.dataSource.getRepository(Ledger);
+    const wallets = await walletRepository.find();
+    await Promise.all(
+      wallets.map(async wallet => {
+        const walletBalance = await this.dataSource.getRepository(MonthlyWalletBalances)
+          .createQueryBuilder('m')
+          .select([
+            'm.currentBalance as currentBalance'
+          ])
+          .where('m.walletId = :walletId', { walletId: wallet.id })
+          .orderBy('m.date', 'DESC')
+          .getRawOne();
 
+        const beginningBalance = walletBalance ? walletBalance.currentBalance : 0;
+
+        const credit_transactions = await transactionRepository
+          .createQueryBuilder('t')
+          .select([
+            't.id as id',
+            't.transactionAmount as transactionAmount',
+            't.transactionFee as transactionFee',
+            't.debitFromWalletId as debitFromWalletId',
+            't.creditToWalletId as creditToWalletId',
+            't.status as status',
+            't.dateTimeCreated as dateTimeCreated'
+          ])
+          .where('t.creditToWalletId = :walletId', { walletId: wallet.id })
+          .andWhere('t.status = :status', { status: 1 })
+          .andWhere('t.dateTimeCreated >= :first_day', { first_day: first_day })
+          .andWhere('t.dateTimeCreated <= :run_date', { run_date: run_date })
+          .getRawMany();
+
+        const debit_transactions = await transactionRepository
+          .createQueryBuilder('t')
+          .select([
+            't.id as id',
+            't.transactionAmount as transactionAmount',
+            't.transactionFee as transactionFee',
+            't.status as status',
+            't.dateTimeCreated as dateTimeCreated'
+          ])
+          .where('t.debitFromWalletId = :walletId', { walletId: wallet.id })
+          .andWhere('t.status = :status', { status: 1 })
+          .andWhere('t.dateTimeCreated >= :first_day', { first_day: first_day })
+          .andWhere('t.dateTimeCreated <= :run_date', { run_date: run_date })
+          .getRawMany();
+
+        await Promise.all(
+          // iterate through credit transactions and verify if the ledger entries match
+          credit_transactions.map(async transaction => {
+            const ledger_entries = await ledgerRepository
+              .createQueryBuilder('l')
+              .select([
+                'l.id as id',
+                'l.amount as amount',
+                'l.creditDebit as creditDebit',
+                'l.dateTimeCreated as dateTimeCreated'
+              ])
+              .where('l.transactionId = :transactionId', { transactionId: transaction.id })
+              .getRawMany();
+            const ledger_balance = ledger_entries.reduce((acc, entry) => {
+              if (entry.creditDebit === 'cr') {
+                return acc + entry.amount;
+              } else {
+                return acc - entry.amount;
+              }
+            }, 0);
+            if (transaction.debitFromWalletId) { // if debit from wallet id is not null, this is an internal transfer and ledger_balance should be zero
+              if (ledger_balance !== 0) {
+                this.logger.warn(
+                  { transaction, ledger_entries },
+                  'Ledger entries not balanced in this internal fund transfer.',
+                  'Queue Service - Transaction Service'
+                );
+                this.dataSource.getRepository(AccountingFailedAuditLogs).insert({
+                  walletId: wallet.id,
+                  transactionId: transaction.id,
+                  totalAmount: transaction.transactionAmount,
+                  ledgerTotal: ledger_balance,
+                  failPass: 'FAIL',
+                  notes: 'Ledger entries not balanced in this internal fund transfer.',
+                  dateTimeCreated: new Date()
+                });
+              }
+            } else { // this is a credit transaction and ledger_balance should be equal to transaction amount less fee
+              if (Math.round(ledger_balance) !== Math.round(transaction.transactionAmount - transaction.transactionFee)) {
+                this.logger.warn(
+                  { transaction, ledger_entries },
+                  'Ledger entries not balanced in this credit transaction from external source.',
+                  'Queue Service - Transaction Service'
+                );
+                this.dataSource.getRepository(AccountingFailedAuditLogs).insert({
+                  walletId: wallet.id,
+                  transactionId: transaction.id,
+                  totalAmount: transaction.transactionAmount,
+                  ledgerTotal: ledger_balance,
+                  failPass: 'FAIL',
+                  notes: 'Ledger entries not balanced in this credit transaction from external source.',
+                  dateTimeCreated: new Date()
+                });
+              }
+            }
+          })
+        );
+        await Promise.all(
+          debit_transactions.map(async transaction => {
+            const ledger_entries = await ledgerRepository
+              .createQueryBuilder('l')
+              .select([
+                'l.id as id',
+                'l.amount as amount',
+                'l.creditDebit as creditDebit',
+                'l.dateTimeCreated as dateTimeCreated'
+              ])
+              .where('l.transactionId = :transactionId', { transactionId: transaction.id })
+              .getRawMany();
+            const ledger_balance = ledger_entries.reduce((acc, entry) => {
+              if (entry.creditDebit === 'cr') {
+                return acc + entry.amount;
+              } else {
+                return acc - entry.amount;
+              }
+            }, 0);
+            if (transaction.creditToWalletId) { // if credit to wallet id is not null, this is an internal transfer and ledger_balance should be zero
+              if (ledger_balance !== 0) {
+                this.logger.warn(
+                  { transaction, ledger_entries },
+                  'Ledger entries not balanced in this internal fund transfer.',
+                  'Queue Service - Transaction Service'
+                );
+                this.dataSource.getRepository(AccountingFailedAuditLogs).insert({
+                  walletId: wallet.id,
+                  transactionId: transaction.id,
+                  totalAmount: transaction.transactionAmount,
+                  ledgerTotal: ledger_balance,
+                  failPass: 'FAIL',
+                  notes: 'Ledger entries not balanced in this internal fund transfer.',
+                  dateTimeCreated: new Date()
+                });
+              }
+            } else { // this is a debit transaction and ledger_balance should be equal to transaction amount
+              if (Math.abs(Math.round(ledger_balance)) !== Math.round(transaction.transactionAmount)) {
+                this.logger.warn(
+                  { transaction, ledger_entries },
+                  'Ledger entries not balanced in this debit transaction.',
+                  'Queue Service - Transaction Service'
+                );
+                this.dataSource.getRepository(AccountingFailedAuditLogs).insert({
+                  walletId: wallet.id,
+                  transactionId: transaction.id,
+                  totalAmount: transaction.transactionAmount,
+                  ledgerTotal: ledger_balance,
+                  failPass: 'FAIL',
+                  notes: 'Ledger entries not balanced in this debit transaction.',
+                  dateTimeCreated: new Date()
+                });
+              }
+            }
+          })
+        );
+
+        // get the total balance of the wallet by summing up all the transactions ledger entries for the month
+        const ledger_entries = await transactionRepository
+          .createQueryBuilder('t')
+          .innerJoin('t.ledgers', 'l')
+          .select([
+            't.id as id',
+            'l.amount as amount',
+            'l.creditDebit as creditDebit',
+            'l.dateTimeCreated as dateTimeCreated'
+          ])
+          .where(
+            new Brackets(qb => {
+              qb.where('t.creditToWalletId = :walletId', { walletId: wallet.id })
+                .orWhere('t.debitFromWalletId = :walletId', { walletId: wallet.id });
+            })
+          )
+          .andWhere('t.status = :status', { status: 1 })
+          .andWhere('t.dateTimeCreated >= :first_day', { first_day: first_day })
+          .andWhere('t.dateTimeCreated <= :run_date', { run_date: run_date })
+          .getRawMany();
+
+        const wallet_balance = ledger_entries.reduce((acc, entry) => {
+          if (entry.creditDebit === 'cr') {
+            return acc + entry.amount;
+          } else {
+            return acc - entry.amount;
+          }
+        }, Number(beginningBalance)); 
+
+        if (Math.round(wallet_balance) !== Math.round(wallet.currentBalance)) {
+          this.logger.warn(
+            { wallet, ledger_entries },
+            'Wallet current balance does not match the computed balance. Adjusting the wallet current balance to the computed balance.',
+            'Queue Service - Transaction Service'
+          );
+          // walletRepository.update({ id: wallet.id }, { currentBalance: wallet_balance });
+          this.dataSource.getRepository(MonthlyWalletBalances).insert({
+            walletId: wallet.id,
+            date: new Date(run_date),
+            currentBalance: Math.round(wallet_balance),
+            dateTimeCreated: new Date()
+          });
+        }
+      })
+    );
   }
 
   async processBulkDisbursement(params) {
@@ -677,15 +898,21 @@ export class TransactionService {
       'Queue Service - Transaction Service (Bulk Disbursement)'
     );
     //console.log('Crediting to wallet: ' + creditToWallet.accountNumber);
+    await manager.getRepository(Wallet).increment(
+      { id: creditToWallet.id }, 
+      "currentBalance", Math.round(creditAmount)
+    );
+    /*
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
       { currentBalance: (currentBalance + creditAmount) }
     );
+    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
-      amount: creditAmount,
+      amount: Math.round(creditAmount),
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
@@ -702,33 +929,49 @@ export class TransactionService {
     let total_debit = Number(debitAmount);
     if (totalTransactionFee) {
       total_debit += Number(totalTransactionFee);
+      if (currentBalance >= total_debit) {
+        this.logger.debug(
+          { currentBalance, total_debit },
+          'Debiting transaction fee from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
+          'TraxionPay Service'
+        );
+        // create a ledger entry
+        await manager.getRepository(Ledger).insert({
+          transactionId: transactionDetailsId,
+          walletId: debitFromWallet.id,
+          amount: Math.round(totalTransactionFee),
+          creditDebit: 'dr',
+          dateTimeCreated: new Date()
+        });
+      }
+    }
+    if (currentBalance >= total_debit) {
+      this.logger.debug(
+        { currentBalance, total_debit },
+        'Debiting from wallet: ' + debitFromWallet.accountNumber,
+        'Queue Service - Transaction Service (Bulk Disbursement)'
+      );
+      //console.log('Debiting from wallet: ' + debitFromWallet.accountNumber);
+      /*
+      await manager.getRepository(Wallet).update(
+        { id: debitFromWallet.id },
+        { currentBalance: Number(currentBalance - total_debit) }
+      );
+      */
+      // use atomic updates
+      await manager.getRepository(Wallet).decrement(
+        { id: debitFromWallet.id }, 
+        "currentBalance", Math.round(total_debit)
+      );
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: debitFromWallet.id,
-        amount: totalTransactionFee,
+        amount: Math.round(debitAmount),
         creditDebit: 'dr',
         dateTimeCreated: new Date()
       });
     }
-    this.logger.debug(
-      { currentBalance, total_debit },
-      'Debiting from wallet: ' + debitFromWallet.accountNumber,
-      'Queue Service - Transaction Service (Bulk Disbursement)'
-    );
-    //console.log('Debiting from wallet: ' + debitFromWallet.accountNumber);
-    await manager.getRepository(Wallet).update(
-      { id: debitFromWallet.id },
-      { currentBalance: Number(currentBalance - total_debit) }
-    );
-    // create a ledger entry
-    await manager.getRepository(Ledger).insert({
-      transactionId: transactionDetailsId,
-      walletId: debitFromWallet.id,
-      amount: Number(debitAmount),
-      creditDebit: 'dr',
-      dateTimeCreated: new Date()
-    });
   }
 
   async getPendingSendTransactionsToTal(manager: EntityManager, wallet: Wallet) {

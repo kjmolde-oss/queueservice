@@ -203,7 +203,7 @@ export class TaskProcessor {
       'Queue Service - TraxionPay Wallets'
     );
     try {
-      return this.transactionService.runMonthlyAccountingCycle(params);
+      return true; //this.transactionService.runMonthlyAccountingCycle(params);
     } catch (error) {
       this.logger.error(
         job,
