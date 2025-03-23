@@ -90,7 +90,7 @@ export class InstapayService {
     if (webhook && webhook.status != 1) {
       const transaction = await this.dataSource.getRepository(TransactionDetails)
         .findOneBy({
-          aggregatorReferenceNumber: webhook.transactionId
+          aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber
         });
       if (transaction && transaction.id) {
         // update the webhook record, since transaction is already updated and webhook is not
@@ -258,7 +258,6 @@ export class InstapayService {
   }
 
   async receiveCreditTransfer(params, instapayTransactionLogId) {
-
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
@@ -526,7 +525,7 @@ export class InstapayService {
       await runner.rollbackTransaction();
     }
 
-    if (transactionType == 'QP2M' && this.CTM_URL.length > 0) {
+    if (transactionType == 'QP2M' && this.CTM_URL?.length > 0) {
       // notify ctm core of the transaction, whether or not it's for them
       let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
       try {
@@ -591,7 +590,6 @@ export class InstapayService {
   }
 
   async checkTransaction(params, instapayTransactionLogId) {
-
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
