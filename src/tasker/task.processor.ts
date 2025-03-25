@@ -9,6 +9,7 @@ import {
   QUERY_PENDING_GCASH_TRANSACTIONS, 
   QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
+  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
   TEST_QUEUE, 
@@ -293,6 +294,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with querying and processing of Unionbank pending transactions: " + error.message,
         'Queue Service - Unionbank (pending txns)'
+      );
+    }
+    return true;
+  }
+
+  @Process(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS)
+  public async queryUnprocessedInstapayWebhooks(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Unprocessed InstaPay Webhooks',
+      'Queue Service - InstaPay Webhooks'
+    );
+    try {
+      return this.instaPayService.queryUnprocessedInstapayWebhooks(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of unprocessed instapay webhooks: " + error.message,
+        'Queue Service - InstaPay Webhooks'
       );
     }
     return true;

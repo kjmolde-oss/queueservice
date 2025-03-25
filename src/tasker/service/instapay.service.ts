@@ -2,7 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
-import { Brackets, DataSource, EntityManager } from "typeorm";
+import { Brackets, DataSource, EntityManager, IsNull, LessThanOrEqual } from "typeorm";
 import { firstValueFrom } from "rxjs";
 import { v4 as uuid } from 'uuid';
 import { Institution } from "src/database/entities/institution.entity";
@@ -81,6 +81,34 @@ export class InstapayService {
     }
   }
 
+  async queryUnprocessedInstapayWebhooks(params) {
+    const webhooks = await this.dataSource.getRepository(InstaPayTransactionLogs)
+      .find({
+        where: {
+          status: IsNull(),
+          datetimeRecorded: LessThanOrEqual(params.date)
+        },
+        take: 10,
+        order: { datetimeRecorded: 'ASC' },
+      });
+    if (webhooks.length > 0) {
+      const updatePromises = webhooks
+        .filter(webhook => webhook && webhook.status !== 1) // Filter valid webhooks, double check
+        .map(async webhook => {
+          const transaction = await this.dataSource.getRepository(TransactionDetails)
+            .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+          if (transaction?.id) {
+            return this.dataSource.getRepository(InstaPayTransactionLogs)
+              .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
+          } else {
+            return this.reprocessWebhook(webhook);
+          }
+        });
+      return await Promise.allSettled(updatePromises);
+    }
+    return 0;
+  }
+
   async triggerInstaPayWebhook(params) {
     // save this transaction details received for audit
     const webhook = await this.dataSource.getRepository(InstaPayTransactionLogs)
@@ -89,15 +117,13 @@ export class InstapayService {
       });
     if (webhook && webhook.status != 1) {
       const transaction = await this.dataSource.getRepository(TransactionDetails)
-        .findOneBy({
-          aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber
-        });
-      if (transaction && transaction.id) {
+        .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+      if (transaction?.id) {
         // update the webhook record, since transaction is already updated and webhook is not
-        await this.dataSource.getRepository(InstaPayTransactionLogs)
+        return this.dataSource.getRepository(InstaPayTransactionLogs)
           .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
       } else {
-        return await this.reprocessWebhook(webhook);
+        return this.reprocessWebhook(webhook);
       }
     }
     this.logger.error(
@@ -168,7 +194,7 @@ export class InstapayService {
     );
     // use atomic updates
     await manager.getRepository(Wallet).increment(
-      { id: creditToWallet.id }, 
+      { id: creditToWallet.id },
       "currentBalance", Math.round(credit_amount)
     );
     /*
@@ -222,7 +248,7 @@ export class InstapayService {
       );
       // use atomic updates
       await manager.getRepository(Wallet).decrement(
-        { id: debitFromWallet.id }, 
+        { id: debitFromWallet.id },
         "currentBalance", Math.round(total_debit)
       );
       /*
@@ -465,16 +491,21 @@ export class InstapayService {
               error: (err) => console.error('Failed to send message', err),
             });
           }
-
           // inform recipient of the transaction via webhook URL
-          await this.informRecipient(merchantDetails?.cashInWebhookURL, {
-            transactionReferenceNumber: referenceNumber,
-            aggregatorReferenceNumber: thirdPartyReferenceNumber,
-            qrReferenceLabel: incomingReferenceLabel || '',
-            status: 1,
-            errorCode: params?.errorCode ?? '',
-            amount: parseFloat(params['amount'])
-          });
+          this.client.emit(
+            { cmd: 'notify-webhook-recipient' },
+            {
+              webhookUrl: merchantDetails?.cashInWebhookURL,
+              payload: {
+                transactionReferenceNumber: referenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel || '',
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
+            }
+          );
         } else {
           this.logger.error(
             { transactionId: thirdPartyReferenceNumber, ...params },
@@ -510,6 +541,10 @@ export class InstapayService {
 
       } else {
         await runner.rollbackTransaction();
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: -1 });
+        }
         this.logger.error(
           { ...params },
           'Unexpected status received.',
@@ -724,6 +759,17 @@ export class InstapayService {
           await runner.manager.getRepository(InstaPayTransactionLogs)
             .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction.id.toString() });
         }
+      } else {
+        await runner.rollbackTransaction();
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: -1 });
+        }
+        this.logger.error(
+          { ...params },
+          'Transaction not found.',
+          'Queue Service - InstaPay Webhook'
+        );
       }
 
       await runner.commitTransaction();

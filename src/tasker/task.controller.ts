@@ -142,6 +142,16 @@ export class TaskController {
     return await this.taskService.queryPendingUnionbankTransactions(params);
   }
 
+  @MessagePattern({ cmd: 'query-unprocessed-instapay-webhooks' })
+  async queryUnprocessedInstapayWebhooks(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process pending Unionbank Transactions.', 
+      'Queue Service - Unionbank (pending txns)'
+    );
+    return await this.taskService.queryUnprocessedInstapayWebhooks(params);
+  }
+
   @EventPattern({ cmd: 'health' })
   async test(params): Promise<string> {
     this.logger.debug(

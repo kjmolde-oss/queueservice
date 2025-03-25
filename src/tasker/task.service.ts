@@ -9,7 +9,9 @@ import {
   QUERY_PENDING_GCASH_TRANSACTIONS, 
   QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
+  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
+  SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, 
   TASK_QUEUE, 
   TEST_QUEUE, 
   TRIGGER_INSTAPAY_WEBHOOK
@@ -124,6 +126,16 @@ export class TaskService {
       'Queue Service - Unionbank (pending txns)'
     );
     const job = await this.taskQueue.add(QUERY_PENDING_UNIONBANK_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
+  public async queryUnprocessedInstapayWebhooks(params): Promise<string> {
+    this.logger.debug(
+      {}, 
+      'Query and Processing of Unprocessed InstaPay Webhooks pushed to Queue.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    const job = await this.taskQueue.add(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, params);
     return ''+job.id || '';
   }
 
