@@ -86,11 +86,17 @@ export class InstapayService {
       .find({
         where: {
           status: IsNull(),
-          datetimeRecorded: LessThanOrEqual(params.date)
+          datetimeRecorded: LessThanOrEqual(params.datetime)
         },
-        take: 10,
         order: { datetimeRecorded: 'ASC' },
+        skip: 0,
+        take: 10
       });
+      this.logger.debug(
+        params,
+        'Query unprocessed InstaPay Webhooks params.',
+        'Queue Service - InstaPay Webhook'
+      );
     if (webhooks.length > 0) {
       const updatePromises = webhooks
         .filter(webhook => webhook && webhook.status !== 1) // Filter valid webhooks, double check
@@ -105,6 +111,12 @@ export class InstapayService {
           }
         });
       return await Promise.allSettled(updatePromises);
+    } else {
+      this.logger.debug(
+        params,
+        'No unprocessed InstaPay Webhooks found.',
+        'Queue Service - InstaPay Webhook'
+      );
     }
     return 0;
   }
