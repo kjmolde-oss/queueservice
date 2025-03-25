@@ -20,7 +20,7 @@ import { aesDecrypt } from 'src/utils/helper.functions';
 
 @Injectable()
 @WebSocketGateway(5030, { 
-  cors: true
+  cors: false
 })
 export class SocketGateway
   implements 
