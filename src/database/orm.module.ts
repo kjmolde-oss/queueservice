@@ -27,11 +27,11 @@ import { DataSource } from 'typeorm';
           },
           slaves: [
             {
-              host: process.env.DATABASE_HOST,
-              port: Number(process.env.DATABASE_PORT),
-              database: process.env.DATABASE_NAME,
-              username: process.env.DATABASE_USER,
-              password: process.env.DATABASE_PASSWORD,
+              host: process.env.READ_DATABASE_HOST,
+              port: Number(process.env.READ_DATABASE_PORT),
+              database: process.env.READ_DATABASE_NAME,
+              username: process.env.READ_DATABASE_USER,
+              password: process.env.READ_DATABASE_PASSWORD,
               extra: {
                 pool: {
                   max: 100, // Maximum connections in the pool
