@@ -4,9 +4,11 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { Merchant } from "./merchant.entity";
+import { BulkDisbursementItems } from "./bulk.disbursement.item.entity";
 
 @Index("PK_BulkDisbursement", ["id"], { unique: true })
 @Entity("BulkDisbursement", { schema: "dbo" })
@@ -41,4 +43,10 @@ export class BulkDisbursement {
 
   @Column("int", { name: "Status", nullable: true })
   status: number | null;
+
+  @OneToMany(
+      () => BulkDisbursementItems,
+      (bulkDisbursementItems) => bulkDisbursementItems.bulkDisbursement
+    )
+  bulkDisbursementItems: BulkDisbursementItems[];
 }

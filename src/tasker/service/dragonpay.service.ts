@@ -210,28 +210,46 @@ export class DragonPayService {
               creditDebit: 'cr',
               dateTimeCreated: transactionDate
             });
+            await walletRepository.increment(
+              { id: account.walletId }, 
+              "currentBalance", Math.round(fee.feeValue)
+            );
+            /*
             await walletRepository.update(
               { id: account.walletId },
               { currentBalance: (currentBalance + Number(fee.feeValue)) }
             );
+            */
           }
         }
       }
 
       if (transaction.creditToWalletId) {
+        await walletRepository.increment(
+          { id: transaction.creditToWalletId }, 
+          "currentBalance", Math.round(creditAmount)
+        );
+        /*
         let currentBalance = Number(creditToWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
         );
+        */
       }
 
       if (transaction.debitFromWalletId) {
+        await walletRepository.decrement(
+          { id: transaction.debitFromWalletId }, 
+          "currentBalance", Math.round(debitAmount)
+        );
+        /*
         let currentBalance = Number(debitFromWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.debitFromWalletId },
           { currentBalance: (currentBalance - debitAmount) }
         );
+        */
       }
 
       await runner.manager.getRepository(ServiceQueueTasks)
@@ -293,7 +311,6 @@ export class DragonPayService {
     } finally {
       await runner.release();
     }
-
   }
 
   async updateTransactionStatus(transactionId, params) {

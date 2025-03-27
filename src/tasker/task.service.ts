@@ -7,10 +7,14 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
+  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
+  SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, 
   TASK_QUEUE, 
-  TEST_QUEUE 
+  TEST_QUEUE, 
+  TRIGGER_INSTAPAY_WEBHOOK
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
@@ -55,6 +59,16 @@ export class TaskService {
     return ''+job.id || '';
   }
 
+  public async queryPendingTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Query and Processing of DP/Others Pending Transactions pushed to Queue.', 
+      'Queue Service - GCash (pending txns)'
+    );
+    const job = await this.taskQueue.add(QUERY_PENDING_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
   public async queryPendingGCashTransactions(params): Promise<string> {
     this.logger.debug(
       params, 
@@ -85,6 +99,16 @@ export class TaskService {
     return ''+job.id || '';
   }
 
+  public async triggerInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Triggerring of existing InstaPay Webhook pushed to Queue.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    const job = await this.taskQueue.add(TRIGGER_INSTAPAY_WEBHOOK, params);
+    return ''+job.id || '';
+  }
+
   public async processBulkDisbursement(params): Promise<string> {
     this.logger.debug(
       params, 
@@ -102,6 +126,16 @@ export class TaskService {
       'Queue Service - Unionbank (pending txns)'
     );
     const job = await this.taskQueue.add(QUERY_PENDING_UNIONBANK_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
+  public async queryUnprocessedInstapayWebhooks(params): Promise<string> {
+    this.logger.debug(
+      {}, 
+      'Query and Processing of Unprocessed InstaPay Webhooks pushed to Queue.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    const job = await this.taskQueue.add(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, params);
     return ''+job.id || '';
   }
 

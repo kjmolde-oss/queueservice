@@ -2,7 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
-import { Brackets, DataSource, EntityManager } from "typeorm";
+import { Brackets, DataSource, EntityManager, IsNull, LessThanOrEqual } from "typeorm";
 import { firstValueFrom } from "rxjs";
 import { v4 as uuid } from 'uuid';
 import { Institution } from "src/database/entities/institution.entity";
@@ -77,8 +77,73 @@ export class InstapayService {
     if (params['isReceiving']) {
       return await this.receiveCreditTransfer(params, instapayTransactionLogId);
     } else {
-      return await this.checkTransaction(params);
+      return await this.checkTransaction(params, instapayTransactionLogId);
     }
+  }
+
+  async queryUnprocessedInstapayWebhooks(params) {
+    const webhooks = await this.dataSource.getRepository(InstaPayTransactionLogs)
+      .find({
+        where: {
+          status: IsNull(),
+          datetimeRecorded: LessThanOrEqual(params.datetime)
+        },
+        order: { datetimeRecorded: 'ASC' },
+        skip: 0,
+        take: 10
+      });
+      this.logger.debug(
+        params,
+        'Query unprocessed InstaPay Webhooks params.',
+        'Queue Service - InstaPay Webhook'
+      );
+    if (webhooks.length > 0) {
+      const updatePromises = webhooks
+        .filter(webhook => webhook && webhook.status !== 1) // Filter valid webhooks, double check
+        .map(async webhook => {
+          const transaction = await this.dataSource.getRepository(TransactionDetails)
+            .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+          if (transaction?.id) {
+            return this.dataSource.getRepository(InstaPayTransactionLogs)
+              .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
+          } else {
+            return this.reprocessWebhook(webhook);
+          }
+        });
+      return await Promise.allSettled(updatePromises);
+    } else {
+      this.logger.debug(
+        params,
+        'No unprocessed InstaPay Webhooks found.',
+        'Queue Service - InstaPay Webhook'
+      );
+    }
+    return 0;
+  }
+
+  async triggerInstaPayWebhook(params) {
+    // save this transaction details received for audit
+    const webhook = await this.dataSource.getRepository(InstaPayTransactionLogs)
+      .findOneBy({
+        id: params.id
+      });
+    if (webhook && webhook.status != 1) {
+      const transaction = await this.dataSource.getRepository(TransactionDetails)
+        .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+      if (transaction?.id) {
+        // update the webhook record, since transaction is already updated and webhook is not
+        return this.dataSource.getRepository(InstaPayTransactionLogs)
+          .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
+      } else {
+        return this.reprocessWebhook(webhook);
+      }
+    }
+    this.logger.error(
+      { ...params, ...webhook },
+      'Webhook not found.',
+      'Queue Service - InstaPay Webhook'
+    );
+    return 0;
   }
 
   async toBase36BigInt(num: bigint): Promise<string> {
@@ -91,6 +156,15 @@ export class InstapayService {
       num = num / 36n;
     }
     return result;
+  }
+
+  async reprocessWebhook(webhook: InstaPayTransactionLogs) {
+    let params = JSON.parse(webhook.transactionDetails);
+    if (params['isReceiving']) {
+      return await this.receiveCreditTransfer(params, webhook.id);
+    } else {
+      return await this.checkTransaction(params, webhook.id);
+    }
   }
 
   async generateTransactionReferenceNumber(applicationId: number): Promise<string> {
@@ -121,37 +195,34 @@ export class InstapayService {
     manager: EntityManager,
     transactionDetailsId: number,
     creditToWallet: Wallet,
-    creditAmount: number,
-    totalTransactionFee: number = 0
+    creditAmount: number
   ) {
     let currentBalance = Number(creditToWallet.currentBalance);
+    const credit_amount = Math.round(creditAmount);
     this.logger.debug(
-      { currentBalance, creditAmount },
-      'Crediting to wallet: ' + creditToWallet.accountNumber,
+      { currentBalance, credit_amount },
+      'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
       'TraxionPay Service'
     );
+    // use atomic updates
+    await manager.getRepository(Wallet).increment(
+      { id: creditToWallet.id },
+      "currentBalance", Math.round(credit_amount)
+    );
+    /*
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
-      { currentBalance: (currentBalance + creditAmount) }
+      { currentBalance: (currentBalance + credit_amount) }
     );
+    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
-      amount: creditAmount,
+      amount: Math.round(credit_amount),
       creditDebit: 'cr',
       dateTimeCreated: new Date()
     });
-    if (totalTransactionFee) {
-      // create a ledger entry
-      await manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: creditToWallet.id,
-        amount: totalTransactionFee,
-        creditDebit: 'dr',
-        dateTimeCreated: new Date()
-      });
-    }
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -159,45 +230,54 @@ export class InstapayService {
     transactionDetailsId: number,
     debitFromWallet: Wallet,
     debitAmount: number,
-    totalTransactionFee: number = 0
+    totalTransactionFee?: number
   ) {
     let currentBalance = Number(debitFromWallet.currentBalance);
     let total_debit = Number(debitAmount);
     if (totalTransactionFee) {
       total_debit += Number(totalTransactionFee);
+      if (currentBalance >= total_debit) {
+        this.logger.debug(
+          { currentBalance, total_debit },
+          'Debiting transaction fee from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
+          'TraxionPay Service'
+        );
+        // create a ledger entry
+        await manager.getRepository(Ledger).insert({
+          transactionId: transactionDetailsId,
+          walletId: debitFromWallet.id,
+          amount: Math.round(totalTransactionFee),
+          creditDebit: 'dr',
+          dateTimeCreated: new Date()
+        });
+      }
+    }
+    if (currentBalance >= total_debit) {
+      this.logger.debug(
+        { currentBalance, total_debit },
+        'Debiting debit amount from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
+        'TraxionPay Service'
+      );
+      // use atomic updates
+      await manager.getRepository(Wallet).decrement(
+        { id: debitFromWallet.id },
+        "currentBalance", Math.round(total_debit)
+      );
+      /*
+      await manager.getRepository(Wallet).update(
+        { id: debitFromWallet.id },
+        { currentBalance: Number(currentBalance - total_debit) }
+      );
+      */
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: debitFromWallet.id,
-        amount: totalTransactionFee,
+        amount: Math.round(debitAmount),
         creditDebit: 'dr',
         dateTimeCreated: new Date()
       });
     }
-    if (currentBalance < total_debit) {
-      this.logger.debug(
-        { debitFromWallet },
-        'Account to be debited does not have enough balance to proceed with the transaction.',
-        'TraxionPay Service'
-      );
-    }
-    this.logger.debug(
-      { currentBalance, total_debit },
-      'Debiting from wallet: ' + debitFromWallet.accountNumber,
-      'TraxionPay Service'
-    );
-    await manager.getRepository(Wallet).update(
-      { id: debitFromWallet.id },
-      { currentBalance: Number(currentBalance - total_debit) }
-    );
-    // create a ledger entry
-    await manager.getRepository(Ledger).insert({
-      transactionId: transactionDetailsId,
-      walletId: debitFromWallet.id,
-      amount: Number(debitAmount),
-      creditDebit: 'dr',
-      dateTimeCreated: new Date()
-    });
   }
 
   async authenticate(auth) {
@@ -216,7 +296,6 @@ export class InstapayService {
   }
 
   async receiveCreditTransfer(params, instapayTransactionLogId) {
-
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
@@ -224,7 +303,7 @@ export class InstapayService {
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
     const pesoAmount = params['amount'];
-    const amount = parseFloat(pesoAmount) * 100; // convert the value to cents
+    const amount = Math.round(parseFloat(pesoAmount) * 100); // convert the value to cents
     const thirdPartyReferenceNumber = params['referenceNumber'];
     const transactionType = params['type'];
     const incomingReferenceLabel = params.referenceLabel ?? null;
@@ -313,7 +392,7 @@ export class InstapayService {
           return 0;
         }
         if (account.kycStatus != 3) {
-          this.logger.error(
+          this.logger.warn(
             { transactionId: thirdPartyReferenceNumber, ...params },
             'NOTICE: Person is not yet verified.',
             'Queue Service - InstaPay Webhook'
@@ -326,8 +405,8 @@ export class InstapayService {
             personId: account.personId
           });
 
-        const transactionFeeObject = await getTransactionFee(this.dataSource, {
-          amount: amount,
+        const transactionFeeObject = await getTransactionFee(runner.manager, {
+          amount: Math.round(amount),
           institutionId: institutionId,
           transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
           transactionCode: null,
@@ -335,12 +414,6 @@ export class InstapayService {
           userId: null,
           merchantId: merchantDetails?.id || null
         });
-
-        /*
-        transaction.totalAmount = Number(transactionFee.totalAmount);
-        transaction.feeAmount = Number(transactionFee.feeAmount);
-        transaction.creditAmount = Number(transactionFee.amount);
-        */
 
         let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
@@ -365,15 +438,15 @@ export class InstapayService {
         });
 
         let transaction_details_id;
-        const transactionDetails = await transactionDetailsRepo.insert({
+        await transactionDetailsRepo.insert({
           batchReferenceId: header_id,
           transactionReferenceNumber: referenceNumber,
           institutionId: institutionId,
           aggregatorId: aggregatorId,
-          integratorReferenceNumber: thirdPartyReferenceNumber,
+          integratorReferenceNumber: incomingReferenceLabel || thirdPartyReferenceNumber,
           aggregatorReferenceNumber: thirdPartyReferenceNumber,
-          transactionAmount: transactionFeeObject.totalAmount,
-          transactionFee: transactionFeeObject.feeAmount,
+          transactionAmount: Math.round(transactionFeeObject.totalAmount),
+          transactionFee: Math.round(transactionFeeObject.feeAmount),
           creditToWalletId: account.walletId,
           status: 1,
           remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${thirdPartyReferenceNumber}.`,
@@ -383,15 +456,14 @@ export class InstapayService {
           transaction_details_id = result.raw[0].ID;
         });
 
-        const creditToWallet = await walletRepo.findOneBy({ id: account?.walletId });
+        const creditToWallet = await walletRepo.findOneBy({ id: account.walletId });
 
         if (creditToWallet) {
           await this.creditToWalletWithLedgerEntry(
             runner.manager,
             transaction_details_id,
             creditToWallet,
-            transactionFeeObject.amount
-            //transactionFeeObject.feeAmount
+            Math.round(transactionFeeObject.amount)
           );
 
           const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
@@ -431,9 +503,27 @@ export class InstapayService {
               error: (err) => console.error('Failed to send message', err),
             });
           }
-
           // inform recipient of the transaction via webhook URL
-          await this.informRecipient(merchantDetails?.cashInWebhookURL, thirdPartyReferenceNumber, params);
+          this.client.emit(
+            { cmd: 'notify-webhook-recipient' },
+            {
+              webhookUrl: merchantDetails?.cashInWebhookURL,
+              payload: {
+                transactionReferenceNumber: referenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel || '',
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
+            }
+          );
+        } else {
+          this.logger.error(
+            { transactionId: thirdPartyReferenceNumber, ...params },
+            'Credit to wallet not found.',
+            'Queue Service - InstaPay Webhook'
+          );
         }
 
         // update qr reference label - attach aggregator
@@ -447,7 +537,7 @@ export class InstapayService {
               .insert({
                 referenceLabelId: referenceLabel.id,
                 referenceNumber: thirdPartyReferenceNumber,
-                amount: amount,
+                amount: Math.round(amount),
                 type: 'cr',
                 dateTimeCreated: transactionDate
               });
@@ -463,6 +553,10 @@ export class InstapayService {
 
       } else {
         await runner.rollbackTransaction();
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: -1 });
+        }
         this.logger.error(
           { ...params },
           'Unexpected status received.',
@@ -471,14 +565,14 @@ export class InstapayService {
       }
     } catch (error) {
       this.logger.error(
-        { ...params },
-        'An error occurred while processing InstaPay Webhook. ' + error.message,
+        { ...params, ...error },
+        `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - InstaPay Webhook'
       );
       await runner.rollbackTransaction();
     }
 
-    if (transactionType == 'QP2M') {
+    if (transactionType == 'QP2M' && this.CTM_URL?.length > 0) {
       // notify ctm core of the transaction, whether or not it's for them
       let url = this.CTM_URL + 'transaction/qr-ph/webhook/';
       try {
@@ -494,7 +588,7 @@ export class InstapayService {
         );
       } catch (error) {
         this.logger.error(
-          { params },
+          { ...params, ...error },
           'Webhook call issue with ctm core: ' + error.message,
           'Queue Service - InstaPay Webhook'
         );
@@ -506,49 +600,43 @@ export class InstapayService {
     };
   }
 
-  async informRecipient(cashInUrl: string, aggregatorReferenceNumber: string, params) {
+  async informRecipient(webhookUrl: string, payload: any) {
     // if available
-    if (cashInUrl) {
+    if (webhookUrl) {
       try {
-        let url = cashInUrl;
-        if (url) {
-          let payload = {
-            referenceNumber: aggregatorReferenceNumber,
-            status: 1,
-            errorCode: params?.errorCode ?? '',
-            amount: parseFloat(params['amount']),
-            referenceLabel: params?.referenceLabel || '',
-          };
-          const thirdPartyResponse = await firstValueFrom(
-            this.httpService.post(url, JSON.stringify(payload), {
-              headers: { 'content-type': 'application/json' },
-            }),
-          );
-
-          this.logger.debug(
-            { thirdPartyResponse },
-            '3rd Party success webhook call: ' + JSON.stringify(thirdPartyResponse),
-            'Queue Service - InstaPay Webhook'
-          );
-        } else {
-          this.logger.debug(
-            { params },
-            'User does not have a cash in call back URL.',
-            'Queue Service - InstaPay Webhook'
-          );
-        }
+        this.logger.debug(
+          { payload },
+          `3rd Party webhook call to ${webhookUrl}`,
+          'Queue Service - InstaPay Webhook'
+        );
+        const thirdPartyResponse = await firstValueFrom(
+          this.httpService.post(webhookUrl, JSON.stringify(payload), {
+            timeout: 30000,
+            headers: { 'content-type': 'application/json' },
+          }),
+        );
+        this.logger.debug(
+          { thirdPartyResponse },
+          '3rd Party success webhook call.',
+          'Queue Service - InstaPay Webhook'
+        );
       } catch (error) {
         this.logger.error(
-          { params },
-          '3rd Party webhook call issue: ' + JSON.stringify(error),
+          { ...payload, ...error },
+          '3rd Party webhook call issue: ' + error.message,
           'Queue Service - InstaPay Webhook'
         );
       }
+    } else {
+      this.logger.debug(
+        { ...payload },
+        'User does not have a cash in call back URL.',
+        'Queue Service - InstaPay Webhook'
+      );
     }
   }
 
-  async checkTransaction(params) {
-
+  async checkTransaction(params, instapayTransactionLogId) {
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
@@ -565,18 +653,24 @@ export class InstapayService {
     let institutionId = params.institutionID ?? 2122;
 
     try {
-      if (params['status'] == 'ACTC') {
-        let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
-        let walletRepo = runner.manager.getRepository(Wallet);
-        const transaction = await transactionDetailsRepo.findOneBy({
-          aggregatorReferenceNumber: thirdPartyReferenceNumber
-        });
 
-        if (transaction) {
+      let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
+      let walletRepo = runner.manager.getRepository(Wallet);
+      const transaction = await transactionDetailsRepo.findOneBy({
+        aggregatorReferenceNumber: thirdPartyReferenceNumber
+      });
+
+      if (transaction) {
+        const debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
+        const merchantDetails = await runner.manager.getRepository(Merchant)
+          .findOneBy({
+            personId: debitFromWallet?.personId
+          });
+
+        if (params['status'] == 'ACTC') {
           // update to successful, not receiving so just update wallet with ledger entries
           await transactionDetailsRepo.update({ id: transaction.id }, { status: 1, dateTimeStatusUpdated: new Date() });
           // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
-          const debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
           if (debitFromWallet) {
             await this.debitFromWalletWithLedgerEntry(
               runner.manager,
@@ -585,7 +679,7 @@ export class InstapayService {
               amount,
               transaction.transactionFee
             );
-            
+
             let transactionDate = new Date();
             const newRecipientBalance = await getCurrentBalance(runner.manager, debitFromWallet.id);
             const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -647,17 +741,52 @@ export class InstapayService {
                 error: (err) => console.error('Failed to send message', err),
               });
             }
-
             // inform recipient of the transaction via webhook URL
-            // await this.informRecipient(account?.userId, thirdPartyReferenceNumber, params);
-            
+            await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+              status: 1,
+              errorCode: params?.errorCode ?? '',
+              amount: parseFloat(params['amount'])
+            });
+          }
+        } else if (params['status'] == 'RJCT' || params['status'] == 'ACWP') {
+          // update to failed due to rejected or legacy system
+          await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
+          if (merchantDetails) {
+            // inform recipient of the transaction via webhook URL
+            await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+              status: -1,
+              errorCode: params?.errorCode ?? '',
+              amount: parseFloat(params['amount']),
+            });
           }
         }
+
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction.id.toString() });
+        }
+      } else {
+        await runner.rollbackTransaction();
+        if (instapayTransactionLogId) {
+          await runner.manager.getRepository(InstaPayTransactionLogs)
+            .update({ id: instapayTransactionLogId }, { status: -1 });
+        }
+        this.logger.error(
+          { ...params },
+          'Transaction not found.',
+          'Queue Service - InstaPay Webhook'
+        );
       }
 
       await runner.commitTransaction();
-      
-    }  catch (error) {
+
+    } catch (error) {
       this.logger.error(
         { ...params },
         'An error occurred while processing InstaPay Webhook - check transaction. ' + error.message,

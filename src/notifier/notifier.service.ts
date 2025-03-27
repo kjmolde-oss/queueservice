@@ -3,7 +3,8 @@ import { Queue } from "bull";
 import { 
   NOTIFICATION_QUEUE,
   SEND_NOTIFICATION_TO_QUEUE,
-  SEND_PRIVATE_NOTIFICATION_TO_QUEUE
+  SEND_PRIVATE_NOTIFICATION_TO_QUEUE,
+  SEND_WEBHOOK_NOTIFICATION_TO_QUEUE
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
@@ -34,6 +35,17 @@ export class NotificationService {
     );
     const job = await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, params);
     return ''+job.id || '';
+  }
+
+  public async notifyWebhookRecipient(params): Promise<string> {
+    this.logger.debug
+    (
+      params,
+      'Processing of Credit Recipient Notification pushed to Queue.',
+      'Queue Service - Notifier'
+    );
+    const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params);
+    return ''+job.id || ''; 
   }
 
 }

@@ -235,7 +235,7 @@ export class UnionbankService {
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
-        amount: totalTransactionFee,
+        amount: Math.round(totalTransactionFee),
         creditDebit: "cr",
         dateTimeCreated: new Date(),
       });
@@ -247,15 +247,16 @@ export class UnionbankService {
     );
     await manager
       .getRepository(Wallet)
-      .update(
+      .increment(
         { id: creditToWallet.id },
-        { currentBalance: currentBalance + totalCredit }
+        "currentBalance",
+        Math.round(totalCredit)
       );
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
-      amount: creditAmount,
+      amount: Math.round(creditAmount),
       creditDebit: "cr",
       dateTimeCreated: new Date(),
     });
@@ -276,7 +277,7 @@ export class UnionbankService {
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: debitFromWallet.id,
-        amount: totalTransactionFee,
+        amount: Math.round(totalTransactionFee),
         creditDebit: "dr",
         dateTimeCreated: new Date(),
       });
@@ -295,15 +296,16 @@ export class UnionbankService {
     );
     await manager
       .getRepository(Wallet)
-      .update(
+      .decrement(
         { id: debitFromWallet.id },
-        { currentBalance: Number(currentBalance - total_debit) }
+        "currentBalance",
+        Math.round(total_debit)
       );
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: debitFromWallet.id,
-      amount: Number(debitAmount),
+      amount: Math.round(debitAmount),
       creditDebit: "dr",
       dateTimeCreated: new Date(),
     });
@@ -418,13 +420,15 @@ export class UnionbankService {
     await this.dataSource.getRepository(TransactionDetails).update(
       { id: transactionId },
       {
-        status: 2,
+        status: -1,
         responsePayloadFromAggregator: JSON.stringify(
           responsePayloadFromAggregator
         ),
       }
     );
-
+    // simply update the status as failed
+    return 1;
+    /*
     let transaction = await this.dataSource
       .getRepository(TransactionDetails)
       .createQueryBuilder("td")
@@ -542,6 +546,7 @@ export class UnionbankService {
     } finally {
       await runner.release();
     }
+    */
   }
 
   async toBase36BigInt(num: bigint): Promise<string> {

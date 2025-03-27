@@ -7,10 +7,13 @@ import {
   PROCESS_GCASH_NOTIFICATION, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
+  QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
+  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   TASK_QUEUE, 
-  TEST_QUEUE 
+  TEST_QUEUE, 
+  TRIGGER_INSTAPAY_WEBHOOK
 } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
@@ -149,6 +152,27 @@ export class TaskProcessor {
     return true;
   }
 
+  @Process(QUERY_PENDING_TRANSACTIONS)
+  public async queryPendingTransactions(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Pending Dp/Other Transactions',
+      'Queue Service - DPay (pending txns)'
+    );
+    try {
+      return 1; //this.gcashService.queryPendingTransactions(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of pending Dp/Other transactions: " + error.message,
+        'Queue Service - DPay (pending txns)'
+      );
+    }
+    return true;
+  }
+
   @Process(QUERY_PENDING_GCASH_TRANSACTIONS)
   public async queryPendingGCashTransactions(job: Job<{ params: any }>) {
     let params = job.data;
@@ -180,7 +204,7 @@ export class TaskProcessor {
       'Queue Service - TraxionPay Wallets'
     );
     try {
-      return this.transactionService.runMonthlyAccountingCycle(params);
+      return true; //this.transactionService.runMonthlyAccountingCycle(params);
     } catch (error) {
       this.logger.error(
         job,
@@ -206,6 +230,27 @@ export class TaskProcessor {
       this.logger.error(
         job,
         "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+    }
+    return true;
+  }
+
+  @Process(TRIGGER_INSTAPAY_WEBHOOK)
+  public async triggerInstaPayWebhook(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of InstaPay Webhook Trigger',
+      'Queue Service - InstaPay Webhook'
+    );
+    try {
+      return this.instaPayService.triggerInstaPayWebhook(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with triggering of existing InstaPay Webhook: " + error.message,
         'Queue Service - InstaPay Webhook'
       );
     }
@@ -249,6 +294,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with querying and processing of Unionbank pending transactions: " + error.message,
         'Queue Service - Unionbank (pending txns)'
+      );
+    }
+    return true;
+  }
+
+  @Process(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS)
+  public async queryUnprocessedInstapayWebhooks(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Query and Processing of Unprocessed InstaPay Webhooks',
+      'Queue Service - InstaPay Webhooks'
+    );
+    try {
+      return this.instaPayService.queryUnprocessedInstapayWebhooks(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with querying and processing of unprocessed instapay webhooks: " + error.message,
+        'Queue Service - InstaPay Webhooks'
       );
     }
     return true;

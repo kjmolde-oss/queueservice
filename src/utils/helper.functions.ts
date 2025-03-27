@@ -6,10 +6,15 @@ import axios from 'axios';
 import * as XLSX from 'xlsx';
 import { GetTransactionFeeDto } from './dto/get-transaction-fee.dto';
 import { TransactionFee } from 'src/database/entities/transaction.fee.entity';
-import { Brackets, EntityManager } from 'typeorm';
+import { Brackets, DataSource, EntityManager } from 'typeorm';
 import { User } from 'src/database/entities/user.entity';
 import { Wallet } from 'src/database/entities/wallet.entity';
 import * as crypto from "node-cryptojs-aes";
+import { readFileSync } from "fs";
+import { resolve } from "path";
+import { parsePrivateKey } from 'sshpk';
+import { sign } from "crypto";
+import * as moment from "moment";
 
 
 type WorksheetData = Record<string, any>[];
@@ -98,6 +103,25 @@ export async function dateFormat(date: Date): Promise<string> {
   }).replace(',', '');
 }
 
+export function getInstaPayAuthToken() {
+  let date = moment().format('YYYYMMDD');
+  let passphrase = 'INSTAPAY' + date;
+  let token = null;
+  try {
+    const keyData = readFileSync(
+      resolve(process.env.INSTAPAY_PRIVATE_KEY_PATH),
+    ).toString();
+    const privateKeyRaw = parsePrivateKey(keyData, 'ssh-private');
+    const privateKey = privateKeyRaw.toBuffer('pkcs8');
+
+    token = sign('SHA256', new Uint8Array(Buffer.from(passphrase)), privateKey);
+  } catch (error) {
+    console.log("=========", error);
+  }
+  console.log("---------------------",token, process.env.INSTAPAY_PRIVATE_KEY_PATH)
+  return token.toString('base64');
+}
+
 export async function getPersonsTransactionalDetails(manager: EntityManager, account: string) {
     /* account may be a primary email, mobile number, wallet code or account number  */
     return await manager.getRepository(User)
@@ -159,17 +183,18 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     return crypto.CryptoJS.AES.decrypt(encrypted, passphrase, { format: OpenSslFormatter }).toString(crypto.CryptoJS.enc.Utf8);
   }
 
-  export async function getTransactionFee(dataSource, params: GetTransactionFeeDto): Promise<any> {
+  export async function getTransactionFee(dataSource: EntityManager, params: GetTransactionFeeDto): Promise<any> {
     const {
       applicationId,
       institutionId,
       transactionCodeId,
       transactionCode,
-      merchantId
+      merchantId,
+      amount
     } = params;
 
     const transactionFeeRepository = dataSource.getRepository(TransactionFee);
-    let amount = params.amount;
+    // let amount = Math.round(params.amount);
     let result_object = {
       amount: amount,
       feeAmount: 0,
@@ -199,10 +224,11 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       )
       .andWhere('tf.institutionId = :institutionId', { institutionId: institutionId })
       .andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
-    if (merchantId)
+    if (merchantId) {
       qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
-    if (applicationId)
+    } else if (applicationId) {
       qb.andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
+    }
 
     let query = await qb.getRawOne();
 
@@ -228,14 +254,14 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
     }
 
-    let feeValue = query.feeAmount;
-    let totalAmount = amount;
-    let creditAmount = amount;
+    let feeValue = Math.round(query.feeAmount);
+    let totalAmount = Math.round(amount);
+    let creditAmount = Math.round(amount);
 
     switch (query.feeType) {
       case 3:
         feeValue = Math.round(amount * feeValue / 10000); // percentage type plus addOnFee
-        feeValue += query.addOnFee;
+        feeValue += Math.round(query.addOnFee);
         break;
       case 2:
         feeValue = Math.round(amount * feeValue / 10000); // percentage type
@@ -245,15 +271,15 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     }
 
     if (query.feeProcessType == 2) {
-      creditAmount -= feeValue;
+      creditAmount -= Math.round(feeValue);
     } else {
-      totalAmount += feeValue;
+      totalAmount += Math.round(feeValue);
     }
 
     return {
-      amount: creditAmount,
-      feeAmount: feeValue,
-      totalAmount: totalAmount
+      amount:  Math.round(creditAmount),
+      feeAmount: Math.round(feeValue),
+      totalAmount: Math.round(totalAmount)
     };
   }
 

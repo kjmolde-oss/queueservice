@@ -72,6 +72,16 @@ export class TaskController {
     return jobId;
   }
 
+  @MessagePattern({ cmd: 'query-pending-transactions' })
+  async queryPendingTransactions(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process pending Transactions.', 
+      'Queue Service - Dpay Others (pending txns)'
+    );
+    return await this.taskService.queryPendingTransactions(params);
+  }
+
   @MessagePattern({ cmd: 'query-pending-gcash-transactions' })
   async queryPendingGCashTransactions(params): Promise<string> {
     this.logger.debug(
@@ -102,6 +112,16 @@ export class TaskController {
     return await this.taskService.processInstaPayWebhook(params);
   }
 
+  @MessagePattern({ cmd: 'trigger-instapay-webhook' })
+  async triggerInstaPayWebhook(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to trigger an existing InstaPay Webhooks.', 
+      'Queue Service - InstaPay Webhook'
+    );
+    return await this.taskService.triggerInstaPayWebhook(params);
+  }
+
   @MessagePattern({ cmd: 'process-bulk-disbursement' })
   async processBulkDisbursement(params): Promise<string> {
     this.logger.debug(
@@ -120,6 +140,16 @@ export class TaskController {
       'Queue Service - Unionbank (pending txns)'
     );
     return await this.taskService.queryPendingUnionbankTransactions(params);
+  }
+
+  @MessagePattern({ cmd: 'query-unprocessed-instapay-webhooks' })
+  async queryUnprocessedInstapayWebhooks(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to query and process instapay webhooks.', 
+      'Queue Service - Instapay Webhook'
+    );
+    return await this.taskService.queryUnprocessedInstapayWebhooks(params);
   }
 
   @EventPattern({ cmd: 'health' })

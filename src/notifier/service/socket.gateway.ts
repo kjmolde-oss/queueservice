@@ -20,7 +20,7 @@ import { aesDecrypt } from 'src/utils/helper.functions';
 
 @Injectable()
 @WebSocketGateway(5030, { 
-  cors: true
+  cors: false
 })
 export class SocketGateway
   implements 
@@ -99,7 +99,7 @@ export class SocketGateway
       throw new UnauthorizedException('Please provide your client id (person code).');
     }
     try {
-      console.log(authToken);
+      //console.log(authToken);
       const token = authToken.split(' ')[1];
       if (!token) {
         throw new UnauthorizedException('Token is not provided.');

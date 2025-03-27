@@ -11,8 +11,6 @@ import { Brackets, DataSource, LessThanOrEqual } from "typeorm";
 import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
-import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.breakdown.entity";
-import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { Aggregator } from "src/database/entities/aggregator.entity";
 import * as moment from 'moment';
@@ -23,6 +21,7 @@ import { UserConfig } from "src/database/entities/user.config.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
+import { Merchant } from "src/database/entities/merchant.entity";
 
 @Injectable()
 export class GCashService {
@@ -201,11 +200,18 @@ export class GCashService {
 
       // update wallets with current balances
       if (transaction.creditToWalletId) {
-        let currentBalance = Number(creditToWallet?.currentBalance);
+        // use atomic update
+        await walletRepository.increment(
+          { id: transaction.creditToWalletId }, 
+          "currentBalance", Math.round(creditAmount)
+        );
+        //let currentBalance = Number(creditToWallet?.currentBalance);
+        /*
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }
         );
+        */
       }
 
       await runner.manager.getRepository(ServiceQueueTasks)
@@ -223,6 +229,7 @@ export class GCashService {
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
+      const merchantDetails = await runner.manager.getRepository(Merchant).findOneBy({ personId: creditToWallet.personId });
 
       if (person_object) {
         // inform recipient of the transaction update
@@ -243,6 +250,16 @@ export class GCashService {
           error: (err) => console.error('Failed to send message', err),
         });
       }
+
+      // inform recipient of the transaction via webhook URL
+      await this.informRecipient(merchantDetails?.cashInWebhookURL, {
+        referenceNumber: transaction.transactionReferenceNumber,
+        aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+        qrReferenceLabel: '',
+        status: 1,
+        errorCode: '',
+        amount: cr_amount,
+      });
 
       this.logger.debug(
         { transactionId: transactionId },
@@ -282,8 +299,45 @@ export class GCashService {
     );
     await this.dataSource.getRepository(TransactionDetails).update(
       { transactionReferenceNumber: transactionId },
-      { status: -1 }
+      { status: -2, dateTimeStatusUpdated: new Date() }
     );
+  }
+
+  async informRecipient(webhookUrl: string, payload: any) {
+    // if available
+    if (webhookUrl) {
+      try {
+        this.logger.debug(
+          { payload },
+          `3rd Party webhook call to ${webhookUrl}`,
+          'Queue Service - GCash Webhook'
+        );
+        const thirdPartyResponse = await firstValueFrom(
+          this.httpService.post(webhookUrl, JSON.stringify(payload), {
+            timeout: 30000,
+            headers: { 'content-type': 'application/json' },
+          }),
+        );
+        this.logger.debug(
+          { thirdPartyResponse },
+          '3rd Party success webhook call.',
+          'Queue Service - GCash Webhook'
+        );
+
+      } catch (error) {
+        this.logger.error(
+          { payload },
+          '3rd Party webhook call issue: ' + error.message,
+          'Queue Service - GCash Webhook'
+        );
+      }
+    } else {
+      this.logger.debug(
+        { payload },
+        'User does not have a cash in call back URL.',
+        'Queue Service - GCash Webhook'
+      );
+    }
   }
 
   async queryPendingTransactions(params) {

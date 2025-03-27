@@ -48,7 +48,24 @@ export class NotificationController {
         status: 0,
         dateTimeCreated: new Date()
       });
+    return jobId;
+  }
 
+  @MessagePattern({ cmd: 'notify-webhook-recipient' })
+  async notifyWebhookRecipient(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to notify credit/debit recipient via webhook.', 
+      'Queue Service - Notifier'
+    );
+    const jobId = await this.notificationService.notifyWebhookRecipient(params);
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        jobId: jobId,
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
     return jobId;
   }
 
