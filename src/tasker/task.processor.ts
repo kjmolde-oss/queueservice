@@ -4,7 +4,9 @@ import {
   PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
+  PROCESS_GCASH_ERROR_CALLBACK, 
   PROCESS_GCASH_NOTIFICATION, 
+  PROCESS_GCASH_SUCCESS_CALLBACK, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
   QUERY_PENDING_TRANSACTIONS, 
@@ -189,6 +191,48 @@ export class TaskProcessor {
         job,
         "Something went wrong with querying and processing of GCash pending transactions: " + error.message,
         'Queue Service - GCash (pending txns)'
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_GCASH_SUCCESS_CALLBACK)
+  public async processGCashSuccessCallback(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of GCash Success Transaction callback',
+      'Queue Service - GCash (callback)'
+    );
+    try {
+      return this.gcashService.processSuccessCallback(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of GCash success transaction callback: " + error.message,
+        'Queue Service - GCash (callback)'
+      );
+    }
+    return true;
+  }
+
+  @Process(PROCESS_GCASH_ERROR_CALLBACK)
+  public async processGCashErrorCallback(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of GCash Error Transaction callback',
+      'Queue Service - GCash (callback)'
+    );
+    try {
+      return this.gcashService.processErrorCallback(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of GCash error transaction callback: " + error.message,
+        'Queue Service - GCash (callback)'
       );
     }
     return true;

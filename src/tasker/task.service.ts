@@ -4,7 +4,9 @@ import {
   PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
+  PROCESS_GCASH_ERROR_CALLBACK, 
   PROCESS_GCASH_NOTIFICATION, 
+  PROCESS_GCASH_SUCCESS_CALLBACK, 
   PROCESS_INSTAPAY_WEBHOOK, 
   QUERY_PENDING_GCASH_TRANSACTIONS, 
   QUERY_PENDING_TRANSACTIONS, 
@@ -76,6 +78,26 @@ export class TaskService {
       'Queue Service - GCash (pending txns)'
     );
     const job = await this.taskQueue.add(QUERY_PENDING_GCASH_TRANSACTIONS, params);
+    return ''+job.id || '';
+  }
+
+  public async processGCashSuccessCallback(params): Promise<string> {
+    this.logger.debug(
+      params,
+      'Processing of GCash Success Callback pushed to Queue.',
+      'Queue Service - GCash'
+    );
+    const job = await this.taskQueue.add(PROCESS_GCASH_SUCCESS_CALLBACK, params);
+    return ''+job.id || '';
+  }
+
+  public async processGCashErrorCallback(params): Promise<string> {
+    this.logger.debug(
+      params,
+      'Processing of GCash Error Callback pushed to Queue.',
+      'Queue Service - GCash'
+    );
+    const job = await this.taskQueue.add(PROCESS_GCASH_ERROR_CALLBACK, params);
     return ''+job.id || '';
   }
 

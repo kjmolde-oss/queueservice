@@ -92,6 +92,26 @@ export class TaskController {
     return await this.taskService.queryPendingGCashTransactions(params);
   }
 
+  @MessagePattern({ cmd: 'process-gcash-success-callback' })
+  async processGCashSuccessCallback(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process successful GCash Transaction.', 
+      'Queue Service - GCash (callback)'
+    );
+    return await this.taskService.processGCashSuccessCallback(params);
+  }
+
+  @MessagePattern({ cmd: 'process-gcash-error-callback' })
+  async processGCashErrorCallback(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to process failed GCash Transaction.', 
+      'Queue Service - GCash (callback)'
+    );
+    return await this.taskService.processGCashErrorCallback(params);
+  }
+
   @MessagePattern({ cmd: 'run-monthly-accounting-cycle' })
   async runMonthlyAccountingCycle(params): Promise<string> {
     this.logger.debug(

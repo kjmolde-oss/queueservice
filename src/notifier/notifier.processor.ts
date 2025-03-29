@@ -9,7 +9,7 @@ import {
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { SocketService } from "./service/socket.service";
-import { firstValueFrom } from "rxjs";
+import { catchError, delay, firstValueFrom, mergeMap, retryWhen, scan, throwError, timer } from "rxjs";
 import { HttpService } from "@nestjs/axios";
 
 @Injectable()
@@ -128,12 +128,40 @@ export class NotificationProcessor {
             `3rd Party webhook call to ${params.webhookUrl}`,
             'Queue Service - InstaPay Webhook'
           );
+
+          const MAX_RETRIES = parseInt(process.env.BACKOFF_MAX_RETRIES || '3', 10);
+          const POWER_DELAY = parseInt(process.env.BACKOFF_POWER_DELAY || '4', 10);
+          const INITIAL_DELAY = parseInt(process.env.BACKOFF_INITIAL_DELAY || '60000', 10);
+          
+          // exponential backoff retry of 1 minute, 4 minutes and 16 minutes
           const thirdPartyResponse = await firstValueFrom(
             this.httpService.post(params.webhookUrl, JSON.stringify(params.payload), {
-              timeout: 30000,
+              timeout: 10000,
               headers: { 'content-type': 'application/json' },
-            }),
+            }).pipe(
+              mergeMap((response) => {
+                return response.status >= 200 && response.status < 300
+                  ? [response]
+                  : throwError(() => new Error('Non-2xx response'));
+              }),
+              catchError((error, caught) => {
+                return caught.pipe(
+                  mergeMap((_, retryCount) => {
+                    if (retryCount >= MAX_RETRIES) {
+                      return throwError(() => error);
+                    }
+                    const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
+                    this.logger.warn(
+                      `Retrying webhook call... Attempt ${retryCount + 1} after ${delayTime}ms`,
+                      'Queue Service - InstaPay Webhook'
+                    );
+                    return timer(delayTime);
+                  })
+                );
+              })
+            )
           );
+      
           this.logger.debug(
             { thirdPartyResponse },
             '3rd Party success webhook call.',
@@ -142,7 +170,7 @@ export class NotificationProcessor {
           return true;
         } catch (error) {
           this.logger.error(
-            { payload: params.payload, ...error },
+            { payload: params.payload },
             '3rd Party webhook call issue: ' + error.message,
             'Queue Service - InstaPay Webhook'
           );

@@ -151,7 +151,6 @@ export class GCashService {
       'Queue Service - GCash'
     );
     try {
-
       // update transaction as successful
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
       let ledgerRepository = runner.manager.getRepository(Ledger);
@@ -165,7 +164,8 @@ export class GCashService {
         /* update the service queue task here as successful since the transaction is already updated */
         await runner.manager.getRepository(ServiceQueueTasks)
           .update({ transactionId: transactionId }, { status: 1 });
-
+          
+        await runner.rollbackTransaction();
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -250,16 +250,21 @@ export class GCashService {
           error: (err) => console.error('Failed to send message', err),
         });
       }
-
       // inform recipient of the transaction via webhook URL
-      await this.informRecipient(merchantDetails?.cashInWebhookURL, {
-        referenceNumber: transaction.transactionReferenceNumber,
-        aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
-        qrReferenceLabel: '',
-        status: 1,
-        errorCode: '',
-        amount: cr_amount,
-      });
+      this.client.emit(
+        { cmd: 'notify-webhook-recipient' },
+        {
+          webhookUrl: merchantDetails?.cashInWebhookURL,
+          payload: {
+            transactionReferenceNumber: transaction.transactionReferenceNumber,
+            aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+            qrReferenceLabel: '',
+            status: 1,
+            errorCode: '',
+            amount: cr_amount
+          }
+        }
+      );
 
       this.logger.debug(
         { transactionId: transactionId },
@@ -376,6 +381,24 @@ export class GCashService {
         'Queue Service - GCash'
       );
     }
+  }
+
+  async processSuccessCallback(params) {
+    this.logger.debug(
+      { params },
+      'Processing GCash success callback.',
+      'Queue Service - GCash'
+    );
+    return await this.successfulTransaction(params.txnid);
+  }
+
+  async processErrorCallback(params) {
+    this.logger.debug(
+      { params },
+      'Processing GCash error callback.',
+      'Queue Service - GCash'
+    );
+    return await this.failedTransaction(params.txnid);
   }
 
   async sendNotificationToTransactionCreator(transactionId: number, status: string) {

@@ -309,6 +309,7 @@ export class InstapayService {
     const incomingReferenceLabel = params.referenceLabel ?? null;
     const senderAccountNumber = params.senderAccountNumber ?? null;
     const senderAccountName = params.senderAccountName ?? null;
+    const date = params.date ?? null;
     let institutionId = params.institutionID ?? 2122;
 
     try {
@@ -422,7 +423,7 @@ export class InstapayService {
         let referenceNumber = await this.generateTransactionReferenceNumber(applicationId);
         let batchReferenceNumber = uuid();
 
-        let transactionDate = new Date();
+        let transactionDate = date!=null ? new Date(date) : new Date();
 
         let header_id;
         await transactionHeaderRepo.insert({
