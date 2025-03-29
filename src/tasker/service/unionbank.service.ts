@@ -67,7 +67,7 @@ export class UnionbankService {
         client_id: this.CLIENT_ID,
         username: this.USERNAME,
         password: this.PASSWORD,
-        scope: scope,
+        scope: scope == "pesonet" ? "transfers_pesonet" : scope,
       };
 
       let url = this.UB_URL + "/partners/v1/oauth2/token";
