@@ -90,7 +90,7 @@ export class InstapayService {
         },
         order: { datetimeRecorded: 'ASC' },
         skip: 0,
-        take: 10
+        take: parseInt(process.env.WEBHOOK_RETRIGGER_COUNT || '20', 10)
       });
       this.logger.debug(
         params,
