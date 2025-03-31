@@ -18,11 +18,15 @@ import { DataSource } from 'typeorm';
             password: process.env.DATABASE_PASSWORD,
             extra: {
               pool: {
-                max: 100, // Maximum connections in the pool
-                min: 10,  // Minimum idle connections
-                idleTimeoutMillis: 30000, // Close idle connections after 30s
-                acquireTimeoutMillis: 30000, // Max time to acquire a connection
+                max: 200,
+                min: 30,
+                idleTimeoutMillis: 15000,
+                acquireTimeoutMillis: 10000,
               },
+              requestTimeout: 8000,
+              connectionTimeout: 5000,
+              enableArithAbort: true,
+              encrypt: false,
             },
           },
           slaves: [
@@ -34,23 +38,30 @@ import { DataSource } from 'typeorm';
               password: process.env.READ_DATABASE_PASSWORD,
               extra: {
                 pool: {
-                  max: 100, // Maximum connections in the pool
-                  min: 10,  // Minimum idle connections
-                  idleTimeoutMillis: 30000, // Close idle connections after 30s
-                  acquireTimeoutMillis: 30000, // Max time to acquire a connection
+                  max: 150, // Adjust based on read load
+                  min: 30,
+                  idleTimeoutMillis: 15000,
+                  acquireTimeoutMillis: 10000,
                 },
+                requestTimeout: 8000,
+                connectionTimeout: 5000,
+                enableArithAbort: true,
+                encrypt: false, 
               },
             }
-          ]
+          ],
+          canRetry: true,
+          selector: 'ORDER' /* RR (Round Robin) or ORDER (First Node Available), don't use RANDOM  */
         },
         options: {
           encrypt: false,
+          statement_timeout: 10000, // Max execution time per query
         },
         autoLoadEntities: true,
         logging: true,
         logger: 'file',
         synchronize: false,
-        maxQueryExecutionTime: 10000, // 10 seconds threshold for long running execution
+        maxQueryExecutionTime: 10000, //10 seconds threshold for long running execution
         entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
       }),
       dataSourceFactory: async (options) => {
@@ -58,7 +69,5 @@ import { DataSource } from 'typeorm';
       },
     }),
   ],
-  exports: [],
-  providers: []
 })
 export class OrmModule {}
