@@ -16,18 +16,6 @@ import { DataSource } from 'typeorm';
             database: process.env.DATABASE_NAME,
             username: process.env.DATABASE_USER,
             password: process.env.DATABASE_PASSWORD,
-            extra: {
-              pool: {
-                max: 200,
-                min: 30,
-                idleTimeoutMillis: 15000,
-                acquireTimeoutMillis: 10000,
-              },
-              requestTimeout: 8000,
-              connectionTimeout: 5000,
-              enableArithAbort: true,
-              encrypt: false,
-            },
           },
           slaves: [
             {
@@ -36,18 +24,6 @@ import { DataSource } from 'typeorm';
               database: process.env.READ_DATABASE_NAME,
               username: process.env.READ_DATABASE_USER,
               password: process.env.READ_DATABASE_PASSWORD,
-              extra: {
-                pool: {
-                  max: 150, // Adjust based on read load
-                  min: 30,
-                  idleTimeoutMillis: 15000,
-                  acquireTimeoutMillis: 10000,
-                },
-                requestTimeout: 8000,
-                connectionTimeout: 5000,
-                enableArithAbort: true,
-                encrypt: false, 
-              },
             }
           ],
           canRetry: true,
