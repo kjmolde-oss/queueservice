@@ -69,5 +69,7 @@ import { DataSource } from 'typeorm';
       },
     }),
   ],
+  exports: [],
+  providers: []
 })
 export class OrmModule {}
