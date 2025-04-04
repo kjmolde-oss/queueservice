@@ -90,7 +90,7 @@ export class InstapayService {
         },
         order: { datetimeRecorded: 'ASC' },
         skip: 0,
-        take: parseInt(process.env.WEBHOOK_RETRIGGER_COUNT || '20', 10)
+        take: parseInt(process.env.WEBHOOK_RETRIGGER_COUNT || '100', 10)
       });
       this.logger.debug(
         params,
@@ -98,6 +98,21 @@ export class InstapayService {
         'Queue Service - InstaPay Webhook'
       );
     if (webhooks.length > 0) {
+      /* processing synchronously to avoid database locks */
+      for (const webhook of webhooks) {
+        if (webhook && webhook.status !== 1) {
+          const transaction = await this.dataSource.getRepository(TransactionDetails)
+            .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+      
+          if (transaction?.id) {
+            await this.dataSource.getRepository(InstaPayTransactionLogs)
+              .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
+          } else {
+            await this.reprocessWebhook(webhook);
+          }
+        }
+      }
+      /*
       const updatePromises = webhooks
         .filter(webhook => webhook && webhook.status !== 1) // Filter valid webhooks, double check
         .map(async webhook => {
@@ -111,6 +126,8 @@ export class InstapayService {
           }
         });
       return await Promise.allSettled(updatePromises);
+      */
+     return 1;
     } else {
       this.logger.debug(
         params,
