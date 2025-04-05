@@ -15,6 +15,7 @@ export const NOTIFICATION_QUEUE = 'NOTIFICATION_QUEUE';
 export const SEND_NOTIFICATION_TO_QUEUE = 'SendNotificationToQueue';
 export const SEND_PRIVATE_NOTIFICATION_TO_QUEUE = 'SendPrivateNotificationToQueue';
 export const SEND_WEBHOOK_NOTIFICATION_TO_QUEUE = 'SendWebhookNotificationToQueue';
+export const SEND_INSTAPAY_POST_TO_QUEUE = 'SendInstapayPostToQueue';
 export const PROCESS_GCASH_NOTIFICATION = 'ProcessGCashNotification';
 export const PROCESS_DRAGONPAY_CASHIN_NOTIFICATION = 'ProcessDragonPayCashInNotification';
 export const PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION = 'ProcessDragonPayCashOutNotification';

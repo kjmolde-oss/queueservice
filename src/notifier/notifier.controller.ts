@@ -69,4 +69,22 @@ export class NotificationController {
     return jobId;
   }
 
+  @MessagePattern({ cmd: 'instapay-post-to-queue' })
+  async instapayPostToQueue(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to post to Instapay API.', 
+      'Queue Service - Notifier'
+    );
+    const jobId = await this.notificationService.postToInstapay(params);
+    await this.dataSource.getRepository(ServiceQueueTasks)
+      .insert({
+        jobId: jobId,
+        payload: JSON.stringify(params),
+        status: 0,
+        dateTimeCreated: new Date()
+      });
+    return jobId;
+  }
+
 }

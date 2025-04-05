@@ -184,10 +184,9 @@ export class InstapayService {
     }
   }
 
-  async generateTransactionReferenceNumber(applicationId: number): Promise<string> {
-    const applicationRepository = this.dataSource.getRepository(Application);
+  async generateTransactionReferenceNumber(manager: EntityManager, applicationId: number): Promise<string> {
     try {
-      const application = await applicationRepository.findOneBy({
+      const application = await manager.getRepository(Application).findOneBy({
         id: applicationId
       });
       if (!application) {
@@ -304,8 +303,8 @@ export class InstapayService {
     };
   }
 
-  async getBankDataByBic(bic: string) {
-    const institution = await this.dataSource.getRepository(Institution)
+  async getBankDataByBic(manager: EntityManager, bic: string) {
+    const institution = await manager.getRepository(Institution)
       .findOneBy({
         bic: bic
       });
@@ -332,7 +331,7 @@ export class InstapayService {
     try {
       if (params['status'] == 'ACTC') {
         let bic = params?.referenceNumber.slice(8, 19);
-        const institution = await this.getBankDataByBic(bic);
+        const institution = await this.getBankDataByBic(runner.manager, bic);
 
         if (institution) {
           institutionId = institution.id;
@@ -346,7 +345,7 @@ export class InstapayService {
         let applicationId = 1;
 
         if (incomingReferenceLabel) {
-          referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
+          referenceLabel = await runner.manager.getRepository(QrphReferenceLabel)
             .findOneBy({
               referenceLabel: incomingReferenceLabel
             });
@@ -371,6 +370,7 @@ export class InstapayService {
             'Invalid amount detected.',
             'Queue Service - InstaPay Webhook'
           );
+          runner.rollbackTransaction();
           return 0;
         }
 
@@ -407,6 +407,7 @@ export class InstapayService {
             'Account cannot be verified.',
             'Queue Service - InstaPay Webhook'
           );
+          runner.rollbackTransaction();
           return 0;
         }
         if (account.kycStatus != 3) {
@@ -437,7 +438,7 @@ export class InstapayService {
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
         let walletRepo = runner.manager.getRepository(Wallet);
 
-        let referenceNumber = await this.generateTransactionReferenceNumber(applicationId);
+        let referenceNumber = await this.generateTransactionReferenceNumber(runner.manager, applicationId);
         let batchReferenceNumber = uuid();
 
         let transactionDate = date!=null ? new Date(date) : new Date();
@@ -542,16 +543,17 @@ export class InstapayService {
             'Credit to wallet not found.',
             'Queue Service - InstaPay Webhook'
           );
+          runner.rollbackTransaction();
         }
 
         // update qr reference label - attach aggregator
         if (referenceLabel) {
           if (Number(referenceLabel.mode) !== 3) {
-            await this.dataSource.getRepository(QrphReferenceLabel)
+            await runner.manager.getRepository(QrphReferenceLabel)
               .update({ id: referenceLabel.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber, isExpired: true });
           } else {
             /* insert an entry to mode 3 fund transfers  */
-            await this.dataSource.getRepository(QRPHMode3FundTransfers)
+            await runner.manager.getRepository(QRPHMode3FundTransfers)
               .insert({
                 referenceLabelId: referenceLabel.id,
                 referenceNumber: thirdPartyReferenceNumber,
@@ -570,7 +572,6 @@ export class InstapayService {
         await runner.commitTransaction();
 
       } else {
-        await runner.rollbackTransaction();
         if (instapayTransactionLogId) {
           await runner.manager.getRepository(InstaPayTransactionLogs)
             .update({ id: instapayTransactionLogId }, { status: -1 });
@@ -580,6 +581,7 @@ export class InstapayService {
           'Unexpected status received.',
           'Queue Service - InstaPay Webhook'
         );
+        await runner.rollbackTransaction();
       }
     } catch (error) {
       this.logger.error(

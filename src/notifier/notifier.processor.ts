@@ -2,6 +2,7 @@ import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } fr
 import { Injectable, Scope } from "@nestjs/common";
 import {
   NOTIFICATION_QUEUE,
+  SEND_INSTAPAY_POST_TO_QUEUE,
   SEND_NOTIFICATION_TO_QUEUE,
   SEND_PRIVATE_NOTIFICATION_TO_QUEUE,
   SEND_WEBHOOK_NOTIFICATION_TO_QUEUE
@@ -142,7 +143,7 @@ export class NotificationProcessor {
               mergeMap((response) => {
                 return response.status >= 200 && response.status < 300
                   ? [response]
-                  : throwError(() => new Error('Non-2xx response'));
+                  : throwError(() => new Error('Non-2XX response'));
               }),
               catchError((error, caught) => {
                 return caught.pipe(
@@ -161,7 +162,6 @@ export class NotificationProcessor {
               })
             )
           );
-      
           this.logger.debug(
             { thirdPartyResponse },
             '3rd Party success webhook call.',
@@ -188,6 +188,97 @@ export class NotificationProcessor {
         job,
         "Something went wrong with Webhook Notification Processing: " + error.message,
         "Queue Service - Notifier"
+      );
+    }
+    return false;
+  }
+
+  // Process for sending InstaPay POST to Queue
+  // This is used for sending the POST request to the InstaPay API
+  // This may update the transaction details table once the POST request is successful
+  @Process(SEND_INSTAPAY_POST_TO_QUEUE)
+  public async sendInstapayPostToQueue(job: Job<any>) {
+    let params = job.data;
+    /* params url, data, headers, transactionId */
+    this.logger.debug(
+      { params },
+      'Actual Processing of Instapay API posting',
+      'Queue Service - InstaPost'
+    );
+
+    try {
+      this.logger.debug(
+        { ...params },
+        'Actual Processing of Instapay API posting',
+        'Queue Service - InstaPost'
+      );
+      if (params.url) {
+        try {
+          this.logger.debug(
+            { ...params.payload },
+            `POST call to ${params.url}`,
+            'Queue Service - InstaPost'
+          );
+
+          const MAX_RETRIES = 3;
+          const POWER_DELAY = 2;
+          const INITIAL_DELAY = 10000;
+          
+          // exponential backoff retry of 1 minute, 2 minutes and 4 minutes
+          const instaResponse = await firstValueFrom(
+            this.httpService.post(params.url, params.data, {
+              timeout: 30000,
+              headers: params.headers,
+            }).pipe(
+              mergeMap((response) => {
+                return response.status >= 200 && response.status < 300
+                  ? [response]
+                  : throwError(() => new Error('Non-2XX response'));
+              }),
+              catchError((error, caught) => {
+                return caught.pipe(
+                  mergeMap((_, retryCount) => {
+                    if (retryCount >= MAX_RETRIES) {
+                      return throwError(() => error);
+                    }
+                    const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
+                    this.logger.warn(
+                      { ...params },
+                      `Retrying InstaPost call... Attempt ${retryCount + 1} after ${delayTime}ms`,
+                      'Queue Service - InstaPost'
+                    );
+                    return timer(delayTime);
+                  })
+                );
+              })
+            )
+          );
+          this.logger.debug(
+            { instaResponse },
+            'InstaPost success call.',
+            'Queue Service - InstaPost'
+          );
+          return true;
+        } catch (error) {
+          this.logger.error(
+            { ...params },
+            'InstaPost call issue: ' + error.message,
+            'Queue Service - InstaPost'
+          );
+        }
+      } else {
+        this.logger.debug(
+          { ...params },
+          'URL was not provided.',
+            'Queue Service - InstaPost'
+        );
+      }
+      return false;
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with InstaPay Post to Queue Processing: " + error.message,
+        'Queue Service - InstaPost'
       );
     }
     return false;

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
 import { 
   NOTIFICATION_QUEUE,
+  SEND_INSTAPAY_POST_TO_QUEUE,
   SEND_NOTIFICATION_TO_QUEUE,
   SEND_PRIVATE_NOTIFICATION_TO_QUEUE,
   SEND_WEBHOOK_NOTIFICATION_TO_QUEUE
@@ -45,6 +46,17 @@ export class NotificationService {
       'Queue Service - Notifier'
     );
     const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params);
+    return ''+job.id || ''; 
+  }
+
+  public async postToInstapay(params): Promise<string> {
+    this.logger.debug
+    (
+      params,
+      'Processing of Instapay Post pushed to Queue.',
+      'Queue Service - Notifier'
+    );
+    const job = await this.notificationQueue.add(SEND_INSTAPAY_POST_TO_QUEUE, params);
     return ''+job.id || ''; 
   }
 
