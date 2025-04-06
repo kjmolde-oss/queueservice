@@ -569,8 +569,6 @@ export class InstapayService {
             .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction_details_id });
         }
 
-        await runner.commitTransaction();
-
       } else {
         if (instapayTransactionLogId) {
           await runner.manager.getRepository(InstaPayTransactionLogs)
@@ -581,8 +579,10 @@ export class InstapayService {
           'Unexpected status received.',
           'Queue Service - InstaPay Webhook'
         );
-        await runner.rollbackTransaction();
       }
+
+      await runner.commitTransaction();
+      
     } catch (error) {
       this.logger.error(
         { ...params, ...error },

@@ -215,7 +215,7 @@ export class NotificationProcessor {
       if (params.url) {
         try {
           this.logger.debug(
-            { ...params.payload },
+            { ...params.data },
             `POST call to ${params.url}`,
             'Queue Service - InstaPost'
           );
