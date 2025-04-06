@@ -375,7 +375,7 @@ export class InstapayService {
         }
 
         if (accountNumber.length != 16) {
-          // make sure mobile number is in the format 09xx1234567
+          // make sure mobile number is in the format +639xx1234567
         }
 
         let account = await runner.manager.getRepository(User)
@@ -762,14 +762,20 @@ export class InstapayService {
               });
             }
             // inform recipient of the transaction via webhook URL
-            await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
-              transactionReferenceNumber: transaction.transactionReferenceNumber,
-              aggregatorReferenceNumber: thirdPartyReferenceNumber,
-              qrReferenceLabel: incomingReferenceLabel,
-              status: 1,
-              errorCode: params?.errorCode ?? '',
-              amount: parseFloat(params['amount'])
-            });
+            this.client.emit(
+              { cmd: 'notify-webhook-recipient' },
+              {
+                webhookUrl: merchantDetails?.cashOutWebhookURL,
+                payload: {
+                  transactionReferenceNumber: transaction.transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel,
+                  status: 1,
+                  errorCode: params?.errorCode ?? '',
+                  amount: parseFloat(params['amount'])
+                }
+              }
+            );
           }
         } else if (params['status'] == 'RJCT' || params['status'] == 'ACWP') {
           // update to failed due to rejected or legacy system
