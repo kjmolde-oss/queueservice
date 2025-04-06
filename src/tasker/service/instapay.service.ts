@@ -673,7 +673,6 @@ export class InstapayService {
     let institutionId = params.institutionID ?? 2122;
 
     try {
-
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
       let walletRepo = runner.manager.getRepository(Wallet);
       const transaction = await transactionDetailsRepo.findOneBy({
@@ -782,14 +781,20 @@ export class InstapayService {
           await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL
-            await this.informRecipient(merchantDetails?.cashOutWebhookURL, {
-              transactionReferenceNumber: transaction.transactionReferenceNumber,
-              aggregatorReferenceNumber: thirdPartyReferenceNumber,
-              qrReferenceLabel: incomingReferenceLabel,
-              status: -1,
-              errorCode: params?.errorCode ?? '',
-              amount: parseFloat(params['amount']),
-            });
+            this.client.emit(
+              { cmd: 'notify-webhook-recipient' },
+              {
+                webhookUrl: merchantDetails?.cashOutWebhookURL,
+                payload: {
+                  transactionReferenceNumber: transaction.transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel,
+                  status: -1,
+                  errorCode: params?.errorCode ?? '',
+                  amount: parseFloat(params['amount']),
+                }
+              }
+            );
           }
         }
 
