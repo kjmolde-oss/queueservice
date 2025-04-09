@@ -301,7 +301,9 @@ export class DragonPayService {
         'Error when updating DragonPay transaction with ID: ' + transactionId + '. ' + error.message,
         'Queue Service - DragonPay'
       );
-      await runner.rollbackTransaction();
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       throw new RpcException({
         data: { transactionId: transactionId, ...error },
         statusCode: HttpStatusCode.BadRequest,

@@ -104,7 +104,7 @@ export class InstapayService {
           const transaction = await this.dataSource.getRepository(TransactionDetails)
             .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
       
-          if (transaction?.id) {
+          if (transaction?.id && transaction?.status != null && transaction?.status !== 0) {
             await this.dataSource.getRepository(InstaPayTransactionLogs)
               .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
           } else {
@@ -370,7 +370,7 @@ export class InstapayService {
             'Invalid amount detected.',
             'Queue Service - InstaPay Webhook'
           );
-          runner.rollbackTransaction();
+          await runner.rollbackTransaction();
           return 0;
         }
 
@@ -407,7 +407,7 @@ export class InstapayService {
             'Account cannot be verified.',
             'Queue Service - InstaPay Webhook'
           );
-          runner.rollbackTransaction();
+          await runner.rollbackTransaction();
           return 0;
         }
         if (account.kycStatus != 3) {
@@ -543,7 +543,8 @@ export class InstapayService {
             'Credit to wallet not found.',
             'Queue Service - InstaPay Webhook'
           );
-          runner.rollbackTransaction();
+          await runner.rollbackTransaction();
+          return 0;
         }
 
         // update qr reference label - attach aggregator
@@ -584,12 +585,16 @@ export class InstapayService {
       await runner.commitTransaction();
       
     } catch (error) {
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       this.logger.error(
         { ...params, ...error },
         `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - InstaPay Webhook'
       );
-      await runner.rollbackTransaction();
+    } finally {
+      await runner.release();
     }
 
     if (transactionType == 'QP2M' && this.CTM_URL?.length > 0) {
@@ -660,6 +665,12 @@ export class InstapayService {
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
+
+    this.logger.debug(
+      { ...params },
+      'Check transaction params.',
+      'Queue Service - InstaPay Webhook'
+    );
 
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
@@ -803,7 +814,6 @@ export class InstapayService {
             .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction.id.toString() });
         }
       } else {
-        await runner.rollbackTransaction();
         if (instapayTransactionLogId) {
           await runner.manager.getRepository(InstaPayTransactionLogs)
             .update({ id: instapayTransactionLogId }, { status: -1 });
@@ -818,12 +828,16 @@ export class InstapayService {
       await runner.commitTransaction();
 
     } catch (error) {
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       this.logger.error(
         { ...params },
         'An error occurred while processing InstaPay Webhook - check transaction. ' + error.message,
         'Queue Service - InstaPay Webhook'
       );
-      await runner.rollbackTransaction();
+    } finally {
+      await runner.release();
     }
     // return whatever
     return {

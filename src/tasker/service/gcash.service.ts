@@ -279,7 +279,9 @@ export class GCashService {
         'Error when updating GCash transaction with ID: ' + transactionId + '. ' + error.message,
         'GCash Service'
       );
-      await runner.rollbackTransaction();
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       throw new RpcException({
         data: { transactionId: transactionId, ...error },
         statusCode: HttpStatusCode.BadRequest,

@@ -669,7 +669,9 @@ export class TransactionService {
       );
       //console.log(`Error encountered while processing fund transfer transaction on row # ${row_number}.`);
       //console.log(error);
-      await runner.rollbackTransaction();
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       return false;
     } finally {
       await runner.release();
@@ -878,7 +880,9 @@ export class TransactionService {
       );
       //console.log(`Error encountered while processing fund transfer transaction on row # ${row_number}.`);
       //console.log(error);
-      await runner.rollbackTransaction();
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       return false;
     } finally {
       await runner.release();

@@ -411,7 +411,9 @@ export class UnionbankService {
           error.message,
         "Queue Service - Unionbank"
       );
-      await runner.rollbackTransaction();
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
     }
   }
 
