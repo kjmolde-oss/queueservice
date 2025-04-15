@@ -92,18 +92,18 @@ export class InstapayService {
         skip: 0,
         take: parseInt(process.env.WEBHOOK_RETRIGGER_COUNT || '100', 10)
       });
-      this.logger.debug(
-        params,
-        'Query unprocessed InstaPay Webhooks params.',
-        'Queue Service - InstaPay Webhook'
-      );
+    this.logger.debug(
+      params,
+      'Query unprocessed InstaPay Webhooks params.',
+      'Queue Service - InstaPay Webhook'
+    );
     if (webhooks.length > 0) {
       /* processing synchronously to avoid database locks */
       for (const webhook of webhooks) {
         if (webhook && webhook.status !== 1) {
           const transaction = await this.dataSource.getRepository(TransactionDetails)
             .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
-      
+
           if (transaction?.id && transaction?.status != null && transaction?.status !== 0) {
             await this.dataSource.getRepository(InstaPayTransactionLogs)
               .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
@@ -127,7 +127,7 @@ export class InstapayService {
         });
       return await Promise.allSettled(updatePromises);
       */
-     return 1;
+      return 1;
     } else {
       this.logger.debug(
         params,
@@ -327,6 +327,8 @@ export class InstapayService {
     const senderAccountName = params.senderAccountName ?? null;
     const date = params.date ?? null;
     let institutionId = params.institutionID ?? 2122;
+    let merchantDetails, referenceNumber, creditToWallet, account, referenceLabel, applicationId;
+    let transactionDate = date != null ? new Date(date) : new Date();
 
     try {
       if (params['status'] == 'ACTC') {
@@ -341,8 +343,7 @@ export class InstapayService {
         let isCtm = false;
         let transactionFee = 0;
         let transactionFeeCashout = [];
-        let referenceLabel;
-        let applicationId = 1;
+        applicationId = 1;
 
         if (incomingReferenceLabel) {
           referenceLabel = await runner.manager.getRepository(QrphReferenceLabel)
@@ -378,7 +379,7 @@ export class InstapayService {
           // make sure mobile number is in the format +639xx1234567
         }
 
-        let account = await runner.manager.getRepository(User)
+        account = await runner.manager.getRepository(User)
           .createQueryBuilder('u')
           .innerJoin('u.person', 'p')
           .leftJoin('p.personContacts', 'pc')
@@ -400,7 +401,6 @@ export class InstapayService {
           ])
           .getRawOne();
 
-
         if (!account) {
           this.logger.error(
             { ...account, ...params },
@@ -419,7 +419,7 @@ export class InstapayService {
           // return 0;
         }
 
-        const merchantDetails = await runner.manager.getRepository(Merchant)
+        merchantDetails = await runner.manager.getRepository(Merchant)
           .findOneBy({
             personId: account.personId
           });
@@ -438,10 +438,8 @@ export class InstapayService {
         let transactionHeaderRepo = runner.manager.getRepository(TransactionHeader);
         let walletRepo = runner.manager.getRepository(Wallet);
 
-        let referenceNumber = await this.generateTransactionReferenceNumber(runner.manager, applicationId);
+        referenceNumber = await this.generateTransactionReferenceNumber(runner.manager, applicationId);
         let batchReferenceNumber = uuid();
-
-        let transactionDate = date!=null ? new Date(date) : new Date();
 
         let header_id;
         await transactionHeaderRepo.insert({
@@ -475,7 +473,7 @@ export class InstapayService {
           transaction_details_id = result.raw[0].ID;
         });
 
-        const creditToWallet = await walletRepo.findOneBy({ id: account.walletId });
+        creditToWallet = await walletRepo.findOneBy({ id: account.walletId });
 
         if (creditToWallet) {
           await this.creditToWalletWithLedgerEntry(
@@ -483,59 +481,6 @@ export class InstapayService {
             transaction_details_id,
             creditToWallet,
             Math.round(transactionFeeObject.amount)
-          );
-
-          const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
-          const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
-          const peso_amount = await numberFormat(pesoAmount);
-          const transfer_date = await dateFormat(transactionDate);
-
-          // inform recipient of the transaction via WebSockets
-          this.client.emit({ cmd: 'private-app-notification' }, {
-            personCode: account.personCode.toLowerCase(),
-            applicationId: applicationId,
-            message: {
-              type: 'message',
-              title: 'Fund Transfer Notification',
-              text: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-            }
-          }).subscribe({
-            next: () => console.log('Message sent successfully for ' + referenceNumber),
-            error: (err) => console.error('Failed to send message', err),
-          });
-          if (referenceLabel) {
-            this.client.emit({ cmd: 'private-app-notification' }, {
-              personCode: account.personCode.toLowerCase(),
-              applicationId: applicationId,
-              message: {
-                type: 'success',
-                title: 'QRPH Payment Notification',
-                text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
-                data: {
-                  transactionReferenceNumber: referenceNumber,
-                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                  qrReferenceLabel: incomingReferenceLabel
-                }
-              }
-            }).subscribe({
-              next: () => console.log('Message sent successfully for ' + referenceNumber),
-              error: (err) => console.error('Failed to send message', err),
-            });
-          }
-          // inform recipient of the transaction via webhook URL
-          this.client.emit(
-            { cmd: 'notify-webhook-recipient' },
-            {
-              webhookUrl: merchantDetails?.cashInWebhookURL,
-              payload: {
-                transactionReferenceNumber: referenceNumber,
-                aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                qrReferenceLabel: incomingReferenceLabel || '',
-                status: 1,
-                errorCode: params?.errorCode ?? '',
-                amount: parseFloat(params['amount'])
-              }
-            }
           );
         } else {
           this.logger.error(
@@ -583,7 +528,62 @@ export class InstapayService {
       }
 
       await runner.commitTransaction();
-      
+
+      if (merchantDetails && referenceNumber && creditToWallet) {
+        // inform recipient of the transaction via webhook URL, after committing the transaction
+        this.client.emit(
+          { cmd: 'notify-webhook-recipient' },
+          {
+            webhookUrl: merchantDetails?.cashInWebhookURL,
+            payload: {
+              transactionReferenceNumber: referenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel || '',
+              status: 1,
+              errorCode: params?.errorCode ?? '',
+              amount: parseFloat(params['amount'])
+            }
+          }
+        );
+        const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
+        const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+        const peso_amount = await numberFormat(pesoAmount);
+        const transfer_date = await dateFormat(transactionDate);
+
+        // inform recipient of the transaction via WebSockets
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          personCode: account.personCode.toLowerCase(),
+          applicationId: applicationId,
+          message: {
+            type: 'message',
+            title: 'Fund Transfer Notification',
+            text: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${referenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+          }
+        }).subscribe({
+          next: () => console.log('Message sent successfully for ' + referenceNumber),
+          error: (err) => console.error('Failed to send message', err),
+        });
+        if (referenceLabel) {
+          this.client.emit({ cmd: 'private-app-notification' }, {
+            personCode: account.personCode.toLowerCase(),
+            applicationId: applicationId,
+            message: {
+              type: 'success',
+              title: 'QRPH Payment Notification',
+              text: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${referenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+              data: {
+                transactionReferenceNumber: referenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel
+              }
+            }
+          }).subscribe({
+            next: () => console.log('Message sent successfully for ' + referenceNumber),
+            error: (err) => console.error('Failed to send message', err),
+          });
+        }
+      }
+
     } catch (error) {
       if (runner.isTransactionActive) {
         await runner.rollbackTransaction();
@@ -625,42 +625,6 @@ export class InstapayService {
     };
   }
 
-  async informRecipient(webhookUrl: string, payload: any) {
-    // if available
-    if (webhookUrl) {
-      try {
-        this.logger.debug(
-          { payload },
-          `3rd Party webhook call to ${webhookUrl}`,
-          'Queue Service - InstaPay Webhook'
-        );
-        const thirdPartyResponse = await firstValueFrom(
-          this.httpService.post(webhookUrl, JSON.stringify(payload), {
-            timeout: 30000,
-            headers: { 'content-type': 'application/json' },
-          }),
-        );
-        this.logger.debug(
-          { thirdPartyResponse },
-          '3rd Party success webhook call.',
-          'Queue Service - InstaPay Webhook'
-        );
-      } catch (error) {
-        this.logger.error(
-          { ...payload, ...error },
-          '3rd Party webhook call issue: ' + error.message,
-          'Queue Service - InstaPay Webhook'
-        );
-      }
-    } else {
-      this.logger.debug(
-        { ...payload },
-        'User does not have a cash in call back URL.',
-        'Queue Service - InstaPay Webhook'
-      );
-    }
-  }
-
   async checkTransaction(params, instapayTransactionLogId) {
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -672,16 +636,21 @@ export class InstapayService {
       'Queue Service - InstaPay Webhook'
     );
 
+    /*
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
+    const transactionType = params['type'];
+    const senderAccountNumber = params.senderAccountNumber ?? null
+    let institutionId = params.institutionID ?? 2122;;
+    const senderAccountName = params.senderAccountName ?? null;
+    */
     const pesoAmount = params['amount'];
     const amount = parseFloat(pesoAmount) * 100; // convert the value to cents
     const thirdPartyReferenceNumber = params['referenceNumber'];
-    const transactionType = params['type'];
     const incomingReferenceLabel = params.referenceLabel ?? null;
-    const senderAccountNumber = params.senderAccountNumber ?? null;
-    const senderAccountName = params.senderAccountName ?? null;
-    let institutionId = params.institutionID ?? 2122;
+    let merchantDetails, debitFromWallet, account, applicationId;
+
+    let transactionDate = new Date();
 
     try {
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
@@ -689,9 +658,11 @@ export class InstapayService {
       const transaction = await transactionDetailsRepo.findOneBy({
         aggregatorReferenceNumber: thirdPartyReferenceNumber
       });
+      
+      applicationId = 1; // default to 1, but will be changed later if found
 
       if (transaction) {
-        const debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
+        debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
         const merchantDetails = await runner.manager.getRepository(Merchant)
           .findOneBy({
             personId: debitFromWallet?.personId
@@ -710,13 +681,7 @@ export class InstapayService {
               transaction.transactionFee
             );
 
-            let transactionDate = new Date();
-            const newRecipientBalance = await getCurrentBalance(runner.manager, debitFromWallet.id);
-            const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
-            const peso_amount = await numberFormat(pesoAmount);
-            const transfer_date = await dateFormat(transactionDate);
-
-            let account = await runner.manager.getRepository(User)
+            account = await runner.manager.getRepository(User)
               .createQueryBuilder('u')
               .innerJoin('u.person', 'p')
               .leftJoin('p.personContacts', 'pc')
@@ -734,58 +699,10 @@ export class InstapayService {
             let header = await runner.manager.getRepository(TransactionHeader)
               .findOneBy({ id: transaction.batchReferenceId });
 
-            // inform recipient of the transaction via WebSockets
-            this.client.emit({ cmd: 'private-app-notification' }, {
-              personCode: account.personCode.toLowerCase(),
-              applicationId: header.applicationId || 1,
-              message: {
-                type: 'message',
-                title: 'Fund Transfer Notification',
-                text: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-              }
-            }).subscribe({
-              next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
-              error: (err) => console.error('Failed to send message', err),
-            });
-
-            if (incomingReferenceLabel) {
-              let referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
-                .findOneBy({
-                  referenceLabel: incomingReferenceLabel
-                });
-              this.client.emit({ cmd: 'private-app-notification' }, {
-                personCode: account.personCode.toLowerCase(),
-                applicationId: referenceLabel.applicationId || 1,
-                message: {
-                  type: 'success',
-                  title: 'QRPH Payment Notification',
-                  text: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
-                  data: {
-                    transactionReferenceNumber: transaction.transactionReferenceNumber,
-                    aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                    qrReferenceLabel: incomingReferenceLabel
-                  }
-                }
-              }).subscribe({
-                next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
-                error: (err) => console.error('Failed to send message', err),
-              });
+            if (header) {
+              applicationId = header.applicationId;
             }
-            // inform recipient of the transaction via webhook URL
-            this.client.emit(
-              { cmd: 'notify-webhook-recipient' },
-              {
-                webhookUrl: merchantDetails?.cashOutWebhookURL,
-                payload: {
-                  transactionReferenceNumber: transaction.transactionReferenceNumber,
-                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                  qrReferenceLabel: incomingReferenceLabel,
-                  status: 1,
-                  errorCode: params?.errorCode ?? '',
-                  amount: parseFloat(params['amount'])
-                }
-              }
-            );
+
           }
         } else if (params['status'] == 'RJCT' || params['status'] == 'ACWP') {
           // update to failed due to rejected or legacy system
@@ -826,6 +743,66 @@ export class InstapayService {
       }
 
       await runner.commitTransaction();
+
+      if (transaction && debitFromWallet && account) {
+        const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, debitFromWallet.id);
+        const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+        const peso_amount = await numberFormat(pesoAmount);
+        const transfer_date = await dateFormat(transactionDate);
+
+        // inform recipient of the transaction via WebSockets
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          personCode: account.personCode.toLowerCase(),
+          applicationId: applicationId,
+          message: {
+            type: 'message',
+            title: 'Fund Transfer Notification',
+            text: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+          }
+        }).subscribe({
+          next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
+          error: (err) => console.error('Failed to send message', err),
+        });
+
+        if (incomingReferenceLabel) {
+          let referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
+            .findOneBy({
+              referenceLabel: incomingReferenceLabel
+            });
+          this.client.emit({ cmd: 'private-app-notification' }, {
+            personCode: account.personCode.toLowerCase(),
+            applicationId: referenceLabel.applicationId || 1,
+            message: {
+              type: 'success',
+              title: 'QRPH Payment Notification',
+              text: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+              data: {
+                transactionReferenceNumber: transaction.transactionReferenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel
+              }
+            }
+          }).subscribe({
+            next: () => console.log('Message sent successfully for ' + transaction.transactionReferenceNumber),
+            error: (err) => console.error('Failed to send message', err),
+          });
+        }
+        // inform recipient of the transaction via webhook URL
+        this.client.emit(
+          { cmd: 'notify-webhook-recipient' },
+          {
+            webhookUrl: merchantDetails?.cashOutWebhookURL,
+            payload: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+              status: 1,
+              errorCode: params?.errorCode ?? '',
+              amount: parseFloat(params['amount'])
+            }
+          }
+        );
+      }
 
     } catch (error) {
       if (runner.isTransactionActive) {

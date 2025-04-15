@@ -252,6 +252,9 @@ export class DragonPayService {
         */
       }
 
+      const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+      const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
+
       await runner.manager.getRepository(ServiceQueueTasks)
         .update({ transactionId: transactionId }, { status: 1 });
 
@@ -266,14 +269,13 @@ export class DragonPayService {
         'Queue Service - DragonPay'
       );
 
-      const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
+      await runner.commitTransaction();
+
+      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
       const cr_amount = await numberFormat(creditAmount / 100);
-
-      const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
-      const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
-
+      
       if (person_object) {
         // inform recipient of the transaction update
         this.client.emit({ cmd: 'private-app-notification' }, {
@@ -294,7 +296,6 @@ export class DragonPayService {
         });
       }
 
-      await runner.commitTransaction();
     } catch (error) {
       this.logger.debug(
         { transactionId: transactionId, ...error },

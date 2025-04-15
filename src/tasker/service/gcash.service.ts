@@ -164,7 +164,7 @@ export class GCashService {
         /* update the service queue task here as successful since the transaction is already updated */
         await runner.manager.getRepository(ServiceQueueTasks)
           .update({ transactionId: transactionId }, { status: 1 });
-          
+
         await runner.rollbackTransaction();
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
@@ -202,7 +202,7 @@ export class GCashService {
       if (transaction.creditToWalletId) {
         // use atomic update
         await walletRepository.increment(
-          { id: transaction.creditToWalletId }, 
+          { id: transaction.creditToWalletId },
           "currentBalance", Math.round(creditAmount)
         );
         //let currentBalance = Number(creditToWallet?.currentBalance);
@@ -222,14 +222,22 @@ export class GCashService {
         { status: 1, dateTimeStatusUpdated: transactionDate }
       );
 
-      const newRecipientBalance = await getCurrentBalance(runner.manager, creditToWallet.id);
+      this.logger.debug(
+        { transactionId: transactionId },
+        'Committing transaction',
+        'Queue Service - GCash'
+      );
+
+      await runner.commitTransaction();
+
+      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
       const cr_amount = await numberFormat(creditAmount / 100);
 
       const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
-      const merchantDetails = await runner.manager.getRepository(Merchant).findOneBy({ personId: creditToWallet.personId });
+      const merchantDetails = await this.dataSource.manager.getRepository(Merchant).findOneBy({ personId: creditToWallet.personId });
 
       if (person_object) {
         // inform recipient of the transaction update
@@ -250,29 +258,24 @@ export class GCashService {
           error: (err) => console.error('Failed to send message', err),
         });
       }
-      // inform recipient of the transaction via webhook URL
-      this.client.emit(
-        { cmd: 'notify-webhook-recipient' },
-        {
-          webhookUrl: merchantDetails?.cashInWebhookURL,
-          payload: {
-            transactionReferenceNumber: transaction.transactionReferenceNumber,
-            aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
-            qrReferenceLabel: '',
-            status: 1,
-            errorCode: '',
-            amount: cr_amount
+      if (merchantDetails) {
+        // inform recipient of the transaction via webhook URL
+        this.client.emit(
+          { cmd: 'notify-webhook-recipient' },
+          {
+            webhookUrl: merchantDetails?.cashInWebhookURL,
+            payload: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+              qrReferenceLabel: '',
+              status: 1,
+              errorCode: '',
+              amount: cr_amount
+            }
           }
-        }
-      );
+        );
+      }
 
-      this.logger.debug(
-        { transactionId: transactionId },
-        'Committing transaction',
-        'Queue Service - GCash'
-      );
-
-      await runner.commitTransaction();
     } catch (error) {
       this.logger.debug(
         { transactionId: transactionId, ...error },
