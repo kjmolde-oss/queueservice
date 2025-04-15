@@ -18,9 +18,15 @@ import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from '@nestjs/config';
 import { aesDecrypt } from 'src/utils/helper.functions';
 
+const corsAllowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.split(',') || [];
+
 @Injectable()
 @WebSocketGateway(5030, { 
-  cors: false
+  ccors: {
+    origin: corsAllowedOrigins,
+    methods: ['GET', 'POST'],
+    credentials: true,
+  }
 })
 export class SocketGateway
   implements 
