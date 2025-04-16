@@ -529,22 +529,24 @@ export class InstapayService {
 
       await runner.commitTransaction();
 
-      if (merchantDetails && referenceNumber && creditToWallet) {
-        // inform recipient of the transaction via webhook URL, after committing the transaction
-        this.client.emit(
-          { cmd: 'notify-webhook-recipient' },
-          {
-            webhookUrl: merchantDetails?.cashInWebhookURL,
-            payload: {
-              transactionReferenceNumber: referenceNumber,
-              aggregatorReferenceNumber: thirdPartyReferenceNumber,
-              qrReferenceLabel: incomingReferenceLabel || '',
-              status: 1,
-              errorCode: params?.errorCode ?? '',
-              amount: parseFloat(params['amount'])
+      if (referenceNumber && creditToWallet) {
+        if (merchantDetails) {
+          // inform recipient of the transaction via webhook URL, after committing the transaction
+          this.client.emit(
+            { cmd: 'notify-webhook-recipient' },
+            {
+              webhookUrl: merchantDetails?.cashInWebhookURL,
+              payload: {
+                transactionReferenceNumber: referenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel || '',
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
             }
-          }
-        );
+          );
+        }
         const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
         const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
         const peso_amount = await numberFormat(pesoAmount);
@@ -663,7 +665,7 @@ export class InstapayService {
 
       if (transaction) {
         debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
-        const merchantDetails = await runner.manager.getRepository(Merchant)
+        merchantDetails = await runner.manager.getRepository(Merchant)
           .findOneBy({
             personId: debitFromWallet?.personId
           });
@@ -787,21 +789,23 @@ export class InstapayService {
             error: (err) => console.error('Failed to send message', err),
           });
         }
-        // inform recipient of the transaction via webhook URL
-        this.client.emit(
-          { cmd: 'notify-webhook-recipient' },
-          {
-            webhookUrl: merchantDetails?.cashOutWebhookURL,
-            payload: {
-              transactionReferenceNumber: transaction.transactionReferenceNumber,
-              aggregatorReferenceNumber: thirdPartyReferenceNumber,
-              qrReferenceLabel: incomingReferenceLabel,
-              status: 1,
-              errorCode: params?.errorCode ?? '',
-              amount: parseFloat(params['amount'])
+        if (merchantDetails) {
+          // inform recipient of the transaction via webhook URL
+          this.client.emit(
+            { cmd: 'notify-webhook-recipient' },
+            {
+              webhookUrl: merchantDetails?.cashOutWebhookURL,
+              payload: {
+                transactionReferenceNumber: transaction.transactionReferenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel,
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
             }
-          }
-        );
+          );
+        }
       }
 
     } catch (error) {
