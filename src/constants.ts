@@ -10,6 +10,8 @@ export const SMS_QUEUE = 'SMS_QUEUE';
 export const SEND_OTP_SMS = 'SEND_OTP_SMS';
 export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
+export const REDIS_CLIENT= 'REDIS_CLIENT'
+
 export const TASK_QUEUE = 'TASK_QUEUE';
 export const NOTIFICATION_QUEUE = 'NOTIFICATION_QUEUE';
 export const SEND_NOTIFICATION_TO_QUEUE = 'SendNotificationToQueue';

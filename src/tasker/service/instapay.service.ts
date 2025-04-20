@@ -19,6 +19,8 @@ import { ClientProxy } from "@nestjs/microservices";
 import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
+import Redis from 'ioredis';
+import { REDIS_CLIENT } from "src/constants";
 
 @Injectable()
 export class InstapayService {
@@ -44,6 +46,8 @@ export class InstapayService {
     private readonly httpService: HttpService,
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
+    @Inject(REDIS_CLIENT) 
+    private readonly redisClient: Redis,
     private readonly logger: Logger
   ) {
     this.INSTAPAY_FEE = parseFloat(process.env.INSTAPAY_FEE);
@@ -63,21 +67,35 @@ export class InstapayService {
   async processInstaPayWebhook(params) {
     let instapayTransactionLogId;
     delete params.instapayAuth;
-    // save this transaction details received for audit
-    await this.dataSource.getRepository(InstaPayTransactionLogs)
-      .insert({
-        transactionDetails: JSON.stringify(params),
-        thirdPartyReferenceNumber: params.referenceNumber,
-        senderAccountName: params.senderAccountName,
-        senderAccountNumber: params.senderAccountNumber,
-        datetimeRecorded: new Date()
-      }).then(result => {
-        instapayTransactionLogId = result.raw[0].ID;
-      });;
-    if (params['isReceiving']) {
-      return await this.receiveCreditTransfer(params, instapayTransactionLogId);
-    } else {
-      return await this.checkTransaction(params, instapayTransactionLogId);
+    try {
+      // save this transaction details received for audit
+      await this.dataSource.getRepository(InstaPayTransactionLogs)
+        .insert({
+          transactionDetails: JSON.stringify(params),
+          thirdPartyReferenceNumber: params.referenceNumber,
+          senderAccountName: params.senderAccountName,
+          senderAccountNumber: params.senderAccountNumber,
+          datetimeRecorded: new Date()
+        }).then(result => {
+          instapayTransactionLogId = result.raw[0].ID;
+        });
+      // update the redis cache
+      if (params.accountNumber && params.referenceLabel) {
+        const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
+        this.redisClient.del(cacheKey);
+      }
+      if (params['isReceiving']) {
+        return await this.receiveCreditTransfer(params, instapayTransactionLogId);
+      } else {
+        return await this.checkTransaction(params, instapayTransactionLogId);
+      }
+    } catch (error) {
+      this.logger.error(
+        { params, error },
+        'Error processing InstaPay Webhook: ' + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+      throw new Error('InstaPay Webhook processing failed. ' + error.message);
     }
   }
 
@@ -669,20 +687,22 @@ export class InstapayService {
           .findOneBy({
             personId: debitFromWallet?.personId
           });
-
-        if (params['status'] == 'ACTC') {
+        const currentStatus = transaction.status;
+        if (params['status'] === 'ACTC') {
           // update to successful, not receiving so just update wallet with ledger entries
           await transactionDetailsRepo.update({ id: transaction.id }, { status: 1, dateTimeStatusUpdated: new Date() });
           // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
           if (debitFromWallet) {
-            await this.debitFromWalletWithLedgerEntry(
-              runner.manager,
-              transaction.id,
-              debitFromWallet,
-              amount,
-              transaction.transactionFee
-            );
-
+            if (currentStatus == 0) { 
+              // only update wallet and ledger if status is pending
+              await this.debitFromWalletWithLedgerEntry(
+                runner.manager,
+                transaction.id,
+                debitFromWallet,
+                amount,
+                transaction.transactionFee
+              );
+            }
             account = await runner.manager.getRepository(User)
               .createQueryBuilder('u')
               .innerJoin('u.person', 'p')
@@ -706,9 +726,12 @@ export class InstapayService {
             }
 
           }
-        } else if (params['status'] == 'RJCT' || params['status'] == 'ACWP') {
-          // update to failed due to rejected or legacy system
-          await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
+        } else if (params['status'] === 'RJCT' || params['status'] === 'ACWP') {
+          if (transaction.status == 0) {
+            // only update to failed if status is pending
+            // update to failed due to rejected or legacy system
+            await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
+          }
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL
             this.client.emit(
@@ -726,6 +749,12 @@ export class InstapayService {
               }
             );
           }
+        } else {
+          this.logger.debug(
+            { ...params },
+            'Received a different status other than ACTC, RJCT and ACWP.',
+            'Queue Service - InstaPay Webhook'
+          );
         }
 
         if (instapayTransactionLogId) {

@@ -276,6 +276,7 @@ export class TaskProcessor {
         "Something went wrong with processing of InstaPay Webhook: " + error.message,
         'Queue Service - InstaPay Webhook'
       );
+      return false;
     }
     return true;
   }

@@ -10,7 +10,7 @@ import {
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { SocketService } from "./service/socket.service";
-import { catchError, delay, firstValueFrom, mergeMap, retryWhen, scan, throwError, timer } from "rxjs";
+import { catchError, delay, firstValueFrom, mergeMap, retry, retryWhen, scan, throwError, timer } from "rxjs";
 import { HttpService } from "@nestjs/axios";
 
 @Injectable()
@@ -145,6 +145,19 @@ export class NotificationProcessor {
                   ? [response]
                   : throwError(() => new Error('Non-2XX response'));
               }),
+              retry({
+                count: MAX_RETRIES,
+                delay: (error, retryCount) => {
+                  const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
+                  this.logger.warn(
+                    { ...params, ...error },
+                    `Retrying webhook call... Attempt ${retryCount + 1} after ${delayTime}ms`,
+                    'Queue Service - InstaPay Webhook'
+                  );
+                  return timer(delayTime);
+                }
+              })
+              /*
               catchError((error, caught) => {
                 return caught.pipe(
                   mergeMap((_, retryCount) => {
@@ -160,6 +173,7 @@ export class NotificationProcessor {
                   })
                 );
               })
+              */
             )
           );
           this.logger.debug(
@@ -235,10 +249,28 @@ export class NotificationProcessor {
                   ? [response]
                   : throwError(() => new Error('Non-2XX response'));
               }),
+              retry({
+                count: MAX_RETRIES,
+                delay: (error, retryCount) => {
+                  const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
+                  this.logger.warn(
+                    { ...params, ...error },
+                    `Retrying InstaPost call... Attempt ${retryCount + 1} after ${delayTime}ms`,
+                    'Queue Service - InstaPost'
+                  );
+                  return timer(delayTime);
+                }
+              })
+              /*
               catchError((error, caught) => {
                 return caught.pipe(
                   mergeMap((_, retryCount) => {
                     if (retryCount >= MAX_RETRIES) {
+                      this.logger.error(
+                        { ...error },
+                        `Max retries reached for InstaPost call: ${error.message}`,
+                        'Queue Service - InstaPost'
+                      );
                       return throwError(() => error);
                     }
                     const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
@@ -251,6 +283,7 @@ export class NotificationProcessor {
                   })
                 );
               })
+              */
             )
           );
           this.logger.debug(
@@ -265,6 +298,7 @@ export class NotificationProcessor {
             'InstaPost call issue: ' + error.message,
             'Queue Service - InstaPost'
           );
+          return false;
         }
       } else {
         this.logger.debug(

@@ -12,6 +12,7 @@ import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { UnionbankService } from "./service/unionbank.service";
+import { RedisProvider } from "src/provider/redis.provider";
 
 @Module({
   imports: [
@@ -38,10 +39,12 @@ import { UnionbankService } from "./service/unionbank.service";
     DragonPayService,
     InstapayService,
     TransactionService,
-    UnionbankService
+    UnionbankService,
+    RedisProvider
   ],
   exports: [
-    TaskService
+    TaskService,
+    RedisProvider
   ],
   controllers: [
     TaskController
