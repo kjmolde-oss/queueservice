@@ -12,11 +12,16 @@ import { Job } from "bull";
 import { SocketService } from "./service/socket.service";
 import { catchError, delay, firstValueFrom, mergeMap, retry, retryWhen, scan, throwError, timer } from "rxjs";
 import { HttpService } from "@nestjs/axios";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource, Transaction } from "typeorm";
+import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 
 @Injectable()
 @Processor({ name: NOTIFICATION_QUEUE, scope: Scope.REQUEST })
 export class NotificationProcessor {
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly socketService: SocketService,
     private readonly httpService: HttpService,
     private readonly logger: Logger
@@ -298,6 +303,22 @@ export class NotificationProcessor {
             'InstaPost call issue: ' + error.message,
             'Queue Service - InstaPost'
           );
+          if (! (error.response.status >= 200 && error.response.status < 300)) {
+            // received a non 2XX response, force fail the transaction
+            const reference_number = params.data.ref_no;
+            await this.dataSource.getRepository(TransactionDetails)
+              .update({
+                aggregatorReferenceNumber: reference_number
+              }, {
+                status: -1,
+                dateTimeStatusUpdated: new Date()
+              });
+            this.logger.error(
+              { ...params },
+              `Force failed InstaPay transaction ${reference_number}.`,
+              'Queue Service - InstaPost'
+            );
+          }
           return false;
         }
       } else {

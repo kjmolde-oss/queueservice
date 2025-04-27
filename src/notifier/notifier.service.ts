@@ -9,6 +9,7 @@ import {
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
+import * as microtime from "microtime";
 
 @Injectable()
 export class NotificationService {
@@ -24,7 +25,16 @@ export class NotificationService {
       'Processing of Broadcast App Notification pushed to Queue.', 
       'Queue Service - Notifier'
     );
-    const job = await this.notificationQueue.add(SEND_NOTIFICATION_TO_QUEUE, params);
+    const to = 'BROADCAST';
+    const timestamp = microtime.now();
+    const jobId = `${to}:${timestamp}`;
+
+    const job = await this.notificationQueue.add(SEND_NOTIFICATION_TO_QUEUE, params, {
+      jobId: jobId,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+      }
+    });
     return ''+job.id || '';
   }
 
@@ -34,7 +44,16 @@ export class NotificationService {
       'Processing of Private App Notification pushed to Queue.', 
       'Queue Service - Notifier'
     );
-    const job = await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, params);
+    const to = params.personCode.toUpperCase();
+    const timestamp = microtime.now();
+    const jobId = `${to}:${timestamp}`;
+
+    const job = await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, params, {
+      jobId: jobId,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+      }
+    });
     return ''+job.id || '';
   }
 
@@ -45,7 +64,16 @@ export class NotificationService {
       'Processing of Credit Recipient Notification pushed to Queue.',
       'Queue Service - Notifier'
     );
-    const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params);
+    const to = 'WEBHOOK_'+params.payload.transactionReferenceNumber;
+    const timestamp = microtime.now();
+    const jobId = `${to}:${timestamp}`;
+
+    const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params, {
+      jobId: jobId,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+      }
+    });
     return ''+job.id || ''; 
   }
 
@@ -56,7 +84,16 @@ export class NotificationService {
       'Processing of Instapay Post pushed to Queue.',
       'Queue Service - Notifier'
     );
-    const job = await this.notificationQueue.add(SEND_INSTAPAY_POST_TO_QUEUE, params);
+    const to = 'INSTAPOST_'+params.transactionReferenceNumber;
+    const timestamp = microtime.now();
+    const jobId = `${to}:${timestamp}`;
+
+    const job = await this.notificationQueue.add(SEND_INSTAPAY_POST_TO_QUEUE, params, {
+      jobId: jobId,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+      }
+    });
     return ''+job.id || ''; 
   }
 

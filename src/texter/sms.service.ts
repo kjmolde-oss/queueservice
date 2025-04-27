@@ -20,7 +20,11 @@ export class SMSService {
       'Queue Service - Texter'
     );
     try {
-      await this.smsQueue.add(SEND_OTP_SMS, sendOtpDto);
+      await this.smsQueue.add(SEND_OTP_SMS, sendOtpDto), {
+        removeOnComplete: {
+          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+        }
+      };
     } catch (error) {
       this.logger.error(
         sendOtpDto,
@@ -38,7 +42,11 @@ export class SMSService {
       'Queue Service - Texter'
     );
     try {
-      await this.smsQueue.add(SEND_SMS_MESSAGE, sendSmsDto);
+      await this.smsQueue.add(SEND_SMS_MESSAGE, sendSmsDto, {
+        removeOnComplete: {
+          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+        }
+      });
     } catch (error) {
       this.logger.error(
         sendSmsDto,

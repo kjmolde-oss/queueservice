@@ -21,7 +21,11 @@ export class MailService {
       'Queue Service - Mailer'
     );
     try {
-      await this.mailQueue.add(SEND_OTP_EMAIL, sendEmailDto);
+      await this.mailQueue.add(SEND_OTP_EMAIL, sendEmailDto, {
+        removeOnComplete: {
+          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+        }
+      });
     } catch (error) {
       this.logger.error(
         sendEmailDto,
@@ -39,7 +43,11 @@ export class MailService {
       'Queue Service - Mailer'
     );
     try {
-      await this.mailQueue.add(SEND_EMAIL, sendEmailDto);
+      await this.mailQueue.add(SEND_EMAIL, sendEmailDto, {
+        removeOnComplete: {
+          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+        }
+      });
     } catch (error) {
       this.logger.error(
         sendEmailDto,
