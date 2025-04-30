@@ -164,11 +164,11 @@ export class TaskProcessor {
       'Queue Service - DPay (pending txns)'
     );
     try {
-      return 1; //this.gcashService.queryPendingTransactions(params);
+      return this.transactionService.queryPendingTransactions(params);
     } catch (error) {
       this.logger.error(
         job,
-        "Something went wrong with querying and processing of pending Dp/Other transactions: " + error.message,
+        "Something went wrong with querying and processing of pending DP/Other transactions: " + error.message,
         'Queue Service - DPay (pending txns)'
       );
     }

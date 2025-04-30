@@ -20,5 +20,6 @@ export default () => ({
       secret: process.env.JWT_REFRESH_TOKEN_SECRET || 'jwtrefreshtokensecretkey',
       expiry: process.env.JWT_REFRESH_TOKEN_EXPIRATION_TIME || 1209600, /* default to 14 days */
     },
+    corsOrigins: process.env.CORS_ALLOWED_ORIGINS || 'http://traxionpay.local',
   }
 });

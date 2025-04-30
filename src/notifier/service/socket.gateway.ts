@@ -18,13 +18,17 @@ import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from '@nestjs/config';
 import { aesDecrypt } from 'src/utils/helper.functions';
 
-const corsAllowedOrigins = process.env.CORS_ALLOWED_ORIGINS?.split(',') || [];
-
 @Injectable()
 @WebSocketGateway(5030, { 
-  ccors: {
-    origin: corsAllowedOrigins,
-    methods: ['GET', 'POST'],
+  cors: {
+    origin: [ 
+      'http://localhost:3030', 
+      'http://traxionpay.local', 
+      'https://merchant-sit.traxionpay.com', 
+      'https://merchant.traxionpay.com' 
+    ],
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['authorization'],
     credentials: true,
   }
 })
@@ -44,6 +48,22 @@ export class SocketGateway
     private readonly configService: ConfigService,
     private readonly logger: Logger
   ) {}
+
+  afterInit(server: Server) {
+    /*
+    this.server = server;
+    const origins = this.configService.get<string>('app.corsOrigins')?.split(',')
+    .map(origin => origin.trim())
+    .filter(origin => origin.length > 0) || [];
+    server.engine.opts.cors = {
+      origin: '*',
+      methods: ['GET', 'POST', 'OPTIONS'],
+      allowedHeaders: ['authorization'],
+      credentials: true,
+    };
+    */
+    console.log('After INIT');
+  }
 
   /* send by websocket api */
   @SubscribeMessage('msgToServer')
@@ -70,10 +90,6 @@ export class SocketGateway
   handleNotification(client: Socket, payload: { clientId: string; applicationId: number, message: string }) {
     const { clientId, applicationId, message } = payload;
     this.sendMessageToClient(clientId, applicationId, message);
-  }
-
-  afterInit(server: Server) {
-    this.logger.debug('Init');
   }
 
   handleDisconnect(client: Socket) {
@@ -105,7 +121,6 @@ export class SocketGateway
       throw new UnauthorizedException('Please provide your client id (person code).');
     }
     try {
-      //console.log(authToken);
       const token = authToken.split(' ')[1];
       if (!token) {
         throw new UnauthorizedException('Token is not provided.');

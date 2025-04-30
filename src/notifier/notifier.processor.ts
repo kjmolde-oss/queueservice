@@ -303,6 +303,7 @@ export class NotificationProcessor {
             'InstaPost call issue: ' + error.message,
             'Queue Service - InstaPost'
           );
+          // console.log(error);
           if (! (error.response.status >= 200 && error.response.status < 300)) {
             // received a non 2XX response, force fail the transaction
             const reference_number = params.data.ref_no;

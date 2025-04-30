@@ -12,7 +12,7 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { GetTransactionFeeDto } from "src/utils/dto/get-transaction-fee.dto";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
 import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
-import { Brackets, DataSource, EntityManager } from "typeorm";
+import { Brackets, DataSource, EntityManager, LessThan } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
 import { v4 as uuid } from "uuid";
@@ -1117,4 +1117,23 @@ export class TransactionService {
       throw new Error('Merchant details not found. ' + error.message);
     }
   }
+
+  async queryPendingTransactions(params): Promise<any> {
+    // force fail all transactions that are 5 days old
+    let day_old = parseInt(process.env.FORCE_FAIL_OLD_TXN || '5');
+    const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+    try {
+      this.logger.debug({ day_old, params }, 'Querying pending transactions', 'Queue Service - Transaction Service');
+      return await transactionRepository.update({
+        status: 0,
+        dateTimeCreated: LessThan(new Date(Date.now() - day_old * 24 * 60 * 60 * 1000))
+      }, {
+        status: -1,
+        dateTimeStatusUpdated: new Date(),
+      });
+    } catch (error) {
+      this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
+      throw new Error('Error querying pending transactions.' + error.message);
+    }
+  } 
 }
