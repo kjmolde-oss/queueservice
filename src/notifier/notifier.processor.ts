@@ -306,10 +306,10 @@ export class NotificationProcessor {
           // console.log(error);
           if (error) {
             // received a non 2XX response, force fail the transaction
-            const reference_number = params.data?.ref_no;
+            const reference_number = params.transactionId;
             await this.dataSource.getRepository(TransactionDetails)
               .update({
-                aggregatorReferenceNumber: reference_number
+                id: reference_number
               }, {
                 status: -1,
                 dateTimeStatusUpdated: new Date()
