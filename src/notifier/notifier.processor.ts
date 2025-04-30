@@ -304,9 +304,9 @@ export class NotificationProcessor {
             'Queue Service - InstaPost'
           );
           // console.log(error);
-          if (! (error.response.status >= 200 && error.response.status < 300)) {
+          if (error) {
             // received a non 2XX response, force fail the transaction
-            const reference_number = params.data.ref_no;
+            const reference_number = params.data?.ref_no;
             await this.dataSource.getRepository(TransactionDetails)
               .update({
                 aggregatorReferenceNumber: reference_number
@@ -315,7 +315,7 @@ export class NotificationProcessor {
                 dateTimeStatusUpdated: new Date()
               });
             this.logger.error(
-              { ...params },
+              { error, params },
               `Force failed InstaPay transaction ${reference_number}.`,
               'Queue Service - InstaPost'
             );
