@@ -14,7 +14,7 @@ export class ServiceQueueTasks {
   @Column("varchar", {
     name: "JobID",
     nullable: true,
-    length: 50,
+    length: 150,
   })
   jobId: string | null;
 
