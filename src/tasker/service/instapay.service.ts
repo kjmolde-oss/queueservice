@@ -359,6 +359,7 @@ export class InstapayService {
 
         let isPayme = false;
         let isCtm = false;
+        let accountIsMobile = false;
         let transactionFee = 0;
         let transactionFeeCashout = [];
         applicationId = 1;
@@ -394,30 +395,37 @@ export class InstapayService {
         }
 
         if (accountNumber.length != 16) {
+          accountIsMobile = true;
           // make sure mobile number is in the format +639xx1234567
         }
 
-        account = await runner.manager.getRepository(User)
+        let qb = runner.manager.getRepository(User)
           .createQueryBuilder('u')
           .innerJoin('u.person', 'p')
           .leftJoin('p.personContacts', 'pc')
-          .leftJoin('p.wallets', 'w')
-          .orWhere('w.accountNumber = :accountNumber', { accountNumber: accountNumber })
-          .orWhere(
+          .leftJoin('p.wallets', 'w');
+
+        if (!accountIsMobile) {
+          qb.where('w.accountNumber = :accountNumber', { accountNumber: accountNumber });
+        } else {
+          qb.where(
             new Brackets((qb) => {
               qb.where('pc.value = :value', { value: accountNumber })
                 .andWhere('pc.isActive = :isActive', { isActive: true })
                 .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
             })
           )
-          .select([
+        }
+
+        qb.select([
             'w.id as walletId',
             'p.id as personId',
             'p.personCode as personCode',
             'p.kycStatus as kycStatus',
             'u.id as userId'
-          ])
-          .getRawOne();
+          ]);
+
+        account = await qb.getRawOne();
 
         if (!account) {
           this.logger.error(

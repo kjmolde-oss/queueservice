@@ -181,28 +181,27 @@ export class DragonPayService {
       });
       if (fees) {
         for (let fee of fees) {
-          let account = await runner.manager.getRepository(User)
+          let qb = runner.manager.getRepository(User)
             .createQueryBuilder('u')
             .innerJoin('u.person', 'p')
             .leftJoin('p.personContacts', 'pc')
-            .leftJoin('p.wallets', 'w')
-            .where('w.walletCode = :walletCode', { walletCode: fee.account })
-            .orWhere('w.accountNumber = :accountNumber', { accountNumber: fee.account })
-            .orWhere(
-              new Brackets((qb) => {
-                qb.where('pc.value = :value', { value: fee.account })
-                  .andWhere('pc.isActive = :isActive', { isActive: true })
-                  .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
-              })
-            )
-            .select([
+            .leftJoin('p.wallets', 'w');
+
+            if (fee.account.length != 16) {
+              qb.where('pc.value = :value', { value: fee.account })
+                .andWhere('pc.isActive = :isActive', { isActive: true })
+                .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
+            } else {
+              qb.where('pc.value = :value', { value: fee.account })
+            }
+            
+            qb.select([
               'w.id as walletId'
-            ])
-            .getRawOne();
+            ]);
+
+          let account = await qb.getRawOne();
 
           if (account) {
-            let feeWallet = await walletRepository.findOneBy({ id: account.walletId });
-            let currentBalance = Number(feeWallet.currentBalance);
             await ledgerRepository.insert({
               transactionId: transaction.id,
               walletId: account.walletId,

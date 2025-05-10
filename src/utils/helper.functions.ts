@@ -118,27 +118,29 @@ export function getInstaPayAuthToken() {
   } catch (error) {
     console.log("=========", error);
   }
-  console.log("---------------------",token, process.env.INSTAPAY_PRIVATE_KEY_PATH)
+  //console.log("---------------------",token, process.env.INSTAPAY_PRIVATE_KEY_PATH)
   return token.toString('base64');
 }
 
 export async function getPersonsTransactionalDetails(manager: EntityManager, account: string) {
     /* account may be a primary email, mobile number, wallet code or account number  */
-    return await manager.getRepository(User)
+    let qb = manager.getRepository(User)
       .createQueryBuilder('u')
       .innerJoin('u.person', 'p')
       .leftJoin('p.personContacts', 'pc')
-      .leftJoin('p.wallets', 'w')
-      .where('w.walletCode = :walletCode', { walletCode: account })
-      .orWhere('w.accountNumber = :accountNumber', { accountNumber: account })
-      .orWhere(
-        new Brackets((qb) => {
-          qb.where('pc.value = :value', { value: account })
-            .andWhere('pc.isActive = :isActive', { isActive: true })
-            .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
-        })
-      )
-      .select([
+      .leftJoin('p.wallets', 'w');
+
+      if (account.length != 16) {
+        qb.where('pc.value = :value', { value: account })
+          .andWhere('pc.isActive = :isActive', { isActive: true })
+          .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true });
+      } else {
+        //.where('w.walletCode = :walletCode', { walletCode: account })
+        qb.where('w.accountNumber = :accountNumber', { accountNumber: account });
+      }
+      // TODO: check for person code used as account number
+
+      qb.select([
         'u.id as userId',
         'w.id as walletId',
         'w.walletCode as walletCode',
@@ -150,8 +152,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
         'p.lastName as lastName',
         "CONCAT(p.firstName,' ',p.middleName,' ',p.lastName) as fullName",
         'pc.value as contactInfo'
-      ])
-      .getRawOne();
+      ]);
+
+    return await qb.getRawOne();
   }
 
   let OpenSslFormatter = {
@@ -202,7 +205,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     };
 
     if (amount <= 0) {
-      throw new Error('Invalid amount detected, fee is unassignable.');
+      throw new Error('Invalid amount detected, fee is unassignable to zero amount.');
     }
 
     let selections = [
@@ -213,17 +216,20 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       'tf.feeType as feeType',
       'tf.feeProcessType as feeProcessType',
     ];
+
     let qb = transactionFeeRepository.createQueryBuilder('tf')
       .innerJoin('tf.transactionCode', 'tc')
       .select(selections)
-      .where(
-        new Brackets((qb) => {
-          qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
-            .orWhere('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
-        })
-      )
-      .andWhere('tf.institutionId = :institutionId', { institutionId: institutionId })
-      .andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
+      .where('tf.institutionId = :institutionId', { institutionId: institutionId });
+
+      if (transactionCodeId) {
+        qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId });
+      } else {
+        qb.where('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
+      } 
+      
+      qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
+
     if (merchantId) {
       qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
     } else if (applicationId) {
@@ -233,22 +239,22 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     let query = await qb.getRawOne();
 
     if (!query) {
-      query = await transactionFeeRepository.createQueryBuilder('tf')
+      qb = transactionFeeRepository.createQueryBuilder('tf')
         .innerJoin('tf.transactionCode', 'tc')
         .select(selections)
-        .where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
-        .where(
-          new Brackets((qb) => {
-            qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId })
-              .orWhere('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
-          })
-        )
-        .andWhere('tf.institutionId = :institutionId', { institutionId: institutionId })
-        .andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount })
-        .getRawOne();
+        .where('tf.institutionId = :institutionId', { institutionId: institutionId });
+
+        if (transactionCodeId) {
+          qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId });
+        } else {
+          qb.where('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
+        } 
+
+        qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount })
+      query = await qb.getRawOne();
     }
 
-    console.log({ ...query, ...params }, 'Transaction fee details fetched.', 'Helper Function');
+    // console.log({ ...query, ...params }, 'Transaction fee details fetched.', 'Helper Function');
 
     if (!query) {
       throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
