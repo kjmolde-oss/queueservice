@@ -274,11 +274,11 @@ export class NotificationProcessor {
             'Queue Service - InstaPost'
           );
 
-          const MAX_RETRIES = 3;
-          const POWER_DELAY = 2;
-          const INITIAL_DELAY = 10000;
+          const MAX_RETRIES = parseInt(process.env.INSTAPOST_BACKOFF_MAX_RETRIES || '1', 10);
+          const POWER_DELAY = parseInt(process.env.INSTAPOST_BACKOFF_POWER_DELAY || '1', 10);
+          const INITIAL_DELAY = parseInt(process.env.INSTAPOST_BACKOFF_INITIAL_DELAY || '5000', 10);
           
-          // exponential backoff retry of 1 minute, 2 minutes and 4 minutes
+          // exponential backoff retry of 1 minute
           const instaResponse = await firstValueFrom(
             this.httpService.post(params.url, params.data, {
               timeout: 30000,
