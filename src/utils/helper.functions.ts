@@ -138,7 +138,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
         //.where('w.walletCode = :walletCode', { walletCode: account })
         qb.where('w.accountNumber = :accountNumber', { accountNumber: account });
       }
-      // TODO: check for person code used as account number
+      // TODO: check for wallet code used as account number
 
       qb.select([
         'u.id as userId',

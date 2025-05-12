@@ -15,6 +15,8 @@ import { HttpService } from "@nestjs/axios";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, Transaction } from "typeorm";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
+import { callbackify } from "util";
+import { CallbackTracking } from "src/database/entities/callback.tracking.entity";
 
 @Injectable()
 @Processor({ name: NOTIFICATION_QUEUE, scope: Scope.REQUEST })
@@ -54,7 +56,7 @@ export class NotificationProcessor {
     );
   }
 
-  @Process(SEND_NOTIFICATION_TO_QUEUE)
+  @Process({ name: SEND_NOTIFICATION_TO_QUEUE, concurrency: 20 })
   public async sendNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -84,7 +86,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process(SEND_PRIVATE_NOTIFICATION_TO_QUEUE)
+  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 20 }) 
   public async sendPrivateNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -111,7 +113,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE)
+  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 20 })
   public async sendWebhookeNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -120,6 +122,44 @@ export class NotificationProcessor {
       'Actual Processing of Webhook Notification',
       'Queue Service - Notifier'
     );
+
+    let cbt = await this.dataSource.getRepository(CallbackTracking).findOneBy({
+      merchantId: params.merchantId
+    });
+
+    const isCashIn = params.payload.type === 'cashin';
+
+    if (cbt) {
+      if (cbt.cashInCallbackInactive && params.payload.type === 'cashin') {
+        this.logger.warn(
+          { ...params },
+          `Cash Out Callback is deactivated for Merchant: ${cbt.merchantId}.`,
+          'Queue Service - Notifier'
+        );
+        return false;
+      } else if (cbt.cashOutCallbackInactive && params.payload.type === 'cashout') {
+        this.logger.warn(
+          { ...params },
+          `Cash Out Callback is deactivated for Merchant: ${cbt.merchantId}.`,
+          'Queue Service - Notifier'
+        );
+        return false;
+      }
+    } else {
+      // create a new entry in the CallbackTracking table
+      cbt = new CallbackTracking();
+      cbt.merchantId = params.merchantId;
+      cbt.cashInCallbackInactive = false;
+      cbt.cashOutCallbackInactive = false;
+      cbt.failedCashInCallback = 0;
+      cbt.failedCashOutCallback = 0;
+      await this.dataSource.getRepository(CallbackTracking).save(cbt);
+      this.logger.debug(
+        { ...params },
+        `CallbackTracking entry created for Merchant: ${cbt.merchantId}.`,
+        'Queue Service - Notifier'
+      );
+    }
 
     try {
       this.logger.debug(
@@ -162,23 +202,6 @@ export class NotificationProcessor {
                   return timer(delayTime);
                 }
               })
-              /*
-              catchError((error, caught) => {
-                return caught.pipe(
-                  mergeMap((_, retryCount) => {
-                    if (retryCount >= MAX_RETRIES) {
-                      return throwError(() => error);
-                    }
-                    const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
-                    this.logger.warn(
-                      `Retrying webhook call... Attempt ${retryCount + 1} after ${delayTime}ms`,
-                      'Queue Service - InstaPay Webhook'
-                    );
-                    return timer(delayTime);
-                  })
-                );
-              })
-              */
             )
           );
           this.logger.debug(
@@ -193,6 +216,18 @@ export class NotificationProcessor {
             '3rd Party webhook call issue: ' + error.message,
             'Queue Service - InstaPay Webhook'
           );
+          let failedCallback = isCashIn ? cbt.failedCashInCallback : cbt.failedCashOutCallback;
+          failedCallback += 1;
+          await this.dataSource.getRepository(CallbackTracking).update({
+            merchantId: params.merchantId
+          }, {
+            failedCashInCallback: isCashIn ? failedCallback : cbt.failedCashInCallback,
+            failedCashOutCallback: isCashIn ? cbt.failedCashOutCallback : failedCallback,
+            cashInCallbackInactive: isCashIn && failedCallback >= 2,
+            cashOutCallbackInactive: !isCashIn && failedCallback >= 2,
+            cashInCallbackDateDeactivated: isCashIn && failedCallback >= 2 ? new Date() : null,
+            cashOutCallbackDateDeactivated: !isCashIn && failedCallback >= 2 ? new Date() : null,
+          });
         }
       } else {
         this.logger.debug(
@@ -215,7 +250,7 @@ export class NotificationProcessor {
   // Process for sending InstaPay POST to Queue
   // This is used for sending the POST request to the InstaPay API
   // This may update the transaction details table once the POST request is successful
-  @Process(SEND_INSTAPAY_POST_TO_QUEUE)
+  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 20 })
   public async sendInstapayPostToQueue(job: Job<any>) {
     let params = job.data;
     /* params url, data, headers, transactionId */
@@ -266,29 +301,6 @@ export class NotificationProcessor {
                   return timer(delayTime);
                 }
               })
-              /*
-              catchError((error, caught) => {
-                return caught.pipe(
-                  mergeMap((_, retryCount) => {
-                    if (retryCount >= MAX_RETRIES) {
-                      this.logger.error(
-                        { ...error },
-                        `Max retries reached for InstaPost call: ${error.message}`,
-                        'Queue Service - InstaPost'
-                      );
-                      return throwError(() => error);
-                    }
-                    const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
-                    this.logger.warn(
-                      { ...params },
-                      `Retrying InstaPost call... Attempt ${retryCount + 1} after ${delayTime}ms`,
-                      'Queue Service - InstaPost'
-                    );
-                    return timer(delayTime);
-                  })
-                );
-              })
-              */
             )
           );
           this.logger.debug(

@@ -166,10 +166,11 @@ export class TaskService {
     );
     const referenceNumber = params.referenceNumber;
     const timestamp = microtime.now();
-    const jobId = `${referenceNumber}:${timestamp}`;
+    const jobId = `RECEIVING_${referenceNumber}:${timestamp}`;
 
     const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params, {
       jobId: jobId,
+      priority: 1,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
       }

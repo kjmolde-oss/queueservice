@@ -13,7 +13,6 @@ import { TokenThirdParty } from "./token.third.party.entity";
 import { TransactionCode } from "./transaction.code.entity";
 import { TransactionDetails } from "./transaction.details.entity";
 import { TransactionDetailsTransfer } from "./transaction.details.transfer.entity";
-import { TransactionFee } from "./transaction.fee.entity";
 import { WalletLinkedEloadAccount } from "./wallet.linked.eload.account.entity";
 import { AdditiveFee } from "./additive.fee.entity";
 import { AggregatorAggregatorType } from "./aggregator.aggregator.type.entity";

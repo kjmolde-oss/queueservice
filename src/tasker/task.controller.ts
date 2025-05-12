@@ -134,7 +134,7 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'trigger-instapay-webhook' })
   async triggerInstaPayWebhook(params): Promise<string> {
-    this.logger.debug(
+    this.logger.debug(  
       params, 
       'Received request to trigger an existing InstaPay Webhooks.', 
       'Queue Service - InstaPay Webhook'

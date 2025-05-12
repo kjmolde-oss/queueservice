@@ -562,6 +562,8 @@ export class InstapayService {
             { cmd: 'notify-webhook-recipient' },
             {
               webhookUrl: merchantDetails?.cashInWebhookURL,
+              merchantId: merchantDetails?.id,
+              type: 'cashin',
               payload: {
                 transactionReferenceNumber: referenceNumber,
                 aggregatorReferenceNumber: thirdPartyReferenceNumber,
@@ -746,6 +748,8 @@ export class InstapayService {
               { cmd: 'notify-webhook-recipient' },
               {
                 webhookUrl: merchantDetails?.cashOutWebhookURL,
+                merchantId: merchantDetails?.id,
+                type: 'cashout',
                 payload: {
                   transactionReferenceNumber: transaction.transactionReferenceNumber,
                   aggregatorReferenceNumber: thirdPartyReferenceNumber,
@@ -832,6 +836,8 @@ export class InstapayService {
             { cmd: 'notify-webhook-recipient' },
             {
               webhookUrl: merchantDetails?.cashOutWebhookURL,
+              merchantId: merchantDetails?.id,
+              type: 'cashout',
               payload: {
                 transactionReferenceNumber: transaction.transactionReferenceNumber,
                 aggregatorReferenceNumber: thirdPartyReferenceNumber,

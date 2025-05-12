@@ -264,6 +264,8 @@ export class GCashService {
           { cmd: 'notify-webhook-recipient' },
           {
             webhookUrl: merchantDetails?.cashInWebhookURL,
+            merchantId: merchantDetails?.id,
+            type: 'cashin',
             payload: {
               transactionReferenceNumber: transaction.transactionReferenceNumber,
               aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
