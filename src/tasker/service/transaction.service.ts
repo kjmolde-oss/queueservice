@@ -6,10 +6,8 @@ import { BulkDisbursement } from "src/database/entities/bulk.disbursement.entity
 import { Merchant } from "src/database/entities/merchant.entity";
 import { TransactionCode } from "src/database/entities/transaction.code.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
-import { TransactionFee } from "src/database/entities/transaction.fee.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
-import { GetTransactionFeeDto } from "src/utils/dto/get-transaction-fee.dto";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
 import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";

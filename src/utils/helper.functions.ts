@@ -133,15 +133,15 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       .leftJoin('p.personContacts', 'pc')
       .leftJoin('p.wallets', 'w');
 
-      if (account.length != 16) {
+      if (account.length > 16) {
+        qb.where('w.walletCode = :walletCode', { walletCode: account })
+      } else if (account.length == 16) {
+        qb.where('w.accountNumber = :accountNumber', { accountNumber: account });
+      } else {
         qb.where('pc.value = :value', { value: account })
           .andWhere('pc.isActive = :isActive', { isActive: true })
           .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true });
-      } else {
-        //.where('w.walletCode = :walletCode', { walletCode: account })
-        qb.where('w.accountNumber = :accountNumber', { accountNumber: account });
       }
-      // TODO: check for wallet code used as account number
 
       qb.select([
         'u.id as userId',
