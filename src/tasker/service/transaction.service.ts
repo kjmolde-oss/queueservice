@@ -1151,11 +1151,18 @@ export class TransactionService {
       'Queue Service - Transaction Service (Bulk Disbursement)'
     );
     //console.log('Crediting to wallet: ' + creditToWallet.accountNumber);
+    await manager.createQueryBuilder()
+      .update(Wallet)
+      .set({
+        currentBalance: () => `"currentBalance" + :amount`
+      })
+      .where("id = :id", { id: creditToWallet.id, amount: Math.round(creditAmount) })
+      .execute();
+    /*
     await manager.getRepository(Wallet).increment(
       { id: creditToWallet.id },
       "currentBalance", Math.round(creditAmount)
     );
-    /*
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
       { currentBalance: (currentBalance + creditAmount) }
@@ -1210,12 +1217,19 @@ export class TransactionService {
         { id: debitFromWallet.id },
         { currentBalance: Number(currentBalance - total_debit) }
       );
-      */
-      // use atomic updates
       await manager.getRepository(Wallet).decrement(
         { id: debitFromWallet.id },
         "currentBalance", Math.round(total_debit)
       );
+      */
+      // use atomic updates
+      await manager.createQueryBuilder()
+        .update(Wallet)
+        .set({
+          currentBalance: () => `"currentBalance" - :amount`
+        })
+        .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+        .execute();
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,

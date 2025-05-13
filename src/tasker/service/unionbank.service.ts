@@ -119,7 +119,7 @@ export class UnionbankService {
       this.logger.debug(
         { params: { ubAuth: true }, error },
         "Error encountered when initiating fund transfer transaction: " +
-          error.message,
+        error.message,
         "TraxionPay Service"
       );
 
@@ -245,6 +245,14 @@ export class UnionbankService {
       "Crediting to wallet: " + creditToWallet.accountNumber,
       "Unionbank Service"
     );
+    await manager.createQueryBuilder()
+      .update(Wallet)
+      .set({
+        currentBalance: () => `"currentBalance" + :amount`
+      })
+      .where("id = :id", { id: creditToWallet.id, amount: Math.round(totalCredit) })
+      .execute();
+    /*
     await manager
       .getRepository(Wallet)
       .increment(
@@ -252,6 +260,7 @@ export class UnionbankService {
         "currentBalance",
         Math.round(totalCredit)
       );
+    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -294,6 +303,15 @@ export class UnionbankService {
       "Debiting from wallet: " + debitFromWallet.accountNumber,
       "Unionbank Service"
     );
+    // use atomic updates
+    await manager.createQueryBuilder()
+      .update(Wallet)
+      .set({
+        currentBalance: () => `"currentBalance" - :amount`
+      })
+      .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+      .execute();
+    /*
     await manager
       .getRepository(Wallet)
       .decrement(
@@ -301,6 +319,7 @@ export class UnionbankService {
         "currentBalance",
         Math.round(total_debit)
       );
+    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -396,7 +415,7 @@ export class UnionbankService {
               next: () =>
                 console.log(
                   "Message sent successfully for " +
-                    transaction.transactionReferenceNumber
+                  transaction.transactionReferenceNumber
                 ),
               error: (err) => console.error("Failed to send message", err),
             });
@@ -408,7 +427,7 @@ export class UnionbankService {
       this.logger.error(
         { aggregatorReferenceNumber },
         "An error occurred while processing Unionbank success transaction. " +
-          error.message,
+        error.message,
         "Queue Service - Unionbank"
       );
       if (runner.isTransactionActive) {

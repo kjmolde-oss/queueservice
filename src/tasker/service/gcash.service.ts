@@ -201,12 +201,19 @@ export class GCashService {
       // update wallets with current balances
       if (transaction.creditToWalletId) {
         // use atomic update
+        await runner.manager.createQueryBuilder()
+          .update(Wallet)
+          .set({
+            currentBalance: () => `"currentBalance" + :amount`
+          })
+          .where("id = :id", { id: transaction.creditToWalletId, amount: Math.round(creditAmount) })
+          .execute();
+        /*
         await walletRepository.increment(
           { id: transaction.creditToWalletId },
           "currentBalance", Math.round(creditAmount)
         );
         //let currentBalance = Number(creditToWallet?.currentBalance);
-        /*
         await walletRepository.update(
           { id: transaction.creditToWalletId },
           { currentBalance: (currentBalance + creditAmount) }

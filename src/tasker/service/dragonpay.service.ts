@@ -187,17 +187,17 @@ export class DragonPayService {
             .leftJoin('p.personContacts', 'pc')
             .leftJoin('p.wallets', 'w');
 
-            if (fee.account.length != 16) {
-              qb.where('pc.value = :value', { value: fee.account })
-                .andWhere('pc.isActive = :isActive', { isActive: true })
-                .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
-            } else {
-              qb.where('pc.value = :value', { value: fee.account })
-            }
-            
-            qb.select([
-              'w.id as walletId'
-            ]);
+          if (fee.account.length != 16) {
+            qb.where('pc.value = :value', { value: fee.account })
+              .andWhere('pc.isActive = :isActive', { isActive: true })
+              .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true })
+          } else {
+            qb.where('pc.value = :value', { value: fee.account })
+          }
+
+          qb.select([
+            'w.id as walletId'
+          ]);
 
           let account = await qb.getRawOne();
 
@@ -209,11 +209,18 @@ export class DragonPayService {
               creditDebit: 'cr',
               dateTimeCreated: transactionDate
             });
+            await runner.manager.createQueryBuilder()
+              .update(Wallet)
+              .set({
+                currentBalance: () => `"currentBalance" + :amount`
+              })
+              .where("id = :id", { id: account.walletId, amount: Math.round(fee.feeValue) })
+              .execute();
+            /*
             await walletRepository.increment(
-              { id: account.walletId }, 
+              { id: account.walletId },
               "currentBalance", Math.round(fee.feeValue)
             );
-            /*
             await walletRepository.update(
               { id: account.walletId },
               { currentBalance: (currentBalance + Number(fee.feeValue)) }
@@ -224,11 +231,18 @@ export class DragonPayService {
       }
 
       if (transaction.creditToWalletId) {
+        await runner.manager.createQueryBuilder()
+          .update(Wallet)
+          .set({
+            currentBalance: () => `"currentBalance" + :amount`
+          })
+          .where("id = :id", { id: transaction.creditToWalletId, amount: Math.round(creditAmount) })
+          .execute();
+        /*
         await walletRepository.increment(
-          { id: transaction.creditToWalletId }, 
+          { id: transaction.creditToWalletId },
           "currentBalance", Math.round(creditAmount)
         );
-        /*
         let currentBalance = Number(creditToWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.creditToWalletId },
@@ -238,11 +252,19 @@ export class DragonPayService {
       }
 
       if (transaction.debitFromWalletId) {
+        await runner.manager.createQueryBuilder()
+          .update(Wallet)
+          .set({
+            currentBalance: () => `"currentBalance" - :amount`
+          })
+          .where("id = :id", { id: transaction.debitFromWalletId, amount: Math.round(debitAmount) })
+          .execute();
+
+        /*
         await walletRepository.decrement(
           { id: transaction.debitFromWalletId }, 
           "currentBalance", Math.round(debitAmount)
         );
-        /*
         let currentBalance = Number(debitFromWallet.currentBalance);
         await walletRepository.update(
           { id: transaction.debitFromWalletId },
@@ -274,7 +296,7 @@ export class DragonPayService {
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
       const cr_amount = await numberFormat(creditAmount / 100);
-      
+
       if (person_object) {
         // inform recipient of the transaction update
         this.client.emit({ cmd: 'private-app-notification' }, {

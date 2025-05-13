@@ -46,7 +46,7 @@ export class InstapayService {
     private readonly httpService: HttpService,
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
-    @Inject(REDIS_CLIENT) 
+    @Inject(REDIS_CLIENT)
     private readonly redisClient: Redis,
     private readonly logger: Logger
   ) {
@@ -120,9 +120,9 @@ export class InstapayService {
       for (const webhook of webhooks) {
         if (webhook && webhook.status !== 1) {
           const transaction = await this.dataSource.getRepository(TransactionDetails)
-            .findOne({ 
-              where: { 
-                aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber 
+            .findOne({
+              where: {
+                aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber
               },
               select: {
                 id: true,
@@ -156,9 +156,9 @@ export class InstapayService {
       });
     if (webhook && webhook.status != 1) {
       const transaction = await this.dataSource.getRepository(TransactionDetails)
-        .findOne({ 
-          where: { 
-            aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber 
+        .findOne({
+          where: {
+            aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber
           },
           select: {
             id: true,
@@ -244,11 +244,18 @@ export class InstapayService {
       'TraxionPay Service'
     );
     // use atomic updates
+    await manager.createQueryBuilder()
+      .update(Wallet)
+      .set({
+        currentBalance: () => `"currentBalance" + :amount`
+      })
+      .where("id = :id", { id: creditToWallet.id, amount: Math.round(credit_amount) })
+      .execute();
+    /*
     await manager.getRepository(Wallet).increment(
       { id: creditToWallet.id },
       "currentBalance", Math.round(credit_amount)
     );
-    /*
     await manager.getRepository(Wallet).update(
       { id: creditToWallet.id },
       { currentBalance: (currentBalance + credit_amount) }
@@ -298,11 +305,19 @@ export class InstapayService {
         'TraxionPay Service'
       );
       // use atomic updates
+      await manager.createQueryBuilder()
+        .update(Wallet)
+        .set({
+          currentBalance: () => `"currentBalance" - :amount`
+        })
+        .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+        .execute();
+
+      /*
       await manager.getRepository(Wallet).decrement(
         { id: debitFromWallet.id },
         "currentBalance", Math.round(total_debit)
       );
-      /*
       await manager.getRepository(Wallet).update(
         { id: debitFromWallet.id },
         { currentBalance: Number(currentBalance - total_debit) }
@@ -431,12 +446,12 @@ export class InstapayService {
         }
 
         qb.select([
-            'w.id as walletId',
-            'p.id as personId',
-            'p.personCode as personCode',
-            'p.kycStatus as kycStatus',
-            'u.id as userId'
-          ]);
+          'w.id as walletId',
+          'p.id as personId',
+          'p.personCode as personCode',
+          'p.kycStatus as kycStatus',
+          'u.id as userId'
+        ]);
 
         account = await qb.getRawOne();
 
@@ -720,7 +735,7 @@ export class InstapayService {
           dateTimeCreated: true
         }
       });
-      
+
       applicationId = 1; // default to 1, but will be changed later if found
 
       if (transaction) {
@@ -737,13 +752,13 @@ export class InstapayService {
             }
           });
         const currentStatus = transaction.status;
-        
+
         if (params['status'] === 'ACTC') {
           // update to successful, not receiving so just update wallet with ledger entries
           await transactionDetailsRepo.update({ id: transaction.id }, { status: 1, dateTimeStatusUpdated: new Date() });
           // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
           if (debitFromWallet) {
-            if (currentStatus == 0) { 
+            if (currentStatus == 0) {
               // only update wallet and ledger if status is pending
               await this.debitFromWalletWithLedgerEntry(
                 runner.manager,
