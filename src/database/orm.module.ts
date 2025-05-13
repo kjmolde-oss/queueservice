@@ -37,7 +37,7 @@ import { DataSource } from 'typeorm';
         logging: true,
         logger: 'file',
         synchronize: false,
-        maxQueryExecutionTime: 10000, //10 seconds threshold for long running execution
+        maxQueryExecutionTime: 30000, //10 seconds threshold for long running execution
         entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
       }),
       dataSourceFactory: async (options) => {

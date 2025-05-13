@@ -120,8 +120,15 @@ export class InstapayService {
       for (const webhook of webhooks) {
         if (webhook && webhook.status !== 1) {
           const transaction = await this.dataSource.getRepository(TransactionDetails)
-            .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
-
+            .findOne({ 
+              where: { 
+                aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber 
+              },
+              select: {
+                id: true,
+                status: true
+              }
+            });
           if (transaction?.id && transaction?.status != null && transaction?.status !== 0) {
             await this.dataSource.getRepository(InstaPayTransactionLogs)
               .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
@@ -130,21 +137,6 @@ export class InstapayService {
           }
         }
       }
-      /*
-      const updatePromises = webhooks
-        .filter(webhook => webhook && webhook.status !== 1) // Filter valid webhooks, double check
-        .map(async webhook => {
-          const transaction = await this.dataSource.getRepository(TransactionDetails)
-            .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
-          if (transaction?.id) {
-            return this.dataSource.getRepository(InstaPayTransactionLogs)
-              .update({ id: webhook.id }, { status: 1, transactionId: transaction.id.toString() });
-          } else {
-            return this.reprocessWebhook(webhook);
-          }
-        });
-      return await Promise.allSettled(updatePromises);
-      */
       return 1;
     } else {
       this.logger.debug(
@@ -164,7 +156,15 @@ export class InstapayService {
       });
     if (webhook && webhook.status != 1) {
       const transaction = await this.dataSource.getRepository(TransactionDetails)
-        .findOneBy({ aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber });
+        .findOne({ 
+          where: { 
+            aggregatorReferenceNumber: webhook.thirdPartyReferenceNumber 
+          },
+          select: {
+            id: true,
+            status: true
+          }
+        });
       if (transaction?.id) {
         // update the webhook record, since transaction is already updated and webhook is not
         return this.dataSource.getRepository(InstaPayTransactionLogs)
@@ -204,8 +204,13 @@ export class InstapayService {
 
   async generateTransactionReferenceNumber(manager: EntityManager, applicationId: number): Promise<string> {
     try {
-      const application = await manager.getRepository(Application).findOneBy({
-        id: applicationId
+      const application = await manager.getRepository(Application).findOne({
+        select: {
+          code2: true,
+        },
+        where: {
+          id: applicationId
+        },
       });
       if (!application) {
         this.logger.error(
@@ -366,8 +371,16 @@ export class InstapayService {
 
         if (incomingReferenceLabel) {
           referenceLabel = await runner.manager.getRepository(QrphReferenceLabel)
-            .findOneBy({
-              referenceLabel: incomingReferenceLabel
+            .findOne({
+              select: {
+                id: true,
+                requestPayload: true,
+                applicationId: true,
+                mode: true,
+              },
+              where: {
+                referenceLabel: incomingReferenceLabel
+              }
             });
 
           if (referenceLabel) {
@@ -446,8 +459,15 @@ export class InstapayService {
         }
 
         merchantDetails = await runner.manager.getRepository(Merchant)
-          .findOneBy({
-            personId: account.personId
+          .findOne({
+            where: {
+              personId: account.personId
+            },
+            select: {
+              id: true,
+              cashInWebhookURL: true,
+              personId: true
+            }
           });
 
         const transactionFeeObject = await getTransactionFee(runner.manager, {
@@ -623,6 +643,7 @@ export class InstapayService {
         `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - InstaPay Webhook'
       );
+      return;
     } finally {
       await runner.release();
     }
@@ -685,8 +706,19 @@ export class InstapayService {
     try {
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
       let walletRepo = runner.manager.getRepository(Wallet);
-      const transaction = await transactionDetailsRepo.findOneBy({
-        aggregatorReferenceNumber: thirdPartyReferenceNumber
+      const transaction = await transactionDetailsRepo.findOne({
+        where: {
+          aggregatorReferenceNumber: thirdPartyReferenceNumber
+        },
+        select: {
+          id: true,
+          status: true,
+          transactionReferenceNumber: true,
+          transactionFee: true,
+          batchReferenceId: true,
+          debitFromWalletId: true,
+          dateTimeCreated: true
+        }
       });
       
       applicationId = 1; // default to 1, but will be changed later if found
@@ -694,10 +726,18 @@ export class InstapayService {
       if (transaction) {
         debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
         merchantDetails = await runner.manager.getRepository(Merchant)
-          .findOneBy({
-            personId: debitFromWallet?.personId
+          .findOne({
+            where: {
+              personId: debitFromWallet?.personId
+            },
+            select: {
+              id: true,
+              cashOutWebhookURL: true,
+              personId: true
+            }
           });
         const currentStatus = transaction.status;
+        
         if (params['status'] === 'ACTC') {
           // update to successful, not receiving so just update wallet with ledger entries
           await transactionDetailsRepo.update({ id: transaction.id }, { status: 1, dateTimeStatusUpdated: new Date() });
@@ -729,7 +769,7 @@ export class InstapayService {
               .getRawOne();
 
             let header = await runner.manager.getRepository(TransactionHeader)
-              .findOneBy({ id: transaction.batchReferenceId });
+              .findOne({ where: { id: transaction.batchReferenceId }, select: { applicationId: true } });
 
             if (header) {
               applicationId = header.applicationId;
@@ -809,8 +849,13 @@ export class InstapayService {
 
         if (incomingReferenceLabel) {
           let referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
-            .findOneBy({
-              referenceLabel: incomingReferenceLabel
+            .findOne({
+              select: {
+                applicationId: true,
+              },
+              where: {
+                referenceLabel: incomingReferenceLabel
+              }
             });
           this.client.emit({ cmd: 'private-app-notification' }, {
             personCode: account.personCode.toLowerCase(),
@@ -860,6 +905,7 @@ export class InstapayService {
         'An error occurred while processing InstaPay Webhook - check transaction. ' + error.message,
         'Queue Service - InstaPay Webhook'
       );
+      return;
     } finally {
       await runner.release();
     }

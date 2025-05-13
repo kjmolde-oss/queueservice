@@ -80,8 +80,11 @@ export async function parseExcelFile(fileStream: stream.Readable): Promise<void>
 }
 
 export async function getCurrentBalance(manager: EntityManager, walletId: number) {
-  const wallet = await manager.getRepository(Wallet).findOneBy({ id: walletId });
-  return wallet?.currentBalance;
+  const wallet = await manager.getRepository(Wallet).findOne({ where: { id: walletId }, select: { currentBalance: true } });
+  if (!wallet) {
+    throw new Error(`Wallet with ID ${walletId} not found.`);
+  }
+  return wallet.currentBalance ?? 0;
 }
 
 export async function numberFormat(num: number, decimals: number = 2, decimalSeparator: string = '.', thousandSeparator: string = ','): Promise<string> {

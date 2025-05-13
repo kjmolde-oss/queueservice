@@ -122,6 +122,16 @@ export class TaskController {
     return await this.taskService.runMonthlyAccountingCycle(params);
   }
 
+  @MessagePattern({ cmd: 'run-daily-accounting-checks' })
+  async runDailyAccountingChecks(params): Promise<string> {
+    this.logger.debug(
+      params, 
+      'Received request to run the daily accounting checks for duplicate transactions.', 
+      'Queue Service - TraxionPay Wallets'
+    );
+    return await this.taskService.runDailyAccountingChecks(params);
+  }
+
   @MessagePattern({ cmd: 'process-instapay-webhook' })
   async processInstaPayWebhook(params): Promise<string> {
     this.logger.debug(

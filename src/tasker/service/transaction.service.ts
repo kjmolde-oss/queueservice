@@ -12,7 +12,7 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { GetTransactionFeeDto } from "src/utils/dto/get-transaction-fee.dto";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
 import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
-import { Brackets, DataSource, EntityManager, LessThan } from "typeorm";
+import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
 import { v4 as uuid } from "uuid";
@@ -24,6 +24,9 @@ import { firstValueFrom } from "rxjs";
 import { BulkDisbursementItems } from "src/database/entities/bulk.disbursement.item.entity";
 import { AccountingFailedAuditLogs } from "src/database/entities/accounting.failed.audit.logs.entity";
 import { MonthlyWalletBalances } from "src/database/entities/monthly.wallet.balances.entity";
+import { DeletedTransactions } from "src/database/entities/deleted.transactions.entity";
+import { InstapayTransactionChecks } from "src/database/entities/instapay.transaction.checks.entity";
+import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 
 @Injectable()
 export class TransactionService {
@@ -38,6 +41,238 @@ export class TransactionService {
 
   ) {
     this.INSTAPAY_URL = process.env.INSTAPAY_URL;
+  }
+
+  async runDailyAccountingChecks(params) {
+    /* FOR INSTAPAY TRANSACTIONS */
+    // first day of transactions is Feb 20, 2025
+    /**
+     * 1. check the last day this function was run
+     * 2. if none exists, run the function using Feb 20, 2025 as the date,
+     * 3. if exists, get the next from the last run date and use that as the date
+     * 4. get all transactions from this date with aggregator id = 2 and status = 1
+     * 5. if aggregator reference number is present, check it from instapay transaction logs 
+     * 6. if present in instapay transaction logs, check if the transaction id in instapay transaction logs is the same as the ID of the transaction in transaction details
+     * 7. if not the same, this is a duplicate transaction in transaction details, delete the transaction in transaction details, delete the header data, delete the ledger entries, but save the transaction data in the deleted transactions table
+     * 8. compute the total transaction amount and total transaction fee for all deleted transactions
+     * 9. save the run date, total transaction amount and total transaction fee in the instapay transaction checks table
+     */
+    let run_date_start = new Date('2025-02-20 00:00:00');
+    let run_date_end = new Date('2025-02-20 23:59:59');
+
+    const transactionHeaderRepository = this.dataSource.getRepository(TransactionHeader);
+    const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+    const deletedTransactionsRepository = this.dataSource.getRepository(DeletedTransactions);
+    const transactionChecksRepository = this.dataSource.getRepository(InstapayTransactionChecks);
+    const instapayTransactionLogs = this.dataSource.getRepository(InstaPayTransactionLogs);
+    const ledgerRepository = this.dataSource.getRepository(Ledger);
+
+    async function processTransaction(transaction: TransactionDetails) {
+      const aggregatorReferenceNumber = transaction.aggregatorReferenceNumber;
+
+      if (aggregatorReferenceNumber) {
+        const instapayTransaction = await instapayTransactionLogs
+          .findOne({
+            where: {
+              thirdPartyReferenceNumber: aggregatorReferenceNumber,
+              status: 1,
+            },
+            select: {
+              id: true,
+              transactionId: true,
+            },
+          });
+
+        if (instapayTransaction && transaction.id != null && instapayTransaction.transactionId !== transaction.id.toString()) {
+          const referenceDetails = await transactionHeaderRepository.findOne({
+            where: {
+              id: transaction.batchReferenceId,
+            }
+          });
+
+          if (!referenceDetails) {
+            this.logger.warn(
+              { transactionId: transaction.id },
+              'Reference details not found for the given batchReferenceId.',
+              'Queue Service - Transaction Service'
+            );
+            return;
+          }
+
+          // save the transaction data in the deleted transactions table
+          await deletedTransactionsRepository.insert({
+            headerId: transaction.batchReferenceId,
+            batchReferenceNumber: referenceDetails.batchReferenceNumber,
+            transactionDate: referenceDetails.transactionDate,
+            createdByUserId: referenceDetails.createdByUserId,
+            modifiedByUserId: referenceDetails.modifiedByUserId,
+            remarks: referenceDetails.remarks,
+            transactionCodeId: referenceDetails.transactionCodeId,
+            tenderId: referenceDetails.tenderId,
+            applicationId: referenceDetails.applicationId,
+            transactionReferenceNumber: transaction.transactionReferenceNumber,
+            integratorReferenceNumber: transaction.integratorReferenceNumber,
+            aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+            transactionAmount: transaction.transactionAmount,
+            transactionFee: transaction.transactionFee,
+            otherDetails: transaction.otherDetails,
+            requestPayloadToAggregator: transaction.requestPayloadToAggregator,
+            responsePayloadFromAggregator: transaction.responsePayloadFromAggregator,
+            messageToRecipient: transaction.messageToRecipient,
+            status: transaction.status,
+            transactionRemarks: transaction.remarks,
+            institutionId: transaction.institutionId,
+            aggregatorId: transaction.aggregatorId,
+            debitFromWalletId: transaction.debitFromWalletId,
+            creditToWalletId: transaction.creditToWalletId,
+            dateTimeCreated: transaction.dateTimeCreated,
+            dateTimeStatusUpdated: transaction.dateTimeStatusUpdated
+          });
+          // delete the transaction in transaction details
+          await transactionRepository.delete({ id: transaction.id });
+          // delete the header data
+          await transactionHeaderRepository.delete({ id: referenceDetails.id });
+          // get the ledger entries
+          const ledgerEntries = await ledgerRepository
+            .find({
+              where: {
+                transactionId: transaction.id,
+              },
+            });
+          // revert the ledger entries, if the wallet was deducted add the amount back to the wallet, and vice versa
+          await Promise.all(
+            ledgerEntries.map(async (ledgerEntry) => {
+              if (ledgerEntry.creditDebit === 'cr') {
+                await this.dataSource.getRepository(Wallet)
+                  .createQueryBuilder()
+                  .update()
+                  .set({ currentBalance: () => `currentBalance - ${ledgerEntry.amount}` })
+                  .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                  .execute();
+              } else {
+                await this.dataSource.getRepository(Wallet)
+                  .createQueryBuilder()
+                  .update()
+                  .set({ currentBalance: () => `currentBalance + ${ledgerEntry.amount}` })
+                  .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                  .execute();
+              }
+            })
+          );
+
+          // delete the ledger entries
+          await ledgerRepository.delete({ transactionId: transaction.id });
+        }
+      }
+    }
+
+    let latest = await transactionChecksRepository.findOne({
+      select: {
+        runDate: true
+      },
+      where: {
+        runDate: LessThanOrEqual(new Date()),
+      },
+      order: {
+        runDate: 'DESC',
+      },
+    });
+
+    if (latest?.runDate) {
+      const yesterday = moment().subtract(1, 'day').startOf('day').toDate();
+      if (moment(latest.runDate).isSame(yesterday, 'day')) {
+        this.logger.debug(
+          { latest_date: latest.runDate },
+          'Daily accounting checks done for all past days.',
+          'Queue Service - Transaction Service'
+        );
+        return 0;
+      } else {
+        run_date_start = new Date(moment(latest.runDate).add(1, 'day').startOf('day').toDate());
+        run_date_end = new Date(moment(latest.runDate).add(1, 'day').endOf('day').toDate());
+        this.logger.debug(
+          { run_date_start, run_date_end },
+          'Daily accounting checks commencing.',
+          'Queue Service - Transaction Service'
+        );
+      }
+    }
+
+    const chunkSize = 500;
+    let offset = 0;
+    let hasMore = true;
+
+    while (hasMore) {
+      const transactions = await transactionRepository.find({
+        where: {
+          status: 1,
+          dateTimeStatusUpdated: Between(run_date_start, run_date_end),
+          aggregatorId: 2
+        },
+        skip: offset,
+        take: chunkSize,
+      });
+
+      const pLimit = require('p-limit');
+      const limit = pLimit(10); // Adjust the concurrency limit as needed
+      await Promise.all(transactions.map(transaction => limit(() => processTransaction(transaction))));
+
+      offset += chunkSize;
+      hasMore = transactions.length === chunkSize;
+    }
+
+    // compute the total transaction amount and total transaction fee for all deleted transactions
+    const totalTransactionAmount = await deletedTransactionsRepository
+      .createQueryBuilder('d')
+      .select([
+        'SUM(d.transactionAmount) AS totalTransactionAmount',
+        'SUM(d.transactionFee) AS totalTransactionFee',
+      ])
+      .where('d.dateTimeStatusUpdated >= :startDate', { startDate: run_date_start })
+      .andWhere('d.dateTimeStatusUpdated <= :endDate', { endDate: run_date_end })
+      .getRawOne();
+
+    const transactionDetails = await transactionRepository
+      .createQueryBuilder('t')
+      .select([
+        'SUM(t.transactionAmount) AS totalTransactionAmount',
+        'SUM(t.transactionFee) AS totalTransactionFee',
+      ])
+      .where('t.dateTimeStatusUpdated >= :startDate', { startDate: run_date_start })
+      .andWhere('t.dateTimeStatusUpdated <= :endDate', { endDate: run_date_end })
+      .getRawOne();
+
+    const ledgerEntries = await ledgerRepository
+      .createQueryBuilder('l')
+      .select([
+        'SUM(l.amount) AS totalLedgerAmount',
+        'SUM(CASE WHEN l.creditDebit = \'cr\' THEN l.amount ELSE 0 END) AS totalCreditAmount',
+        'SUM(CASE WHEN l.creditDebit = \'dr\' THEN l.amount ELSE 0 END) AS totalDebitAmount',
+      ])
+      .where('l.dateTimeCreated >= :startDate', { startDate: run_date_start })
+      .andWhere('l.dateTimeCreated <= :endDate', { endDate: run_date_end })
+      .getRawOne();
+
+    // save the run date, total transaction amount and total transaction fee in the instapay transaction checks table
+    await transactionChecksRepository.insert({
+      runDate: run_date_start,
+      totalTransactionAmount: transactionDetails.totalTransactionAmount ?? 0,
+      totalTransactionFee: transactionDetails.totalTransactionFee ?? 0,
+      totalDeletedTransactionAmount: totalTransactionAmount.totalTransactionAmount ?? 0,
+      totalDeletedTransactionFee: totalTransactionAmount.totalTransactionFee ?? 0,
+      totalCreditAmount: ledgerEntries.totalCreditAmount ?? 0,
+      totalDebitAmount: ledgerEntries.totalDebitAmount ?? 0,
+      totalLedgerAmount: ledgerEntries.totalLedgerAmount ?? 0,
+      dateTimeCreated: new Date(),
+    });
+
+    this.logger.debug(
+      { date: run_date_start, totalAmountDeleted: totalTransactionAmount.totalTransactionAmount },
+      'Daily accounting checks completed.',
+      'Queue Service - Transaction Service'
+    );
+
+    return;
   }
 
   async runMonthlyAccountingCycle(params) {
@@ -244,7 +479,7 @@ export class TransactionService {
           } else {
             return acc - entry.amount;
           }
-        }, Number(beginningBalance)); 
+        }, Number(beginningBalance));
 
         if (Math.round(wallet_balance) !== Math.round(wallet.currentBalance)) {
           this.logger.warn(
@@ -313,8 +548,15 @@ export class TransactionService {
       throw new Error('Sender account is invalid or non-existent.');
     }
 
-    const transactionCode = await this.dataSource.getRepository(TransactionCode).findOneBy({
-      transactionCode: 'TRX402020'
+    const transactionCode = await this.dataSource.getRepository(TransactionCode).findOne({
+      where: {
+        transactionCode: 'TRX402020'
+      },
+      select: {
+        id: true,
+        aggregatorId: true,
+        transactionCode: true
+      }
     });
 
     if (!transactionCode) {
@@ -397,8 +639,15 @@ export class TransactionService {
       throw new Error('Sender account is invalid or non-existent.');
     }
 
-    const transactionCode = await this.dataSource.getRepository(TransactionCode).findOneBy({
-      transactionCode: 'ITP302030'
+    const transactionCode = await this.dataSource.getRepository(TransactionCode).findOne({
+      where: {
+        transactionCode: 'ITP302030'
+      },
+      select: {
+        id: true,
+        aggregatorId: true,
+        transactionCode: true
+      }
     });
 
     if (!transactionCode) {
@@ -640,7 +889,7 @@ export class TransactionService {
 
       /* save details to bulk disbursement items */
       await runner.manager.getRepository(BulkDisbursementItems).insert({
-        bulkDisbursementId: bd_object.id, 
+        bulkDisbursementId: bd_object.id,
         receivingBankIdentifierCode: usedInstitution.bic,
         recipientAccountNumber: recipient_account_number,
         recipientAccountName: recipient_account_name,
@@ -851,7 +1100,7 @@ export class TransactionService {
 
       /* save details to bulk disbursement items */
       await runner.manager.getRepository(BulkDisbursementItems).insert({
-        bulkDisbursementId: bd_object.id, 
+        bulkDisbursementId: bd_object.id,
         receivingBankIdentifierCode: TPAY_BIC,
         recipientAccountNumber: creditToWallet.accountNumber,
         recipientAccountName: recipientAccount.fullName,
@@ -903,7 +1152,7 @@ export class TransactionService {
     );
     //console.log('Crediting to wallet: ' + creditToWallet.accountNumber);
     await manager.getRepository(Wallet).increment(
-      { id: creditToWallet.id }, 
+      { id: creditToWallet.id },
       "currentBalance", Math.round(creditAmount)
     );
     /*
@@ -964,7 +1213,7 @@ export class TransactionService {
       */
       // use atomic updates
       await manager.getRepository(Wallet).decrement(
-        { id: debitFromWallet.id }, 
+        { id: debitFromWallet.id },
         "currentBalance", Math.round(total_debit)
       );
       // create a ledger entry
@@ -1077,8 +1326,14 @@ export class TransactionService {
   async generateTransactionReferenceNumber(applicationId: number): Promise<string> {
     const applicationRepository = this.dataSource.getRepository(Application);
     try {
-      const application = await applicationRepository.findOneBy({
-        id: applicationId
+      const application = await applicationRepository.findOne({
+        where: {
+          id: applicationId
+        },
+        select: {
+          id: true,
+          code2: true
+        }
       });
       if (!application) {
         this.logger.error(
@@ -1101,8 +1356,14 @@ export class TransactionService {
   async generateMerchantReferenceNumber(MerchantID: number | null): Promise<string> {
     const merchantRepository = this.dataSource.getRepository(Merchant);
     try {
-      const merchant = await merchantRepository.findOneBy({
-        id: MerchantID
+      const merchant = await merchantRepository.findOne({
+        where: {
+          id: MerchantID
+        },
+        select: {
+          id: true,
+          businessName: true
+        }
       });
       let prefix = 'UNKTPM';
       if (merchant) {
@@ -1135,5 +1396,5 @@ export class TransactionService {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);
     }
-  } 
+  }
 }

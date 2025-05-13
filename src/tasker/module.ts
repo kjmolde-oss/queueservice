@@ -18,7 +18,10 @@ import { RedisProvider } from "src/provider/redis.provider";
   imports: [
     BullModule.registerQueue({
       name: TASK_QUEUE,
-    }),
+      settings: {
+        lockDuration: 60000, // 60 seconds lock
+      },
+    },),
     ClientsModule.register([
       {
         name: 'INTERNAL_SERVICE',

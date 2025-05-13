@@ -21,8 +21,9 @@ export class SMSService {
     );
     try {
       await this.smsQueue.add(SEND_OTP_SMS, sendOtpDto), {
+        priority: 1,
         removeOnComplete: {
-          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+          age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
         }
       };
     } catch (error) {
@@ -43,8 +44,9 @@ export class SMSService {
     );
     try {
       await this.smsQueue.add(SEND_SMS_MESSAGE, sendSmsDto, {
+        priority: 1,
         removeOnComplete: {
-          age: parseInt(process.env.MQ_JOB_RETENTION || '604800', 10),
+          age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
         }
       });
     } catch (error) {
