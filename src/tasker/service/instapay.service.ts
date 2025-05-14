@@ -343,8 +343,16 @@ export class InstapayService {
 
   async getBankDataByBic(manager: EntityManager, bic: string) {
     const institution = await manager.getRepository(Institution)
-      .findOneBy({
-        bic: bic
+      .findOne({
+        where: {
+          bic: bic
+        }, 
+        select: {
+          id: true,
+          name: true,
+          bic: true,
+          isActive: true
+        }
       });
     return institution;
   }
@@ -380,8 +388,8 @@ export class InstapayService {
         let isPayme = false;
         let isCtm = false;
         let accountIsMobile = false;
-        let transactionFee = 0;
-        let transactionFeeCashout = [];
+        //let transactionFee = 0;
+        //let transactionFeeCashout = [];
         applicationId = 1;
 
         if (incomingReferenceLabel) {
@@ -402,13 +410,14 @@ export class InstapayService {
             let referenceData = JSON.parse(referenceLabel.requestPayload);
             applicationId = referenceLabel.applicationId;
 
+            /*
             if (referenceData?.transactionFee) {
               transactionFee = referenceData.transactionFee;
             }
-
             if (referenceData?.transactionFeeCashout) {
               transactionFeeCashout.push(referenceData.transactionFeeCashout);
             }
+            */
           }
         }
 
