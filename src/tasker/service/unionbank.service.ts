@@ -304,13 +304,23 @@ export class UnionbankService {
       "Unionbank Service"
     );
     // use atomic updates
-    await manager.createQueryBuilder()
+    const result = await manager.createQueryBuilder()
       .update(Wallet)
       .set({
         currentBalance: () => `"currentBalance" - :amount`
       })
       .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+      .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
       .execute();
+
+    if (result.affected === 0) {
+      throw new RpcException({
+        data: { transactionId: transactionDetailsId },
+        statusCode: HttpStatusCode.NotModified,
+        code: 409090,
+        message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
+      });
+    }
     /*
     await manager
       .getRepository(Wallet)

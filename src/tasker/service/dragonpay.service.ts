@@ -252,14 +252,23 @@ export class DragonPayService {
       }
 
       if (transaction.debitFromWalletId) {
-        await runner.manager.createQueryBuilder()
+        const result = await runner.manager.createQueryBuilder()
           .update(Wallet)
           .set({
             currentBalance: () => `"currentBalance" - :amount`
           })
           .where("id = :id", { id: transaction.debitFromWalletId, amount: Math.round(debitAmount) })
+          .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(debitAmount) })
           .execute();
 
+        if (result.affected === 0) {
+          throw new RpcException({
+            data: { transactionId: transactionId, ...transaction },
+            statusCode: HttpStatusCode.NotModified,
+            code: 409090,
+            message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + transaction.debitFromWalletId
+          });
+        }
         /*
         await walletRepository.decrement(
           { id: transaction.debitFromWalletId }, 
