@@ -15,12 +15,13 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { Application } from "src/database/entities/application.entity";
 import * as microtime from "microtime";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
-import { ClientProxy } from "@nestjs/microservices";
+import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from "src/constants";
+import { HttpStatusCode } from "axios";
 
 @Injectable()
 export class InstapayService {
@@ -305,14 +306,23 @@ export class InstapayService {
         'TraxionPay Service'
       );
       // use atomic updates
-      await manager.createQueryBuilder()
+      const result = await manager.createQueryBuilder()
         .update(Wallet)
         .set({
           currentBalance: () => `"currentBalance" - :amount`
         })
         .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+        .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
         .execute();
 
+      if (result.affected === 0) {
+        throw new RpcException({
+          data: { transactionId: transactionDetailsId },
+          statusCode: HttpStatusCode.NotModified,
+          code: 409090,
+          message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
+        });
+      }
       /*
       await manager.getRepository(Wallet).decrement(
         { id: debitFromWallet.id },

@@ -25,6 +25,8 @@ import { MonthlyWalletBalances } from "src/database/entities/monthly.wallet.bala
 import { DeletedTransactions } from "src/database/entities/deleted.transactions.entity";
 import { InstapayTransactionChecks } from "src/database/entities/instapay.transaction.checks.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
+import { RpcException } from "@nestjs/microservices";
+import { HttpStatusCode } from "axios";
 
 @Injectable()
 export class TransactionService {
@@ -1221,13 +1223,24 @@ export class TransactionService {
       );
       */
       // use atomic updates
-      await manager.createQueryBuilder()
+      const result = await manager.createQueryBuilder()
         .update(Wallet)
         .set({
           currentBalance: () => `"currentBalance" - :amount`
         })
         .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+        .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
         .execute();
+
+      if (result.affected === 0) {
+        throw new RpcException({
+          data: { transactionId: transactionDetailsId },
+          statusCode: HttpStatusCode.NotModified,
+          code: 409090,
+          message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
+        });
+      }
+      
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
