@@ -39,6 +39,11 @@ import { DataSource } from 'typeorm';
         synchronize: false,
         maxQueryExecutionTime: 30000, //10 seconds threshold for long running execution
         entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
+        pool: {
+          max: 50,
+          min: 10,
+          idleTimeoutMillis: 30000,
+        },
       }),
       dataSourceFactory: async (options) => {
         return await new DataSource(options).initialize();
