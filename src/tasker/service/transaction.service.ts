@@ -214,7 +214,7 @@ export class TransactionService {
         take: chunkSize,
       });
 
-      const limit = pLimit(10); // Adjust the concurrency limit as needed
+      const limit = pLimit(10); // use concurrency limit of 10
       await Promise.all(transactions.map(transaction => limit(() => processTransaction(transaction))));
 
       offset += chunkSize;
