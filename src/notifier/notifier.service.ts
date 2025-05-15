@@ -67,8 +67,7 @@ export class NotificationService {
       'Queue Service - Notifier'
     );
     const to = 'WEBHOOK_'+params.payload.transactionReferenceNumber;
-    const timestamp = microtime.now();
-    const jobId = `${to}:${timestamp}`;
+    const jobId = `${to}`;
 
     const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params, {
       jobId: jobId,
@@ -88,8 +87,7 @@ export class NotificationService {
       'Queue Service - Notifier'
     );
     const to = 'INSTAPOST_'+params.transactionReferenceNumber;
-    const timestamp = microtime.now();
-    const jobId = `${to}:${timestamp}`;
+    const jobId = `${to}`;
 
     const job = await this.notificationQueue.add(SEND_INSTAPAY_POST_TO_QUEUE, params, {
       jobId: jobId,
