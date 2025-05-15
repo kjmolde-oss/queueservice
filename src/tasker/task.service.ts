@@ -202,6 +202,25 @@ export class TaskService {
     return '' + job.id || '';
   }
 
+  public async processInstaPayWebhookTest(params): Promise<string> {
+    this.logger.debug(
+      { ...params },
+      'Processing of InstaPay Webhook pushed to Queue.',
+      'Queue Service - InstaPay Webhook'
+    );
+    const referenceNumber = params.referenceNumber;
+    const jobId = `INSTAPAY_WEBHOOK_${referenceNumber}`;
+
+    const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params, {
+      jobId: jobId,
+      priority: 0,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
+    return '' + job.id || '';
+  }
+
   public async triggerInstaPayWebhook(params): Promise<string> {
     this.logger.debug(
       { ...params },
@@ -254,7 +273,7 @@ export class TaskService {
       'Queue Service - InstaPay Webhook'
     );
     const job = await this.taskQueue.add(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, params, {
-      priority: 10,
+      priority: 1,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
