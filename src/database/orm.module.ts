@@ -40,9 +40,9 @@ import { DataSource } from 'typeorm';
         maxQueryExecutionTime: 30000, //10 seconds threshold for long running execution
         entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
         pool: {
-          max: 50,
-          min: 10,
-          idleTimeoutMillis: 30000,
+          max: parseInt(process.env.MAX_CONNECTION_POOL || '500', 10),
+          min: parseInt(process.env.MIN_CONNECTION_POOL || '10', 10),
+          idleTimeoutMillis: parseInt(process.env.IDLE_TIMEOUT_MILLIS || '30000', 10),
         },
       }),
       dataSourceFactory: async (options) => {
