@@ -24,6 +24,13 @@ import { DataSource } from 'typeorm';
               database: process.env.READ_DATABASE_NAME,
               username: process.env.READ_DATABASE_USER,
               password: process.env.READ_DATABASE_PASSWORD,
+            },
+            {
+              host: process.env.READ_DATABASE2_HOST,
+              port: Number(process.env.READ_DATABASE2_PORT),
+              database: process.env.READ_DATABASE2_NAME,
+              username: process.env.READ_DATABASE2_USER,
+              password: process.env.READ_DATABASE2_PASSWORD,
             }
           ],
           canRetry: true,
