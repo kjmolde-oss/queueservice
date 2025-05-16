@@ -500,7 +500,7 @@ export class InstapayService {
         //let transactionFeeCashout = [];
         applicationId = 1;
 
-        if (incomingReferenceLabel) {
+        if (incomingReferenceLabel && incomingReferenceLabel.length > 0) {
           referenceLabel = await this.dataSource.manager.getRepository(QrphReferenceLabel)
             .findOne({
               select: {
