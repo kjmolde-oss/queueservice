@@ -632,7 +632,7 @@ export class InstapayService {
             .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction_details_id });
         }
 
-        if (transactionReferenceNumber && creditToWallet) {
+        if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
             this.client.emit(
@@ -652,7 +652,7 @@ export class InstapayService {
               }
             );
           }
-          const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
+          const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
           const peso_amount = await numberFormat(pesoAmount);
           const transfer_date = await dateFormat(transactionDate);

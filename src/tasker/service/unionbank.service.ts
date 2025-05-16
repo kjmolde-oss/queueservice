@@ -18,14 +18,11 @@ import {
   getCurrentBalance,
   numberFormat,
 } from "src/utils/helper.functions";
-import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
-import { Merchant } from "src/database/entities/merchant.entity";
 import * as moment from "moment";
 import { Aggregator } from "src/database/entities/aggregator.entity";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import * as qs from "qs";
 import { HttpStatusCode } from "axios";
-import { TransactionCode } from "src/database/entities/transaction.code.entity";
 
 @Injectable()
 export class UnionbankService {
