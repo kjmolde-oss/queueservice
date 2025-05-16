@@ -27,7 +27,7 @@ import { InstapayTransactionChecks } from "src/database/entities/instapay.transa
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
-import promiseLimit from "promise-limit";
+const promiseLimit = require('promise-limit');
 
 @Injectable()
 export class TransactionService {
@@ -214,7 +214,7 @@ export class TransactionService {
         take: chunkSize,
       });
 
-      const limit = promiseLimit(10); // use concurrency limit of 10
+      const limit = promiseLimit(5); // use concurrency limit of 10
       await Promise.all(transactions.map(transaction => limit(() => processTransaction(transaction))));
 
       offset += chunkSize;
