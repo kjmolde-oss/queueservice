@@ -114,7 +114,7 @@ export class NotificationProcessor {
   }
 
   @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 20 })
-  public async sendWebhookeNotificationToQueue(job: Job<any>) {
+  public async sendWebhookNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
     this.logger.debug(
@@ -145,20 +145,6 @@ export class NotificationProcessor {
         );
         return false;
       }
-    } else {
-      // create a new entry in the CallbackTracking table
-      cbt = new CallbackTracking();
-      cbt.merchantId = params.merchantId;
-      cbt.cashInCallbackInactive = false;
-      cbt.cashOutCallbackInactive = false;
-      cbt.failedCashInCallback = 0;
-      cbt.failedCashOutCallback = 0;
-      await this.dataSource.getRepository(CallbackTracking).save(cbt);
-      this.logger.debug(
-        { ...params },
-        `CallbackTracking entry created for Merchant: ${cbt.merchantId}.`,
-        'Queue Service - Notifier'
-      );
     }
 
     try {
