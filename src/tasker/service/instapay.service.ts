@@ -70,16 +70,15 @@ export class InstapayService {
     delete params.instapayAuth;
     try {
       // save this transaction details received for audit
-      await this.dataSource.getRepository(InstaPayTransactionLogs)
+      const result = await this.dataSource.getRepository(InstaPayTransactionLogs)
         .insert({
           transactionDetails: JSON.stringify(params),
           thirdPartyReferenceNumber: params.referenceNumber,
           senderAccountName: params.senderAccountName,
           senderAccountNumber: params.senderAccountNumber,
           datetimeRecorded: new Date()
-        }).then(result => {
-          instapayTransactionLogId = result.raw[0].ID;
-        });
+        })
+      instapayTransactionLogId = result.raw[0]?.ID;
       // update the redis cache
       if (params.accountNumber && params.referenceLabel) {
         const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
@@ -381,7 +380,7 @@ export class InstapayService {
       aggregatorId,
       senderAccountNumber,
       senderAccountName,
-      referenceLabel,
+      referenceLabelObj,
       creditToWalletId,
       transactionType
     } = context;
@@ -414,7 +413,7 @@ export class InstapayService {
         transactionReferenceNumber: transactionReferenceNumber,
         institutionId: institutionId,
         aggregatorId: aggregatorId,
-        integratorReferenceNumber: referenceLabel?.referenceLabel || thirdPartyReferenceNumber,
+        integratorReferenceNumber: referenceLabelObj?.referenceLabel || thirdPartyReferenceNumber,
         aggregatorReferenceNumber: thirdPartyReferenceNumber,
         transactionAmount: Math.round(transactionFeeObject.totalAmount),
         transactionFee: Math.round(transactionFeeObject.feeAmount),
@@ -434,15 +433,15 @@ export class InstapayService {
         Math.round(transactionFeeObject.amount)
       );
 
-      if (referenceLabel) {
-        if (Number(referenceLabel.mode) !== 3) {
+      if (referenceLabelObj) {
+        if (Number(referenceLabelObj.mode) !== 3) {
           await this.dataSource.manager.getRepository(QrphReferenceLabel)
-            .update({ id: referenceLabel.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber, isExpired: true });
+            .update({ id: referenceLabelObj.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber, isExpired: true });
         } else {
           /* insert an entry to mode 3 fund transfers  */
           await this.dataSource.manager.getRepository(QRPHMode3FundTransfers)
             .insert({
-              referenceLabelId: referenceLabel.id,
+              referenceLabelId: referenceLabelObj.id,
               referenceNumber: thirdPartyReferenceNumber,
               amount: Math.round(transactionFeeObject.amount),
               type: 'cr',
@@ -460,7 +459,7 @@ export class InstapayService {
       this.logger.error(
         { ...context, ...error },
         `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
-        'Queue Service - InstaPay Webhook'
+        'Queue Service - InstaPay Webhook - DOTransactionLogic'
       );
     } finally {
       await runner.release();
@@ -481,7 +480,7 @@ export class InstapayService {
     const senderAccountName = params.senderAccountName ?? null;
     const date = params.date ?? null;
     let institutionId = params.institutionID ?? 2122;
-    let merchantDetails, transactionReferenceNumber, creditToWallet, account, referenceLabel, applicationId;
+    let merchantDetails, transactionReferenceNumber, account, referenceLabelObj, applicationId;
     let transactionDate = date != null ? new Date(date) : new Date();
 
     try {
@@ -501,12 +500,12 @@ export class InstapayService {
         applicationId = 1;
 
         if (incomingReferenceLabel && incomingReferenceLabel.length > 0) {
-          referenceLabel = await this.dataSource.manager.getRepository(QrphReferenceLabel)
+          referenceLabelObj = await this.dataSource.manager.getRepository(QrphReferenceLabel)
             .findOne({
               select: {
                 id: true,
-                requestPayload: true,
                 applicationId: true,
+                referenceLabel: true,
                 mode: true,
               },
               where: {
@@ -514,8 +513,8 @@ export class InstapayService {
               }
             });
 
-          if (referenceLabel) {
-            applicationId = referenceLabel.applicationId;
+          if (referenceLabelObj) {
+            applicationId = referenceLabelObj.applicationId;
             /*
             let referenceData = JSON.parse(referenceLabel.requestPayload);
             if (referenceData?.transactionFee) {
@@ -610,6 +609,7 @@ export class InstapayService {
 
         transactionReferenceNumber = await this.generateTransactionReferenceNumber(this.dataSource.manager, applicationId);
         let batchReferenceNumber = uuid();
+        let creditToWalletId = account.walletId;
 
         const { transaction_details_id } = await this.doTransactionLogic(
           {
@@ -621,8 +621,8 @@ export class InstapayService {
             aggregatorId,
             senderAccountNumber,
             senderAccountName,
-            referenceLabel,
-            creditToWalletId: account.walletId,
+            referenceLabelObj,
+            creditToWalletId,
             transactionType
           }, transactionFeeObject
         );
@@ -670,7 +670,7 @@ export class InstapayService {
             next: () => console.log('Message sent successfully for ' + transactionReferenceNumber),
             error: (err) => console.error('Failed to send message', err),
           });
-          if (referenceLabel) {
+          if (referenceLabelObj) {
             this.client.emit({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
               applicationId: applicationId,
@@ -730,7 +730,7 @@ export class InstapayService {
       this.logger.error(
         { ...params, ...error },
         `An error occurred while processing InstaPay Webhook. ${error.message}. ${JSON.stringify(error)} `,
-        'Queue Service - InstaPay Webhook'
+        'Queue Service - InstaPay Webhook - ReceiveCreditTransfer'
       );
       return false;
     }
@@ -964,8 +964,8 @@ export class InstapayService {
       }
       this.logger.error(
         { ...params },
-        'An error occurred while processing InstaPay Webhook - check transaction. ' + error.message,
-        'Queue Service - InstaPay Webhook'
+        'An error occurred while processing InstaPay Webhook. ' + error.message,
+        'Queue Service - InstaPay Webhook - Check Transaction'
       );
       return;
     } finally {
