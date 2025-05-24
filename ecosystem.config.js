@@ -11,12 +11,17 @@
 NOTE: clustering is disabled
 */
 
+const os = require('os');
+
+const cpuCount = os.cpus().length;
+const instances = Math.floor(cpuCount / 2) || 1;
+
 module.exports = {
   apps: [
     {
       name: 'TraxionPay v3 QUEUE Service',
       script: 'dist/main.js', // Entry point of your NestJS application
-      instances: 'max', // Use 'max' for clustering, or a specific number,
+      instances, // Use half of cpu count for now
       exec_mode: 'cluster', // Enables clustering
       watch: false, // Set to true if you want PM2 to watch for file changes (not recommended for production)
       env: {
