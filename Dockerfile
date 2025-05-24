@@ -37,7 +37,9 @@ COPY . .
 
 COPY --from=development /usr/src/app/dist ./dist
 
+RUN npm install --production -g pm2 && npm install --production
+
 EXPOSE 5020
 EXPOSE 5030
 
-CMD ["node", "dist/main"]
+CMD ["pm2-runtime", "ecosystem.config.js"]
