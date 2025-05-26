@@ -1240,7 +1240,7 @@ export class TransactionService {
           message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
         });
       }
-      
+
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
@@ -1410,13 +1410,28 @@ export class TransactionService {
     const transactionRepository = this.dataSource.getRepository(TransactionDetails);
     try {
       this.logger.debug({ day_old, params }, 'Querying pending transactions', 'Queue Service - Transaction Service');
+      const cutoffDate = new Date(Date.now() - day_old * 24 * 60 * 60 * 1000);
+      await transactionRepository
+        .createQueryBuilder()
+        .update()
+        .set({
+          status: -1,
+          dateTimeStatusUpdated: () => 'CURRENT_TIMESTAMP', // Use DB time for consistency
+        })
+        .where("status = :status", { status: 0 })
+        .andWhere("dateTimeCreated < :cutoffDate", { cutoffDate })
+        .execute();
+
+      /*
       return await transactionRepository.update({
         status: 0,
-        dateTimeCreated: LessThan(new Date(Date.now() - day_old * 24 * 60 * 60 * 1000))
+        dateTimeCreated: LessThan(cutoffDate)
       }, {
         status: -1,
         dateTimeStatusUpdated: new Date(),
       });
+      */
+     return true;
     } catch (error) {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);

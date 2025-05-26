@@ -155,7 +155,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: QUERY_PENDING_TRANSACTIONS, concurrency: 2 })
+  @Process({ name: QUERY_PENDING_TRANSACTIONS, concurrency: 1 })
   public async queryPendingTransactions(job: Job<{ params: any }>) {
     let params = job.data;
 

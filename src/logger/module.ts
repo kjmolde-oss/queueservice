@@ -40,7 +40,7 @@ const defaultOpts = {
                   },
                 },
                 {
-                  level   : "debug",
+                  level   : process.env.DISK_LOGGING_THRESHOLD || 'error',
                   target  : "pino/file",
                   options : {
                     ...defaultOpts,

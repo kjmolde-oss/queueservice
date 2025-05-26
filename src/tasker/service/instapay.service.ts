@@ -41,6 +41,8 @@ export class InstapayService {
   private banks;
   private tokenData;
   private routes;
+  private MAX_RETRIES = 2;
+  private RETRY_DELAY = 500;
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
@@ -63,11 +65,62 @@ export class InstapayService {
     this.PARTNER_ID = process.env.UB_PARTNER_ID;
     this.USERNAME = process.env.UB_USERNAME;
     this.PASSWORD = process.env.UB_PASSWORD;
+    this.MAX_RETRIES = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_MAX_RETRIES || '2', 10);
+    this.RETRY_DELAY = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_RETRY_DELAY || '500', 10);
+  }
+
+  async retry<T>(
+    fn: () => Promise<T>,
+    retries = this.MAX_RETRIES,
+    delayMs = this.RETRY_DELAY
+  ): Promise<T> {
+    let attempt = 0;
+    while (true) {
+      try {
+        return await fn();
+      } catch (err) {
+        attempt++;
+        if (attempt > retries) throw err;
+        await new Promise((res) => setTimeout(res, delayMs * 2 ** (attempt - 1)));
+      }
+    }
   }
 
   async processInstaPayWebhook(params) {
-    let instapayTransactionLogId;
     delete params.instapayAuth;
+
+    try {
+      const result = await this.retry(() =>
+        this.dataSource.getRepository(InstaPayTransactionLogs).insert({
+          transactionDetails: JSON.stringify(params),
+          thirdPartyReferenceNumber: params.referenceNumber,
+          senderAccountName: params.senderAccountName,
+          senderAccountNumber: params.senderAccountNumber,
+          datetimeRecorded: new Date(),
+        })
+      );
+
+      const instapayTransactionLogId = result.raw[0]?.ID;
+
+      if (params.accountNumber && params.referenceLabel) {
+        const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
+        await this.retry(() => this.redisClient.del(cacheKey));
+      }
+
+      if (params['isReceiving']) {
+        return await this.receiveCreditTransfer(params, instapayTransactionLogId);
+      } else {
+        return await this.checkTransaction(params, instapayTransactionLogId);
+      }
+    } catch (error) {
+      this.logger.error(
+        { params, error },
+        'Error processing InstaPay Webhook: ' + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+      throw new Error('InstaPay Webhook processing failed. ' + error.message);
+    }
+    /*
     try {
       // save this transaction details received for audit
       const result = await this.dataSource.getRepository(InstaPayTransactionLogs)
@@ -97,6 +150,7 @@ export class InstapayService {
       );
       throw new Error('InstaPay Webhook processing failed. ' + error.message);
     }
+    */
   }
 
   async queryUnprocessedInstapayWebhooks(params) {
