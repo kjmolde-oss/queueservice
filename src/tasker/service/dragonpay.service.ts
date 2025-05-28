@@ -55,7 +55,8 @@ export class DragonPayService {
     if (params.status === 'S') {
       return await this.successfulTransaction(
         transactionId,
-        params
+        params,
+        'CASH_IN'
       );
     } else {
       return await this.updateTransactionStatus(
@@ -71,7 +72,8 @@ export class DragonPayService {
     if (params.status === 'S') {
       return await this.successfulTransaction(
         transactionId,
-        params
+        params,
+        'CASH_OUT'
       );
     } else {
       return await this.updateTransactionStatus(
@@ -81,7 +83,7 @@ export class DragonPayService {
     }
   }
 
-  async successfulTransaction(transactionId: string, params) {
+  async successfulTransaction(transactionId: string, params, type = 'CASH_IN') {
 
     // TODO: check the digest if they match
     this.logger.debug(
@@ -282,7 +284,8 @@ export class DragonPayService {
         */
       }
 
-      const person_object = await personRepository.findOneBy({ id: creditToWallet.personId });
+      const ownerWallet = type == 'CASH_IN' ? creditToWallet : debitFromWallet
+      const person_object = await personRepository.findOneBy({ id: ownerWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
 
       await runner.manager.getRepository(ServiceQueueTasks)
@@ -301,7 +304,7 @@ export class DragonPayService {
 
       await runner.commitTransaction();
 
-      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, creditToWallet.id);
+      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, ownerWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const transfer_date = await dateFormat(transactionDate);
       const cr_amount = await numberFormat(creditAmount / 100);
@@ -314,7 +317,7 @@ export class DragonPayService {
           message: {
             type: 'message',
             title: 'Fund Transfer Notification',
-            text: `You have received PHP ${cr_amount} from DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            text: `You have ${type == 'CASH_IN' ? 'received' : 'sent'} PHP ${cr_amount} ${type == 'CASH_IN' ? 'from' : 'to'} DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             data: {
               transactionReferenceNumber: transaction.transactionReferenceNumber,
               aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
