@@ -20,7 +20,8 @@ const singleNodeInstance = process.env.FORCED_SINGLE_INSTANCE === 'true';
 module.exports = {
   apps: [
     {
-      name: 'TraxionPay v3 QUEUE Service',
+      name: 'TraxionPay v3 Queue Service',
+      namespace: 'traxionpay-v3-queue-service',
       script: 'dist/main.js', // Entry point of your NestJS application
       instances: singleNodeInstance ? 1 : 'max',
       exec_mode: singleNodeInstance ? 'fork' : 'cluster', // cluster only on multiple instance requirements
