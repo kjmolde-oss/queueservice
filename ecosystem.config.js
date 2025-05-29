@@ -22,7 +22,7 @@ module.exports = {
     {
       name: 'TraxionPay v3 QUEUE Service',
       script: 'dist/main.js', // Entry point of your NestJS application
-      instances: singleNodeInstance ? 1 : instances,
+      instances: singleNodeInstance ? 1 : 'max',
       exec_mode: singleNodeInstance ? 'fork' : 'cluster', // cluster only on multiple instance requirements
       watch: false, // Set to true if you want PM2 to watch for file changes (not recommended for production)
       env: {
