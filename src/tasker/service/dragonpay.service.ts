@@ -102,16 +102,18 @@ export class DragonPayService {
   }
 
   async verifySignature(params) {
-    const { transactionId, refno, status, message, merchantSecret, digest } =
+    // utilize both refno (cashin) and refNo (cashout)
+    const { transactionId, refno, refNo, status, message, merchantSecret, digest } =
       params;
 
     // check digest
-    let toHash = `${transactionId}:${refno}:${status}:${message}:${merchantSecret}`;
+    let toHash = `${transactionId}:${refno ?? refNo}:${status}:${message}:${merchantSecret}`;
     let secureHash = crypto.createHash("sha1").update(toHash).digest("hex");
 
     if (secureHash !== digest) {
+      delete params?.merchantSecret; // do not log secret key
       throw new RpcException({
-        data: { ...params, digest, secureHash },
+        data: { ...params, secureHash },
         statusCode: HttpStatusCode.BadRequest,
         code: 4090,
         message:
