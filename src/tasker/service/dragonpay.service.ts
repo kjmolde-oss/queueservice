@@ -18,6 +18,7 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
+import * as crypto from 'crypto';
 
 @Injectable()
 export class DragonPayService {
@@ -25,6 +26,10 @@ export class DragonPayService {
   private DRAGONPAY_SECRET;
   private DRAGONPAY_URL;
   private DRAGONPAY_REST_URL;
+  private DRAGONPAY_CASHOUT_ID;
+  private DRAGONPAY_CASHOUT_SECRET;
+  private DRAGONPAY_CASHOUT_URL;
+  private DRAGONPAY_CASHOUT_REST_URL;
   private AUTH_TOKEN;
   private AUTH_HEADER;
 
@@ -41,6 +46,11 @@ export class DragonPayService {
     this.DRAGONPAY_URL = process.env.DRAGONPAY_CASHIN_URL;
     this.DRAGONPAY_REST_URL = process.env.DRAGONPAY_CASHIN_REST_URL;
 
+    this.DRAGONPAY_CASHOUT_ID = process.env.DRAGONPAY_CASHOUT_ID;
+    this.DRAGONPAY_CASHOUT_SECRET = process.env.DRAGONPAY_CASHOUT_SECRET;
+    this.DRAGONPAY_CASHOUT_URL = process.env.DRAGONPAY_CASHOUT_URL;
+    this.DRAGONPAY_CASHOUT_REST_URL = process.env.DRAGONPAY_CASHOUT_REST_URL;
+
     let rawToken = this.DRAGONPAY_ID + ':' + this.DRAGONPAY_SECRET;
     this.AUTH_TOKEN = Buffer.from(rawToken).toString('base64');
     this.AUTH_HEADER = {
@@ -50,37 +60,58 @@ export class DragonPayService {
   }
 
   async processCashInNotification(params) {
-    // check if failed or successful
+    // check digest
+    let merchantSecret = this.DRAGONPAY_SECRET;
     let transactionId = params.txnid;
-    if (params.status === 'S') {
-      return await this.successfulTransaction(
-        transactionId,
-        params,
-        'CASH_IN'
-      );
+    await this.verifySignature({ ...params, transactionId, merchantSecret });
+
+    // check if failed or successful
+    if (params.status === "S") {
+      return await this.successfulTransaction(transactionId, params, "CASH_IN");
     } else {
-      return await this.updateTransactionStatus(
-        transactionId,
-        params
-      );
+      return await this.updateTransactionStatus(transactionId, params);
     }
   }
 
   async processCashOutNotification(params) {
-    // check if failed or successful
+    // check digest
+    let merchantSecret = this.DRAGONPAY_CASHOUT_SECRET;
     let transactionId = params.merchantTxnId;
-    if (params.status === 'S') {
+    await this.verifySignature({ ...params, transactionId, merchantSecret });
+
+    // check if failed or successful
+    if (params.status === "S") {
       return await this.successfulTransaction(
         transactionId,
         params,
-        'CASH_OUT'
+        "CASH_OUT"
       );
     } else {
-      return await this.updateTransactionStatus(
-        transactionId,
-        params
-      );
+      return await this.updateTransactionStatus(transactionId, params);
     }
+  }
+
+  async verifySignature(params) {
+    const { transactionId, refno, status, message, merchantSecret, digest } =
+      params;
+
+    // check digest
+    let toHash = `${transactionId}:${refno}:${status}:${message}:${merchantSecret}`;
+    let secureHash = crypto.createHash("sha1").update(toHash).digest("hex");
+
+    if (secureHash !== digest) {
+      throw new RpcException({
+        data: { ...params },
+        statusCode: HttpStatusCode.BadRequest,
+        code: 4090,
+        message:
+          "DragonPay transacion with ID: " +
+          transactionId +
+          " cannot be verified. Aborting. ",
+      });
+    }
+
+    return true;
   }
 
   async successfulTransaction(transactionId: string, params, type = 'CASH_IN') {
