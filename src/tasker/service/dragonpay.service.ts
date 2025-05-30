@@ -101,7 +101,7 @@ export class DragonPayService {
 
     if (secureHash !== digest) {
       throw new RpcException({
-        data: { ...params },
+        data: { ...params, digest, secureHash },
         statusCode: HttpStatusCode.BadRequest,
         code: 4090,
         message:
