@@ -1,6 +1,6 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable } from "@nestjs/common";
-import { MAIL_QUEUE, SEND_EMAIL, SEND_OTP_EMAIL } from "../constants";
+import { MAIL_QUEUE, SEND_EMAIL, SEND_EMAIL_ATTACHMENT, SEND_OTP_EMAIL } from "../constants";
 import { Logger } from "nestjs-pino";
 import { ConfigService } from "@nestjs/config";
 import { Job } from "bull";
@@ -66,6 +66,26 @@ export class MailProcessor {
 
     try {
       return this.mailerService.sendEmail(job.data);
+    } catch {
+      this.logger.error(
+        job.data,
+        `Failed to send email`,
+      );
+    }
+  }
+
+  @Process(SEND_EMAIL_ATTACHMENT)
+  public async sendEmailAttachment(
+    job: Job<any>,
+  ) {
+    this.logger.debug(
+      job.data,
+      `Sending message via email attachment`,
+      'Queue Service - Mailer'
+    );
+
+    try {
+      return this.mailerService.sendEmailAttachment(job.data);
     } catch {
       this.logger.error(
         job.data,

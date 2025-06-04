@@ -154,6 +154,28 @@ export class SendgridService {
     return true;
   }
 
+
+  async sendEmailAttachment(sendEmailDto: SendEmailDto) {
+    const msg = {
+      to: sendEmailDto.emailTo,
+      from: this.NO_REPLY_EMAIL,
+      subject: sendEmailDto.subject,
+      html: sendEmailDto.content,
+      attachments: sendEmailDto.attachments
+    };
+
+    try {
+      await this.SG_MAIL.send(msg);
+    } catch (error) {
+      this.logger.error(
+        { ...msg, ...error },
+        'Error sending email with attachemnt.',
+        'Service Queue - Mailer (SendGrid) with attachment'
+      );
+    }
+    return true;
+  }
+
   async sendCustomReportEmail(params) {
     const msg = {
       to: params.emailTo,

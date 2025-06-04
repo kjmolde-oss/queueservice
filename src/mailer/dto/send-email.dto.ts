@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsString,
   IsEmail,
+  IsArray,
 } from 'class-validator';
 
 export class SendEmailDto {
@@ -22,6 +23,7 @@ export class SendEmailDto {
   @IsString()
   content: string;
 
+  @IsArray()
   @IsOptional()
-  attachment: string;
+  attachments?: any[];
 }
