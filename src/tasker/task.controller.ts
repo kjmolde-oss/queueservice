@@ -204,6 +204,7 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'send-member-list' })
   async sendMemberList(params): Promise<string> {
+    console.log("================ sendMemberList -- ",params)
     this.logger.debug(
       params, 
       'Received request to process Member List.', 
