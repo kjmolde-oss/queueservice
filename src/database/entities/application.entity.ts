@@ -35,6 +35,12 @@ export class Application {
   @Column("varchar", { name: "APIKey", nullable: true, length: 255 })
   apiKey: string | null;
 
+  @Column("varchar", { name: "SmsApiKey", nullable: true, length: 255 })
+  smsApiKey: string | null;
+
+  @Column("varchar", { name: "EmailApiKey", nullable: true, length: 255 })
+  emailApiKey: string | null;
+
   @Column("varchar", { name: "TOTPSecretKey", nullable: true, length: 255 })
   totpSecretKey: string | null;
 

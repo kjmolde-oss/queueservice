@@ -1,4 +1,4 @@
-import { IsDefined, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsDefined, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class SendOtpDto {
   @IsNotEmpty()
@@ -10,6 +10,10 @@ export class SendOtpDto {
   @IsDefined()
   @IsString()
   otpCode: string;
+
+  @IsOptional()
+  @IsNumber()
+  applicationId?: number;
 }
 
 export class SendSmsDto {
@@ -22,4 +26,8 @@ export class SendSmsDto {
   @IsDefined()
   @IsString()
   message: string;
+
+  @IsOptional()
+  @IsNumber()
+  applicationId?: number;
 }

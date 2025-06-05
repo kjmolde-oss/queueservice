@@ -84,7 +84,8 @@ export class SMSProcessor {
     let message = "Your Traxionpay OTP is: " + sendOtpDto.otpCode;
     let data = {
       mobileNumber: sendOtpDto.mobileNumber,
-      message,
+      applicationId: sendOtpDto?.applicationId,
+      message, 
     };
 
     this.sendSms(data);
@@ -98,7 +99,8 @@ export class SMSProcessor {
     let provider = process.env.SMS_PROVIDER;
     let message = sendSmsDto.message;
     let data = {
-      mobile: sendSmsDto.mobileNumber,
+      mobileNumber: sendSmsDto.mobileNumber,
+      applicationId: sendSmsDto?.applicationId,
       message,
     };
     this.logger.debug(

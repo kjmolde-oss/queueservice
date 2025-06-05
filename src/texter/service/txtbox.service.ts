@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { Logger } from 'nestjs-pino';
+import { DataSource } from 'typeorm';
+import { Application } from 'src/database/entities/application.entity';
+import { SendEmailDto } from 'src/mailer/dto/send-email.dto';
+import { SendSmsDto } from '../dto/send-otp-dto';
+import { InjectDataSource } from '@nestjs/typeorm';
 
 @Injectable()
 export class TxtBoxService {
@@ -9,25 +14,38 @@ export class TxtBoxService {
   private SMS_URL;
 
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly httpService: HttpService,
-    private readonly logger: Logger
+    private readonly logger: Logger,
   ) {
     this.SMS_API_KEY = process.env.TXTBOX_API_KEY;
     this.SMS_URL = process.env.TXTBOX_URL;
   }
 
-  async sendSms(params) {
+  async sendSms(params: SendSmsDto) {
     this.logger.debug(
       params,
       'Actual sending of OTP via SMS',
       'Queue Service - Texter (TextBox Service)'
     );
     let url = this.SMS_URL;
+    let apiKey = this.SMS_API_KEY;
+    if(params?.applicationId){
+      let application = await this.dataSource.getRepository(Application).findOneBy({
+        id: params.applicationId
+      });
+      
+      if (application){
+        if(application.smsApiKey) apiKey = application.smsApiKey; 
+      }
+    } 
+
     let headers = {
-      'X-TXTBOX-Auth': this.SMS_API_KEY,
+      'X-TXTBOX-Auth': apiKey,
     };
     let data = {
-      number: params.mobile,
+      number: params.mobileNumber,
       message: params.message,
     };
 

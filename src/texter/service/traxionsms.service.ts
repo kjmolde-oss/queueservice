@@ -27,7 +27,7 @@ export class TraxionSMSService {
     );
     let url = format(this.SMS_URL, this.SMS_USERNAME, this.SMS_PASSWORD);
     let data = {
-      recipients: params.mobile,
+      recipients: params.mobileNumber,
       message: params.message,
     };
 

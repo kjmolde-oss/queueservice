@@ -1447,11 +1447,14 @@ export class TransactionService {
 
     const persons = await this.dataSource.getRepository(Person)
     .createQueryBuilder('p')
+    .innerJoinAndSelect('p.user', 'user') 
     .innerJoinAndSelect('p.personMetadatas', 'personMetadatas') 
     .innerJoinAndSelect('p.wallets', 'wallets')
     .innerJoinAndSelect('p.personContacts', 'personContacts')
     .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
     .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
+    .orderBy('p.firstName', 'ASC') 
+    .addOrderBy('p.lastName', 'ASC')
     .getMany();
     
     const buffer = await this.excelService.generateExcel([
@@ -1460,6 +1463,7 @@ export class TransactionService {
       { header: 'Mobile Number', key: 'mobileNumber' },
       { header: 'Traxionpay Account Number', key: 'accountNumber' },
       { header: 'PSSLAI Member Number', key: 'psslaiAccountNumber' },
+      { header: 'Account Status', key: 'accountStatus' },
       { header: 'eKYC Status', key: 'kycStatus' },
       { header: 'Datetime registered', key: 'dateTimeCreated' },
       { header: 'Datetime of ekyc verification', key: 'dateEkyc' },
@@ -1475,6 +1479,7 @@ export class TransactionService {
           'lastName': value.lastName,
           'mobileNumber': value['personContacts']? value['personContacts'].length > 0? value['personContacts'][0]['value'] : '' : '', 
           'accountNumber': value['wallets']? value['wallets'].length > 0? value['wallets'][0]['accountNumber'] : '' : '',
+          'accountStatus': value.user.isActive? 'ACTIVE': 'DEACTIVATED',
           'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
           'kycStatus': kycStatus?.[String(value.kycStatus)] || value.kycStatus,
           'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('YYYY-MM-DD') : '',
@@ -1490,10 +1495,11 @@ export class TransactionService {
     this.mailService.sendEmailAttachment({
       emailTo: params.email,
       subject: `${application.name} - Member List`,
+      applicationId: params.applicationId,
       content: `
       <p>Hi,</p>
 
-      <p>PWe've attached the members list you requested. Please review the file at your convenience.</p>
+      <p>We've attached the members list you requested. Please review the file at your convenience.</p>
 
       <p>If you have any questions or need further assistance, feel free to reach out.</p>
 
