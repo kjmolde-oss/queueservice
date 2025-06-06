@@ -25,6 +25,8 @@ import { Wallet } from "./wallet.entity";
 import { ExternalPersonLinkedAccount } from "./external.person.linked.account.entity";
 import { Merchant } from "./merchant.entity";
 import { Otp } from "./otp.entity";
+import { PersonMetadata } from "./person.metadata.entity";
+import { AuditTrail } from "./audit.trail.entity";
 
 @Index("PK_Person", ["id"], { unique: true })
 @Entity("Person", { schema: "dbo" })
@@ -145,4 +147,24 @@ export class Person {
 
   @OneToMany(() => Wallet, (wallet) => wallet.person)
   wallets: Wallet[];
+
+  @OneToMany(() => PersonMetadata, (personMetadata) => personMetadata.person)
+  personMetadatas: PersonMetadata[];
+
+  @Column('datetime', {
+    name: 'DateRegister',
+    nullable: true,
+    default: () => 'getdate()',
+  })
+  dateRegister: Date | null;
+
+  @Column('datetime', {
+    name: 'DateKYCVerify',
+    nullable: true,
+    default: () => 'getdate()',
+  })
+  dateKycVerify: Date | null;
+
+  @OneToMany(() => AuditTrail, (auditTrail) => auditTrail.person)
+  auditTrails: AuditTrail[];
 }

@@ -14,6 +14,7 @@ import {
   QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
   RUN_DAILY_ACCOUNTING_CHECKS,
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
+  SEND_MEMBER_LIST, 
   TASK_QUEUE, 
   TEST_QUEUE, 
   TRIGGER_INSTAPAY_WEBHOOK
@@ -405,6 +406,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with the queue: " + error.message + ". Failed.",
         "Queue Test"
+      );
+    }
+    return true;
+  }
+
+  @Process(SEND_MEMBER_LIST)
+  public async sendMemberList(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of Sending Member List',
+      'Queue Service - Member List'
+    );
+    try {
+      return this.transactionService.sendMemberList(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of Member List: " + error.message,
+        'Queue Service - Member List'
       );
     }
     return true;

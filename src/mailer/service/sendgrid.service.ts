@@ -5,6 +5,9 @@ import { SendEmailTemplateDto } from '../dto/send-email-template.dto';
 import { Logger } from 'nestjs-pino';
 import { EmailTemplates as ET} from '../templates/email-templates';
 import { SendEmailDto } from '../dto/send-email.dto';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { Application } from 'src/database/entities/application.entity';
 
 @Injectable()
 export class SendgridService {
@@ -12,6 +15,8 @@ export class SendgridService {
   private NO_REPLY_EMAIL;
 
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly logger: Logger,
   ) {
     this.SG_MAIL = new MailService().setApiKey(process.env.SENDGRID_API_KEY);
@@ -142,6 +147,16 @@ export class SendgridService {
       html: sendEmailDto.content,
     };
 
+    if(sendEmailDto?.applicationId) {
+      let application = await this.dataSource.getRepository(Application).findOneBy({
+        id: sendEmailDto.applicationId
+      });
+       
+      if (application){
+        if(application.emailApiKey) this.SG_MAIL = new MailService().setApiKey(application.emailApiKey); 
+      }
+    }
+     
     try {
       await this.SG_MAIL.send(msg);
     } catch (error) {
@@ -149,6 +164,38 @@ export class SendgridService {
         { ...msg, ...error },
         'Error sending email.',
         'Service Queue - Mailer (SendGrid)'
+      );
+    }
+    return true;
+  }
+
+
+  async sendEmailAttachment(sendEmailDto: SendEmailDto) {
+    const msg = {
+      to: sendEmailDto.emailTo,
+      from: this.NO_REPLY_EMAIL,
+      subject: sendEmailDto.subject,
+      html: sendEmailDto.content,
+      attachments: sendEmailDto.attachments
+    };
+
+    if(sendEmailDto?.applicationId) {
+      let application = await this.dataSource.getRepository(Application).findOneBy({
+        id: sendEmailDto.applicationId
+      });
+       
+      if (application){
+        if(application.emailApiKey) this.SG_MAIL = new MailService().setApiKey(application.emailApiKey); 
+      }
+    }
+
+    try {
+      await this.SG_MAIL.send(msg);
+    } catch (error) {
+      this.logger.error(
+        { ...msg, ...error },
+        'Error sending email with attachemnt.',
+        'Service Queue - Mailer (SendGrid) with attachment'
       );
     }
     return true;
@@ -184,7 +231,17 @@ export class SendgridService {
       subject: sendEmailDto.subject, 
       html: sendEmailDto.content,
     };
-
+    
+    if(sendEmailDto?.applicationId) {
+      let application = await this.dataSource.getRepository(Application).findOneBy({
+        id: sendEmailDto.applicationId
+      });
+       
+      if (application){
+        if(application.emailApiKey) this.SG_MAIL = new MailService().setApiKey(application.emailApiKey); 
+      }
+    }
+    
     try {
       await this.SG_MAIL.send(msg);
     } catch (error) {

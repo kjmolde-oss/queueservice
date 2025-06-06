@@ -27,6 +27,9 @@ import { InstapayTransactionChecks } from "src/database/entities/instapay.transa
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
+import { ExcelService } from "./excel.service";
+import { Person } from "src/database/entities/person.entity";
+import { MailService } from "src/mailer/mail.service";
 const promiseLimit = require('promise-limit');
 
 @Injectable()
@@ -40,7 +43,9 @@ export class TransactionService {
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
     private readonly httpService: HttpService,
-    private readonly logger: Logger
+    private readonly logger: Logger,
+    private readonly excelService: ExcelService,
+    private readonly mailService: MailService
 
   ) {
     this.INSTAPAY_URL = process.env.INSTAPAY_URL;
@@ -1638,5 +1643,82 @@ export class TransactionService {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);
     }
+  }
+
+  async sendMemberList(params) { 
+
+    const persons = await this.dataSource.getRepository(Person)
+    .createQueryBuilder('p')
+    .innerJoinAndSelect('p.user', 'user') 
+    .innerJoinAndSelect('p.personMetadatas', 'personMetadatas') 
+    .innerJoinAndSelect('p.wallets', 'wallets')
+    .innerJoinAndSelect('p.personContacts', 'personContacts')
+    .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
+    .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
+    .orderBy('p.firstName', 'ASC') 
+    .addOrderBy('p.lastName', 'ASC')
+    .getMany();
+    
+    const buffer = await this.excelService.generateExcel([
+      { header: 'First Name', key: 'firstName' },
+      { header: 'Last Name', key: 'lastName' },
+      { header: 'Mobile Number', key: 'mobileNumber' },
+      { header: 'Traxionpay Account Number', key: 'accountNumber' },
+      { header: 'PSSLAI Member Number', key: 'psslaiAccountNumber' },
+      { header: 'Account Status', key: 'accountStatus' },
+      { header: 'eKYC Status', key: 'kycStatus' },
+      { header: 'Datetime registered', key: 'dateTimeCreated' },
+      { header: 'Datetime of ekyc verification', key: 'dateEkyc' },
+    ],  persons.map((value) => { 
+        let kycStatus = {
+          '1': 'UNVERIFIED',
+          '2': 'PENDING',
+          '3': 'VERIFIED'
+        }  
+        
+        return {
+          'firstName': value.firstName,
+          'lastName': value.lastName,
+          'mobileNumber': value['personContacts']? value['personContacts'].length > 0? value['personContacts'][0]['value'] : '' : '', 
+          'accountNumber': value['wallets']? value['wallets'].length > 0? value['wallets'][0]['accountNumber'] : '' : '',
+          'accountStatus': value.user.isActive? 'ACTIVE': 'DEACTIVATED',
+          'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
+          'kycStatus': kycStatus?.[String(value.kycStatus)] || value.kycStatus,
+          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('YYYY-MM-DD') : '',
+          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('YYYY-MM-DD') : ''
+        }
+    }))
+
+    const application = await this.dataSource.getRepository(Application).findOneBy({
+      id: params.applicationId,
+    });
+ 
+    const base64Excel = buffer.toString('base64');
+    this.mailService.sendEmailAttachment({
+      emailTo: params.email,
+      subject: `${application.name} - Member List`,
+      applicationId: params.applicationId,
+      content: `
+      <p>Hi,</p>
+
+      <p>We've attached the members list you requested. Please review the file at your convenience.</p>
+
+      <p>If you have any questions or need further assistance, feel free to reach out.</p>
+
+      <p>Best regards,<br/>
+      Traxion Tech</p>
+      `,
+      attachments: [
+        {
+          content: base64Excel,
+          filename: 'member_list.xlsx',
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          disposition: 'attachment',
+        }
+      ]
+    }); 
+
+    let seconds = microtime.now();
+    return `ML-${seconds}`;
   }
 }

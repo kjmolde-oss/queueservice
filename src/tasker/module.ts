@@ -13,6 +13,9 @@ import { TransactionService } from "./service/transaction.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { UnionbankService } from "./service/unionbank.service";
 import { RedisProvider } from "src/provider/redis.provider";
+import { ExcelService } from "./service/excel.service";
+import { MailService } from "src/mailer/mail.service";
+import { MailModule } from "src/mailer/module";
 
 @Module({
   imports: [
@@ -33,7 +36,8 @@ import { RedisProvider } from "src/provider/redis.provider";
       },
     ]),
     TypeOrmModule.forFeature([]),
-    HttpModule
+    HttpModule,
+    MailModule
   ],
   providers: [
     TaskProcessor,
@@ -43,7 +47,9 @@ import { RedisProvider } from "src/provider/redis.provider";
     InstapayService,
     TransactionService,
     UnionbankService,
-    RedisProvider
+    RedisProvider,
+    ExcelService,
+    MailService
   ],
   exports: [
     TaskService,

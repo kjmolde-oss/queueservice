@@ -4,6 +4,7 @@ export const SERVICE_QUEUE = 'SERVICE_QUEUE';
 export const MAIL_QUEUE = 'MAIL_QUEUE';
 export const SEND_OTP_EMAIL = 'SEND_OTP_EMAIL';
 export const SEND_EMAIL = 'SEND_EMAIL';
+export const SEND_EMAIL_ATTACHMENT = 'SEND_EMAIL_ATTACHMENT';
 export const CONFIRM_REGISTRATION = 'CONFIRM_REGISTRATION';
 
 export const SMS_QUEUE = 'SMS_QUEUE';
@@ -34,3 +35,4 @@ export const QUERY_PENDING_UNIONBANK_TRANSACTIONS = 'QueryPendingUnionbankTransa
 export const QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS = 'QueryUnprocessedInstaPayWebhooks';
 
 export const TEST_QUEUE = 'TestQueue';
+export const SEND_MEMBER_LIST = 'SEND_MEMBER_LIST';

@@ -12,7 +12,7 @@ export class TwilioSMSService {
     return this.twilioService.client.messages.create({
       body: params.message,
       from: '+1 415 849 3762',
-      to: params.mobile
+      to: params.mobileNumber
     });
   }
 }

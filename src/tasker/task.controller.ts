@@ -201,4 +201,16 @@ export class TaskController {
     );
     return await this.taskService.test(params);
   }
+
+  @MessagePattern({ cmd: 'send-member-list' })
+  async sendMemberList(params): Promise<string> {
+    console.log("================ sendMemberList -- ",params)
+    this.logger.debug(
+      params, 
+      'Received request to process Member List.', 
+      'Queue Service - Member List'
+    );
+    const jobId = await this.taskService.sendMemberList(params); 
+    return jobId;
+  }
 }

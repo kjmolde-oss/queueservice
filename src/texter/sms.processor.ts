@@ -9,6 +9,7 @@ import { WavecellService } from "./service/wavecell.service";
 import { TxtBoxService } from "./service/txtbox.service";
 import { SendOtpDto, SendSmsDto } from "./dto/send-otp-dto";
 import { TwilioSMSService } from "./service/twilio.service";
+import { ApplicationsEnum } from "src/utils/enum/applications.enum";
 
 @Injectable()
 @Processor(SMS_QUEUE)
@@ -82,9 +83,14 @@ export class SMSProcessor {
 
   async sendOtpSms(sendOtpDto: SendOtpDto) {
     let message = "Your Traxionpay OTP is: " + sendOtpDto.otpCode;
+    if(sendOtpDto?.applicationId == ApplicationsEnum.PSSLAI) {
+      message = `Your One-Time PIN (OTP) is ${sendOtpDto.otpCode} please enter within 5 minutes. Do not share this with anyone. Call PSSLAI at (02)87052100 if you did not request for an OTP.`
+    }
+    
     let data = {
       mobileNumber: sendOtpDto.mobileNumber,
-      message,
+      applicationId: sendOtpDto?.applicationId,
+      message, 
     };
 
     this.sendSms(data);
@@ -98,7 +104,8 @@ export class SMSProcessor {
     let provider = process.env.SMS_PROVIDER;
     let message = sendSmsDto.message;
     let data = {
-      mobile: sendSmsDto.mobileNumber,
+      mobileNumber: sendSmsDto.mobileNumber,
+      applicationId: sendSmsDto?.applicationId,
       message,
     };
     this.logger.debug(

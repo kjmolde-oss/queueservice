@@ -20,7 +20,8 @@ import { SendgridService } from "./service/sendgrid.service";
     SendgridService
   ],
   exports: [
-    MailService
+    MailService,
+    BullModule
   ],
   controllers: [
     MailController

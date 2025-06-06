@@ -14,6 +14,8 @@ import { AppConfig } from "./app.config.entity";
 import { ApplicationOsVersion } from "./application.os.version.entity";
 import { CheckOut } from "./checkout.entity";
 import { Otp } from "./otp.entity";
+import { PersonMetadata } from "./person.metadata.entity";
+import { AuditTrail } from "./audit.trail.entity";
 
 @Index("PK_Application", ["id"], { unique: true })
 @Entity("Application", { schema: "dbo" })
@@ -32,6 +34,12 @@ export class Application {
 
   @Column("varchar", { name: "APIKey", nullable: true, length: 255 })
   apiKey: string | null;
+
+  @Column("varchar", { name: "SmsApiKey", nullable: true, length: 255 })
+  smsApiKey: string | null;
+
+  @Column("varchar", { name: "EmailApiKey", nullable: true, length: 255 })
+  emailApiKey: string | null;
 
   @Column("varchar", { name: "TOTPSecretKey", nullable: true, length: 255 })
   totpSecretKey: string | null;
@@ -74,4 +82,13 @@ export class Application {
 
   @OneToMany(() => UploadedFile, (uploadedFile) => uploadedFile.application)
   uploadedFiles: UploadedFile[];
+
+  @OneToMany(
+    () => PersonMetadata,
+    (personMetadata) => personMetadata.application
+  )
+  personMetadatas: PersonMetadata[];
+
+  @OneToMany(() => AuditTrail, (auditTrail) => auditTrail.application)
+  auditTrails: AuditTrail[];
 }
