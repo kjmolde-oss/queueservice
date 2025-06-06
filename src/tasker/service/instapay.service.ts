@@ -681,7 +681,7 @@ export class InstapayService {
           }, transactionFeeObject
         );
 
-        if (instapayTransactionLogId) {
+        if (instapayTransactionLogId && transaction_details_id) {
           await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
             .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transaction_details_id });
         }

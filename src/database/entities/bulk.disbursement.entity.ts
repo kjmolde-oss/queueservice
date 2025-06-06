@@ -32,6 +32,9 @@ export class BulkDisbursement {
   @Column("varchar", { name: "FileURL", nullable: true, length: 255 })
   fileUrl: string | null;
 
+  @Column("varchar", { name: "ReportURL", nullable: true, length: 255 })
+  reportUrl: string | null;
+
   @Column("varchar", { name: "Type", nullable: true, length: 50 })
   type: string | null;
 
@@ -44,9 +47,24 @@ export class BulkDisbursement {
   @Column("int", { name: "Status", nullable: true })
   status: number | null;
 
+  @Column("bigint", { name: "ToTalAmount", nullable: true })
+  totalAmount: number | null;
+
+  @Column("bigint", { name: "TotalCount", nullable: true })
+  totalCount: number | null;
+
+  @Column("bigint", { name: "TotalFee", nullable: true })
+  totalFee: number | null;
+
+  @Column("varchar", { name: "DisbursementReferenceNumber", nullable: true })
+  disbursementReferenceNumber: number | null;
+
+  @Column("text", { name: "Remarks", nullable: true })
+  remarks: string | null;
+
   @OneToMany(
-      () => BulkDisbursementItems,
-      (bulkDisbursementItems) => bulkDisbursementItems.bulkDisbursement
-    )
+    () => BulkDisbursementItems,
+    (bulkDisbursementItems) => bulkDisbursementItems.bulkDisbursement
+  )
   bulkDisbursementItems: BulkDisbursementItems[];
 }

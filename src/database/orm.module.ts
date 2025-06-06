@@ -34,7 +34,7 @@ import { DataSource } from 'typeorm';
             }
           ],
           canRetry: true,
-          selector: 'ORDER' /* RR (Round Robin) or ORDER (First Node Available), don't use RANDOM  */
+          selector: 'RR' /* RR (Round Robin) or ORDER (First Node Available), don't use RANDOM  */
         },
         options: {
           encrypt: false,

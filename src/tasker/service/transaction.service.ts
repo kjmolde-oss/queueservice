@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
 import { BulkDisbursement } from "src/database/entities/bulk.disbursement.entity";
@@ -9,7 +9,7 @@ import { TransactionDetails } from "src/database/entities/transaction.details.en
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
-import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
+import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
@@ -25,7 +25,7 @@ import { MonthlyWalletBalances } from "src/database/entities/monthly.wallet.bala
 import { DeletedTransactions } from "src/database/entities/deleted.transactions.entity";
 import { InstapayTransactionChecks } from "src/database/entities/instapay.transaction.checks.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
-import { RpcException } from "@nestjs/microservices";
+import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 const promiseLimit = require('promise-limit');
 
@@ -37,6 +37,8 @@ export class TransactionService {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    @Inject('INTERNAL_SERVICE')
+    private readonly client: ClientProxy,
     private readonly httpService: HttpService,
     private readonly logger: Logger
 
@@ -567,11 +569,11 @@ export class TransactionService {
       );
       throw new Error('Transaction Code is invalid.');
     }
-    //console.log(transactionCode);
 
     let transactionHeaderRepo = await this.dataSource.getRepository(TransactionHeader);
     let batchReferenceNumber = uuid();
     let header_id;
+
     await transactionHeaderRepo.insert({
       batchReferenceNumber: batchReferenceNumber,
       transactionCodeId: transactionCode.id,
@@ -579,33 +581,97 @@ export class TransactionService {
       applicationId: bd.applicationId,
       transactionDate: new Date(),
       createdByUserId: sender.userId,
-      remarks: `Bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
+      remarks: `Wallet Bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
       dateTimeCreated: new Date()
     }).then(result => {
       header_id = result.raw[0].ID;
     });
 
-
-    await Promise.all(
+    const responses = await Promise.all(
       file['WalletTransfers'].map(async (item, index) => {
         let num = index + 1;
-        //console.log(`Index: ${num}, AccountNumber: ${item.AccountNumber}, Currency: ${item.Currency}, Amount: ${item.Amount}, Purpose: ${item.Purpose}`);
         this.logger.debug(
           { item },
           `Wallet bulk disbursement processing of row #${num}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        const done = await this.processSingleWalletFundTransfer(num, item, bd, sender, transactionCode, header_id);
+        const { done, message, amount, fee } = await this.processSingleWalletFundTransfer(num, item, bd, sender, transactionCode, header_id);
         if (!done) {
-          //console.log(`Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`);
           this.logger.debug(
             { item },
             `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
             'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
           );
+          // save a failed entry in the BulkDisbursementItems table
+          await this.dataSource.getRepository(BulkDisbursementItems).insert({
+            transactionReferenceNumber: '-',
+            bulkDisbursementId: bd.id,
+            receivingBankIdentifierCode: TPAY_BIC,
+            recipientAccountNumber: ''+item.AccountNumber,
+            recipientAccountName: item.AccountName ?? '-',
+            senderAccountNumber: ''+bd.accountNumber,
+            currency: item.Currency,
+            amount: amount,
+            purpose: item.Purpose,
+            status: -1,
+            remarks: message,
+            dateTimeCreated: new Date()
+          });
         }
+        return {
+          message,
+          amount,
+          fee
+        };
       })
     );
+
+    const summary = responses.reduce(
+      (acc, res) => {
+        acc.totalAmount += res.amount || 0;
+        acc.totalFee += res.fee || 0;
+        if (res.message) {
+          acc.messages.push(res.message);
+        }
+        return acc;
+      },
+      {
+        totalAmount: 0,
+        totalFee: 0,
+        messages: [] as string[],
+      }
+    );
+
+    summary.messages.push(`Wallet bulk disbursement processing completed for ${bd.id}.`);
+
+    this.dataSource.getRepository(BulkDisbursement).update(
+      { id: bd.id },
+      {
+        status: 1,
+        dateTimeProcessed: new Date(),
+        totalAmount: summary.totalAmount,
+        totalCount: summary.messages.length - 1,
+        totalFee: summary.totalFee,
+        disbursementReferenceNumber: batchReferenceNumber,
+        remarks: summary.messages.join('<br/>')
+      }
+    );
+
+    this.client.emit({ cmd: 'private-app-notification' }, {
+      personCode: sender.personCode.toLowerCase(),
+      applicationId: bd.applicationId,
+      message: {
+        type: 'success',
+        text: `Wallet bulk disbursement processing completed for ${bd.id}.`,
+        data: {
+          transaction: "Bulk Disbursement Processing",
+          requestId: bd.id,
+          accountNumber: bd.accountNumber,
+          fileUrl: bd.fileUrl,
+        }
+      }
+    });
+
   }
 
   async processInterbankDisbursements(bd: BulkDisbursement) {
@@ -660,7 +726,6 @@ export class TransactionService {
     }
     //console.log(transactionCode);
 
-
     let transactionHeaderRepo = await this.dataSource.getRepository(TransactionHeader);
     let batchReferenceNumber = uuid();
     let header_id;
@@ -671,13 +736,13 @@ export class TransactionService {
       applicationId: bd.applicationId,
       transactionDate: new Date(),
       createdByUserId: sender.userId,
-      remarks: `Bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
+      remarks: `Interbank bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
       dateTimeCreated: new Date()
     }).then(result => {
       header_id = result.raw[0].ID;
     });
 
-    await Promise.all(
+    const responses = await Promise.all(
       file['InterbankTransfers'].map(async (item, index) => {
         let num = index + 1;
         //console.log(`Index: ${num}, AccountNumber: ${item.AccountNumber}, Currency: ${item.Currency}, Amount: ${item.Amount}, Purpose: ${item.Purpose}`);
@@ -686,7 +751,7 @@ export class TransactionService {
           `Wallet bulk disbursement processing of row #${num}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        const done = await this.processSingleInterbankFundTransfer(num, item, bd, sender, transactionCode, header_id);
+        const { done, message, amount, fee } = await this.processSingleInterbankFundTransfer(num, item, bd, sender, transactionCode, header_id);
         if (!done) {
           //console.log(`Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`);
           this.logger.debug(
@@ -694,12 +759,78 @@ export class TransactionService {
             `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
             'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
           );
+          // save a failed entry in the BulkDisbursementItems table
+          await this.dataSource.getRepository(BulkDisbursementItems).insert({
+            bulkDisbursementId: bd.id,
+            receivingBankIdentifierCode: TPAY_BIC,
+            recipientAccountNumber: item.AccountNumber,
+            recipientAccountName: item.AccountName ?? '-',
+            senderAccountNumber: bd.accountNumber,
+            currency: item.Currency,
+            amount: parseFloat(item.Amount) * 100,
+            purpose: item.Purpose,
+            status: -1,
+            remarks: message,
+            dateTimeCreated: new Date()
+          });
         }
+        return {
+          message,
+          amount,
+          fee
+        };
       })
     );
+
+    const summary = responses.reduce(
+      (acc, res) => {
+        acc.totalAmount += res.amount || 0;
+        acc.totalFee += res.fee || 0;
+        if (res.message) {
+          acc.messages.push(res.message);
+        }
+        return acc;
+      },
+      {
+        totalAmount: 0,
+        totalFee: 0,
+        messages: [] as string[],
+      }
+    );
+
+    summary.messages.push(`Interbank bulk disbursement processing completed for ${bd.id}.`);
+
+    this.dataSource.getRepository(BulkDisbursement).update(
+      { id: bd.id },
+      {
+        status: 1,
+        dateTimeProcessed: new Date(),
+        totalAmount: summary.totalAmount,
+        totalCount: summary.messages.length - 1,
+        totalFee: summary.totalFee,
+        disbursementReferenceNumber: batchReferenceNumber,
+        remarks: summary.messages.join('<br/>')
+      }
+    );
+
+    this.client.emit({ cmd: 'private-app-notification' }, {
+      personCode: sender.personCode.toLowerCase(),
+      applicationId: bd.applicationId,
+      message: {
+        type: 'success',
+        text: `Interbank bulk disbursement processing completed for ${bd.id}.`,
+        data: {
+          transaction: "Bulk Disbursement Processing",
+          requestId: bd.id,
+          accountNumber: bd.accountNumber,
+          fileUrl: bd.fileUrl,
+        }
+      }
+    });
+
   }
 
-  async processSingleInterbankFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<boolean> {
+  async processSingleInterbankFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<any> {
     /*
     ITP302030		Interbank Fund Transfer		TraxionPay fund transfer from wallet to other banks
     row_item BankIdentifierCode, RecipientAccountNumber, RecipientAccountName, Currency, Amount, Purpose
@@ -736,7 +867,6 @@ export class TransactionService {
         `Transaction fee computation on row # ${row_number}.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      //console.log(transactionFee);
 
       let totalAmount = Number(transactionFee.totalAmount);
       let feeAmount = Number(transactionFee.feeAmount);
@@ -745,34 +875,46 @@ export class TransactionService {
       if (totalAmount < 0 || feeAmount < 0 || creditAmount < 0) {
         this.logger.debug(
           { ...row_item },
-          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}.`,
+          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account_number}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`An amount is invalid (negative value) after transaction fee computation on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account_number}.`,
+        };
       }
 
       if (creditAmount > totalAmount) {
         this.logger.debug(
           { ...row_item },
-          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}.`,
+          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account_number}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Amount to be credited cannot be more than the total transaction amount on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account_number}.`,
+        };
       }
 
       if (!SUPPORTED_CURRENCIES.includes(row_item.Currency)) {
         this.logger.debug(
           { ...row_item },
-          `Provided currency is currently not supported on row # ${row_number}.`,
+          `Provided currency is currently not supported on row # ${row_number}: ${recipient_account_number}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Provided currency is currently not supported on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Provided currency is currently not supported on row # ${row_number}: ${recipient_account_number}.`,
+        };
       }
 
       const usedInstitution = await this.dataSource.getRepository(Institution)
@@ -789,12 +931,16 @@ export class TransactionService {
       if (!usedInstitution) {
         this.logger.debug(
           { ...row_item },
-          `Provided bank identifier is invalid on row # ${row_number}.`,
+          `Provided bank identifier is invalid on row # ${row_number}: ${recipient_account_number}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Provided currency is currently not supported on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Provided bank identifier is invalid on row # ${row_number}: ${recipient_account_number}.`,
+        };
       }
 
       let debitFromWallet = await walletRepository.findOneBy({ id: sender_account.walletId });
@@ -804,29 +950,40 @@ export class TransactionService {
       if (availableBalance < totalAmount) {
         this.logger.debug(
           { row_item },
-          'Sender account does not have enough balance to proceed with the transaction.',
+          `Sender account does not have enough balance to proceed with the transaction on row # ${row_number}: : ${recipient_account_number}. Available balance: ${availableBalance}`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log('Sender account does not have enough balance to proceed with the transaction.');
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Sender account does not have enough balance to proceed with the transaction on row # ${row_number}: : ${recipient_account_number}. Available balance: ${availableBalance}`,
+        };
       }
 
       const checkerData = { type: null };
       if (await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData)) {
         this.logger.debug(
           { row_item },
-          'Sender account reached its wallet limit and cannot proceed with the transaction.',
+          `Sender account reached its wallet limit and cannot proceed with the transaction on row # ${row_number}: : ${recipient_account_number}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log('Sender account reached its wallet limit and cannot proceed with the transaction.');
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Sender account reached its wallet limit and cannot proceed with the transaction on row # ${row_number}: : ${recipient_account_number}.`,
+        };
       }
 
-      let integratorReferenceNumber = await this.generateMerchantReferenceNumber(bd_object.merchantId);
+      let date = moment().format('YYYYMMDD');
       let referenceNumber = await this.generateTransactionReferenceNumber(bd_object.applicationId);
-      let aggregatorReferenceNumber = referenceNumber; // referenceNumber will be the same since this is traxionpay service
+      let seconds = microtime.now().toString().slice(-12); //referenceNumber.slice(-16);
+      let integratorReferenceNumber = await this.generateMerchantReferenceNumber(bd_object.merchantId);
+      let aggregatorReferenceNumber = date.toString() + TPAY_BIC + 'B01' + seconds;
+
 
       let transaction_details_id;
       const transactionDetails = await transactionDetailsRepo.insert({
@@ -843,8 +1000,7 @@ export class TransactionService {
         status: 0,
         remarks: `${recipient_account_number} ${recipient_account_name} ${referenceNumber}`,
         requestPayloadToAggregator: JSON.stringify(row_item),
-        dateTimeCreated: transactionDate,
-        dateTimeStatusUpdated: transactionDate
+        dateTimeCreated: transactionDate
       }).then(result => {
         transaction_details_id = result.raw[0].ID;
       });
@@ -897,47 +1053,57 @@ export class TransactionService {
         currency: row_item.Currency,
         amount: amount,
         purpose: row_item.Purpose,
-        transactionReferenceNumber: referenceNumber
+        transactionReferenceNumber: referenceNumber,
+        transactionFee: feeAmount,
+        status: 0,
+        remarks: 'Amount of ' + creditAmount + ' to be credited to wallet ' + recipient_account_number,
+        dateTimeCreated: transactionDate
       });
 
       await runner.commitTransaction();
 
       this.logger.debug(
         { row_item },
-        `Transaction processed succesfully on row # ${row_number}.`,
+        `Disbursement transaction processed succesfully on row # ${row_number}: ${recipient_account_number}.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      //console.log(`Transaction processed succesfully on row # ${row_number}.`);
-      return true;
+      return {
+        done: true,
+        amount: creditAmount,
+        fee: feeAmount,
+        message: `Disbursement transaction processed succesfully on row # ${row_number}: ${recipient_account_number}.`,
+      };
 
     } catch (error) {
       this.logger.debug(
         { row_item },
-        `Error encountered while processing fund transfer transaction on row # ${row_number}.`,
+        `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account_number}. Error: ${error.message}`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      //console.log(`Error encountered while processing fund transfer transaction on row # ${row_number}.`);
       //console.log(error);
       if (runner.isTransactionActive) {
         await runner.rollbackTransaction();
       }
-      return false;
+      return {
+        done: false,
+        amount: 0,
+        fee: 0,
+        message: `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account_number}. Error: ${error.message}`,
+      };
     } finally {
       await runner.release();
     }
   }
 
-  async processSingleWalletFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<boolean> {
+  async processSingleWalletFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<any> {
     /*
     TRX402020		TraxionPay Fund Transfer		TraxionPay fund transfer between wallets
     */
     let i, recipientAccount, transactionFee;
     let recipient_account = "" + row_item.AccountNumber;
-    let tender_id = 1;
     let amount = parseFloat(row_item.Amount) * 100;
 
     /* max credit check - transaction amount cannot be greater than max credit limit */
-
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
     await runner.startTransaction();
@@ -945,6 +1111,21 @@ export class TransactionService {
     try {
       let walletRepository = runner.manager.getRepository(Wallet);
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
+
+      if (amount > Number.MAX_SAFE_INTEGER) {
+        this.logger.debug(
+          { ...row_item },
+          `An amount is invalid on row # ${row_number}: ${recipient_account}.`,
+          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+        );
+        await runner.rollbackTransaction();
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `An amount is invalid on row # ${row_number}: ${recipient_account}.`
+        };
+      }
 
       transactionFee = await getTransactionFee(runner.manager, {
         amount: amount,
@@ -970,34 +1151,46 @@ export class TransactionService {
       if (totalAmount < 0 || feeAmount < 0 || creditAmount < 0) {
         this.logger.debug(
           { ...row_item },
-          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}.`,
+          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`An amount is invalid (negative value) after transaction fee computation on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account}.`
+        };
       }
 
       if (creditAmount > totalAmount) {
         this.logger.debug(
           { ...row_item },
-          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}.`,
+          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Amount to be credited cannot be more than the total transaction amount on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account}.`
+        };
       }
 
       if (!SUPPORTED_CURRENCIES.includes(row_item.Currency)) {
         this.logger.debug(
           { ...row_item },
-          `Provided currency is currently not supported on row # ${row_number}.`,
+          `Provided currency is currently not supported on row # ${row_number}: ${recipient_account}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Provided currency is currently not supported on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Provided currency is currently not supported on row # ${row_number}: ${recipient_account}.`
+        };
       }
 
       recipientAccount = await getPersonsTransactionalDetails(runner.manager, recipient_account);
@@ -1005,23 +1198,31 @@ export class TransactionService {
       if (!recipientAccount) {
         this.logger.debug(
           { ...row_item },
-          `Recipient account is invalid or non-existent on row # ${row_number}.`,
+          `Recipient account is invalid or non-existent on row # ${row_number}: ${recipient_account}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Recipient account is invalid or non-existent on row # ${row_number}.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Recipient account is invalid or non-existent on row # ${row_number}: ${recipient_account}.`
+        };
       }
 
       if (recipientAccount.walletId === sender_account.walletId) {
         this.logger.debug(
           { ...row_item },
-          `Recipient and sender account are the same on row # ${row_number}. Cannot transfer to the same wallet.`,
+          `Recipient and sender account are the same on row # ${row_number}: ${recipient_account}. Cannot transfer to the same wallet.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log(`Recipient and sender account are the same on row # ${row_number}. Cannot transfer to the same wallet.`);
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Recipient and sender account are the same on row # ${row_number}: ${recipient_account}. Cannot transfer to the same wallet.`
+        };
       }
 
       let creditToWallet = await walletRepository.findOneBy({ id: recipientAccount.walletId });
@@ -1031,30 +1232,39 @@ export class TransactionService {
       let availableBalance = await this.getAvailableBalance(runner.manager, debitFromWallet);
       if (availableBalance < totalAmount) {
         this.logger.debug(
-          { row_item },
+          { row_item, recipient_account },
           'Sender account does not have enough balance to proceed with the transaction.',
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log('Sender account does not have enough balance to proceed with the transaction.');
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Sender account does not have enough balance to proceed with the transaction on row # ${row_number}: ${recipient_account}. Available Balance: ${availableBalance}`
+        };
       }
 
       const checkerData = { type: null };
       if (await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData)) {
         this.logger.debug(
-          { row_item },
+          { row_item, recipient_account },
           'Sender account reached its wallet limit and cannot proceed with the transaction.',
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
-        //console.log('Sender account reached its wallet limit and cannot proceed with the transaction.');
         await runner.rollbackTransaction();
-        return false;
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `Sender account reached its wallet limit and cannot proceed with the transaction on row # ${row_number}: ${recipient_account}`
+        };
       }
 
       let integratorReferenceNumber = await this.generateMerchantReferenceNumber(bd_object.merchantId);
       let referenceNumber = await this.generateTransactionReferenceNumber(bd_object.applicationId);
       let aggregatorReferenceNumber = referenceNumber; // referenceNumber will be the same since this is traxionpay service
+      const transactionDate = new Date();
 
       let transaction_details_id;
       const transactionDetails = await transactionDetailsRepo.insert({
@@ -1064,7 +1274,7 @@ export class TransactionService {
         aggregatorId: transaction_code.aggregatorId,
         integratorReferenceNumber: integratorReferenceNumber,
         aggregatorReferenceNumber: aggregatorReferenceNumber,
-        transactionAmount: totalAmount, //transaction.amount.value,
+        transactionAmount: totalAmount, // transaction.amount.value,
         creditToWalletId: creditToWallet.id,
         debitFromWalletId: debitFromWallet.id,
         transactionFee: feeAmount,
@@ -1072,8 +1282,8 @@ export class TransactionService {
         status: 1, // presumed successful
         remarks: `${recipient_account} ${referenceNumber}`,
         requestPayloadToAggregator: JSON.stringify(row_item),
-        dateTimeCreated: new Date(),
-        dateTimeStatusUpdated: new Date()
+        dateTimeCreated: transactionDate,
+        dateTimeStatusUpdated: transactionDate
       }).then(result => {
         transaction_details_id = result.raw[0].ID;
       });
@@ -1108,31 +1318,43 @@ export class TransactionService {
         currency: row_item.Currency,
         amount: creditAmount,
         purpose: row_item.Purpose,
-        transactionReferenceNumber: referenceNumber
+        transactionReferenceNumber: referenceNumber,
+        transactionFee: feeAmount,
+        status: 1,
+        remarks: 'Amount of ' + await numberFormat(creditAmount / 100) + ' successfully credited to wallet ' + creditToWallet.accountNumber,
+        dateTimeCreated: transactionDate,
+        dateTimeCredited: new Date()
       });
 
       await runner.commitTransaction();
 
       this.logger.debug(
         { row_item },
-        `Transaction processed succesfully on row # ${row_number}.`,
+        `Transaction processed succesfully on row # ${row_number}: ${recipient_account}.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      //console.log(`Transaction processed succesfully on row # ${row_number}.`);
-      return true;
+      return {
+        done: true,
+        amount: creditAmount,
+        fee: feeAmount,
+        message: `Processing of row # ${row_number}: ${recipient_account} successful.`
+      };
 
     } catch (error) {
       this.logger.debug(
-        { row_item },
-        `Error encountered while processing fund transfer transaction on row # ${row_number}.`,
+        { error, row_item },
+        `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account}.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      //console.log(`Error encountered while processing fund transfer transaction on row # ${row_number}.`);
-      //console.log(error);
       if (runner.isTransactionActive) {
         await runner.rollbackTransaction();
       }
-      return false;
+      return {
+        done: false,
+        amount: 0,
+        fee: 0,
+        message: `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account}. Error: ${error.message}`
+      };
     } finally {
       await runner.release();
     }
@@ -1158,16 +1380,6 @@ export class TransactionService {
       })
       .where("id = :id", { id: creditToWallet.id, amount: Math.round(creditAmount) })
       .execute();
-    /*
-    await manager.getRepository(Wallet).increment(
-      { id: creditToWallet.id },
-      "currentBalance", Math.round(creditAmount)
-    );
-    await manager.getRepository(Wallet).update(
-      { id: creditToWallet.id },
-      { currentBalance: (currentBalance + creditAmount) }
-    );
-    */
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -1212,16 +1424,6 @@ export class TransactionService {
         'Queue Service - Transaction Service (Bulk Disbursement)'
       );
       //console.log('Debiting from wallet: ' + debitFromWallet.accountNumber);
-      /*
-      await manager.getRepository(Wallet).update(
-        { id: debitFromWallet.id },
-        { currentBalance: Number(currentBalance - total_debit) }
-      );
-      await manager.getRepository(Wallet).decrement(
-        { id: debitFromWallet.id },
-        "currentBalance", Math.round(total_debit)
-      );
-      */
       // use atomic updates
       const result = await manager.createQueryBuilder()
         .update(Wallet)
@@ -1431,7 +1633,7 @@ export class TransactionService {
         dateTimeStatusUpdated: new Date(),
       });
       */
-     return true;
+      return true;
     } catch (error) {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);

@@ -40,8 +40,23 @@ export class BulkDisbursementItems {
   @Column("varchar", { name: "Purpose", nullable: true, length: 255 })
   purpose: string | null;
 
+  @Column("bigint", { name: "TransactionFee", nullable: true })
+  transactionFee: number | null;
+
+  @Column("int", { name: "Status", nullable: true })
+  status: number | null;
+
+  @Column("varchar", { name: "Remarks", nullable: true, length: 255 })
+  remarks: string | null;
+
   @Column("varchar", { name: "TransactionReferenceNumber", nullable: true, length: 150 })
   transactionReferenceNumber: string | null;
+
+  @Column("datetime", { name: "DateTimeCreated", nullable: true })
+  dateTimeCreated: Date | null;
+
+  @Column("datetime", { name: "DateTimeCredited", nullable: true })
+  dateTimeCredited: Date | null;
 
   @OneToOne(() => TransactionDetails, (transaction) => transaction.bulkDisbursementItem)
   @JoinColumn([{ name: "TransactionReferenceNumber", referencedColumnName: "transactionReferenceNumber" }])

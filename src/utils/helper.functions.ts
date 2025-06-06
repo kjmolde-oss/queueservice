@@ -233,10 +233,13 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       
       qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
 
-    if (merchantId) {
-      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
+    if (merchantId && applicationId) {
+      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId })
+        .andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
     } else if (applicationId) {
       qb.andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
+    } else if (merchantId) {
+      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
     }
 
     let query = await qb.getRawOne();
