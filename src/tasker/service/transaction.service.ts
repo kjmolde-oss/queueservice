@@ -232,8 +232,8 @@ export class TransactionService {
     const totalTransactionAmount = await deletedTransactionsRepository
       .createQueryBuilder('d')
       .select([
-        'SUM(CAST(d.transactionAmount) AS BIGINT) AS totalTransactionAmount',
-        'SUM(CAST(d.transactionFee) AS BIGINT) AS totalTransactionFee',
+        'SUM(CAST(d.transactionAmount AS BIGINT)) AS totalTransactionAmount',
+        'SUM(CAST(d.transactionFee AS BIGINT)) AS totalTransactionFee',
       ])
       .where('d.dateTimeStatusUpdated >= :startDate', { startDate: run_date_start })
       .andWhere('d.dateTimeStatusUpdated <= :endDate', { endDate: run_date_end })
@@ -242,8 +242,8 @@ export class TransactionService {
     const transactionDetails = await transactionRepository
       .createQueryBuilder('t')
       .select([
-        'SUM(CAST(t.transactionAmount) AS BIGINT) AS totalTransactionAmount',
-        'SUM(CAST(t.transactionFee) AS BIGINT) AS totalTransactionFee',
+        'SUM(CAST(t.transactionAmount AS BIGINT)) AS totalTransactionAmount',
+        'SUM(CAST(t.transactionFee AS BIGINT)) AS totalTransactionFee',
       ])
       .where('t.dateTimeStatusUpdated >= :startDate', { startDate: run_date_start })
       .andWhere('t.dateTimeStatusUpdated <= :endDate', { endDate: run_date_end })
@@ -252,9 +252,9 @@ export class TransactionService {
     const ledgerEntries = await ledgerRepository
       .createQueryBuilder('l')
       .select([
-        'SUM(CAST(l.amount) AS BIGINT) AS totalLedgerAmount',
-        'SUM(CASE WHEN l.creditDebit = \'cr\' THEN CAST(l.amount AS BIGINT) ELSE 0 END) AS totalCreditAmount',
-        'SUM(CASE WHEN l.creditDebit = \'dr\' THEN CAST(l.amount AS BIGINT) ELSE 0 END) AS totalDebitAmount',
+        'SUM(CAST(l.amount AS BIGINT)) AS totalLedgerAmount',
+        'SUM(CASE WHEN l.creditDebit = \'cr\' THEN CAST(l.amount AS BIGINT) ELSE CAST(0 AS BIGINT) END) AS totalCreditAmount',
+        'SUM(CASE WHEN l.creditDebit = \'dr\' THEN CAST(l.amount AS BIGINT) ELSE CAST(0 AS BIGINT) END) AS totalDebitAmount',
       ])
       .where('l.dateTimeCreated >= :startDate', { startDate: run_date_start })
       .andWhere('l.dateTimeCreated <= :endDate', { endDate: run_date_end })
