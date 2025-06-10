@@ -434,6 +434,7 @@ export class InstapayService {
       aggregatorId,
       senderAccountNumber,
       senderAccountName,
+      incomingReferenceLabel,
       referenceLabelObj,
       creditToWalletId,
       transactionType
@@ -467,7 +468,7 @@ export class InstapayService {
         transactionReferenceNumber: transactionReferenceNumber,
         institutionId: institutionId,
         aggregatorId: aggregatorId,
-        integratorReferenceNumber: referenceLabelObj?.referenceLabel || thirdPartyReferenceNumber,
+        integratorReferenceNumber: incomingReferenceLabel || referenceLabelObj?.referenceLabel || thirdPartyReferenceNumber,
         aggregatorReferenceNumber: thirdPartyReferenceNumber,
         transactionAmount: Math.round(transactionFeeObject.totalAmount),
         transactionFee: Math.round(transactionFeeObject.feeAmount),
@@ -675,6 +676,7 @@ export class InstapayService {
             aggregatorId,
             senderAccountNumber,
             senderAccountName,
+            incomingReferenceLabel,
             referenceLabelObj,
             creditToWalletId,
             transactionType

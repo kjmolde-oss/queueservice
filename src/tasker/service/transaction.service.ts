@@ -667,7 +667,7 @@ export class TransactionService {
       applicationId: bd.applicationId,
       message: {
         type: 'success',
-        text: `Wallet bulk disbursement processing completed for ${bd.id}.`,
+        text: `Wallet bulk disbursement processing completed for ${bd.disbursementReferenceNumber}.`,
         data: {
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
@@ -1120,7 +1120,7 @@ export class TransactionService {
       if (amount > Number.MAX_SAFE_INTEGER) {
         this.logger.debug(
           { ...row_item },
-          `An amount is invalid on row # ${row_number}: ${recipient_account}.`,
+          `An amount is invalid on row # ${row_number}: ${row_item.Amount}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
         await runner.rollbackTransaction();
@@ -1128,7 +1128,7 @@ export class TransactionService {
           done: false,
           amount: 0,
           fee: 0,
-          message: `An amount is invalid on row # ${row_number}: ${recipient_account}.`
+          message: `An amount is invalid on row # ${row_number}: ${row_item.Amount}.`
         };
       }
 
@@ -1156,7 +1156,7 @@ export class TransactionService {
       if (totalAmount < 0 || feeAmount < 0 || creditAmount < 0) {
         this.logger.debug(
           { ...row_item },
-          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account}.`,
+          `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${row_item.Amount}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
         await runner.rollbackTransaction();
@@ -1164,14 +1164,14 @@ export class TransactionService {
           done: false,
           amount: 0,
           fee: 0,
-          message: `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${recipient_account}.`
+          message: `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${row_item.Amount}.`
         };
       }
 
       if (creditAmount > totalAmount) {
         this.logger.debug(
           { ...row_item },
-          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account}.`,
+          `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${row_item.Amount}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
         await runner.rollbackTransaction();
@@ -1179,14 +1179,14 @@ export class TransactionService {
           done: false,
           amount: 0,
           fee: 0,
-          message: `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${recipient_account}.`
+          message: `Amount to be credited cannot be more than the total transaction amount on row # ${row_number}: ${row_item.Amount}.`
         };
       }
 
       if (!SUPPORTED_CURRENCIES.includes(row_item.Currency)) {
         this.logger.debug(
           { ...row_item },
-          `Provided currency is currently not supported on row # ${row_number}: ${recipient_account}.`,
+          `Provided currency is currently not supported on row # ${row_number}: ${row_item.Currency}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
         await runner.rollbackTransaction();
@@ -1194,7 +1194,7 @@ export class TransactionService {
           done: false,
           amount: 0,
           fee: 0,
-          message: `Provided currency is currently not supported on row # ${row_number}: ${recipient_account}.`
+          message: `Provided currency is currently not supported on row # ${row_number}: ${row_item.Currency}.`
         };
       }
 
