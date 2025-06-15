@@ -647,7 +647,7 @@ export class TransactionService {
       }
     );
 
-    summary.messages.push(`Wallet bulk disbursement processing completed for ${bd.id}.`);
+    summary.messages.push(`Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`);
 
     this.dataSource.getRepository(BulkDisbursement).update(
       { id: bd.id },
@@ -667,7 +667,7 @@ export class TransactionService {
       applicationId: bd.applicationId,
       message: {
         type: 'success',
-        text: `Wallet bulk disbursement processing completed for ${bd.disbursementReferenceNumber}.`,
+        text: `Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`,
         data: {
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
