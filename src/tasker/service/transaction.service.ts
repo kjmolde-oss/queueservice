@@ -18,7 +18,7 @@ import { Application } from "src/database/entities/application.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { WalletScopePerType } from "src/database/entities/wallet.scope.per.type.entity";
 import { Institution } from "src/database/entities/institution.entity";
-import { firstValueFrom } from "rxjs";
+import { first, firstValueFrom } from "rxjs";
 import { BulkDisbursementItems } from "src/database/entities/bulk.disbursement.item.entity";
 import { AccountingFailedAuditLogs } from "src/database/entities/accounting.failed.audit.logs.entity";
 import { MonthlyWalletBalances } from "src/database/entities/monthly.wallet.balances.entity";
@@ -543,6 +543,22 @@ export class TransactionService {
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
+    }
+
+    /* check first row if any of the headers is undefined */
+    const firstRow = file['WalletTransfers'][0];
+    if (firstRow.AccountNumber === undefined || 
+      firstRow.AccountName === undefined || 
+      firstRow.Currency === undefined || 
+      firstRow.Amount === undefined || 
+      firstRow.Purpose === undefined
+    ) {
+      this.logger.debug(
+        { firstRow },
+        'Wallet disbursement processing encountered an error. File headers appear to be missing, invalid, or undefined.',
+        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+      );
+      throw new Error('File headers are missing, invalid, or undefined.');
     }
 
     const sender = await getPersonsTransactionalDetails(this.dataSource.manager, bd.accountNumber);
