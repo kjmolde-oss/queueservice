@@ -204,7 +204,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     let result_object = {
       amount: amount,
       feeAmount: 0,
-      totalAmount: amount
+      totalAmount: amount,
+      merchantShare: 0
     };
 
     if (amount <= 0) {
@@ -218,6 +219,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       'tf.addOnFee as addOnFee',
       'tf.feeType as feeType',
       'tf.feeProcessType as feeProcessType',
+      'tf.splitFeeToTraxionPay as splitFeeToTraxionPay',
+      'tf.merchantShare as merchantShare',
     ];
 
     let qb = transactionFeeRepository.createQueryBuilder('tf')
@@ -282,16 +285,29 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       default:
     }
 
+    if (query.splitFeeToTraxionPay) {
+      // if the fee is split to TraxionPay, we need to adjust the fee value with the merchant share
+      if (query.merchantShare)
+        feeValue += Number(query.merchantShare);
+      else
+        feeValue += 0;
+    }
+
     if (query.feeProcessType == 2) {
       creditAmount -= Math.round(feeValue);
     } else {
       totalAmount += Math.round(feeValue);
     }
 
+    const merchantShare = query.merchantShare || query.splitFeeToTraxionPay 
+      ? Number(query.merchantShare) || 0 
+      : 0;
+
     return {
       amount:  Math.round(creditAmount),
       feeAmount: Math.round(feeValue),
-      totalAmount: Math.round(totalAmount)
+      totalAmount: Math.round(totalAmount),
+      merchantShare: Math.round(merchantShare)
     };
   }
 
