@@ -161,7 +161,7 @@ export class SendgridService {
       await this.SG_MAIL.send(msg);
     } catch (error) {
       this.logger.error(
-        { messageData: msg, ...error, dtoData: sendEmailDto },
+        { messageData: msg, dtoData: sendEmailDto, error: error },
         'Error sending email.',
         'Service Queue - Mailer (SendGrid)'
       );
@@ -246,7 +246,7 @@ export class SendgridService {
       await this.SG_MAIL.send(msg);
     } catch (error) {
       this.logger.error(
-        { messageData: msg, ...error, dtoData: sendEmailDto },
+        { messageData: msg, dtoData: sendEmailDto, error: error },
         'Error sending email.',
         'Service Queue - Mailer (SendGrid)'
       );
