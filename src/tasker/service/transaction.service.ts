@@ -147,18 +147,20 @@ export class TransactionService {
                 transactionId: transaction.id,
               },
             });
+
+          const thisDataSource = this.dataSource;
           // revert the ledger entries, if the wallet was deducted add the amount back to the wallet, and vice versa
           await Promise.all(
             ledgerEntries.map(async (ledgerEntry) => {
               if (ledgerEntry.creditDebit === 'cr') {
-                await this.dataSource.getRepository(Wallet)
+                await thisDataSource.getRepository(Wallet)
                   .createQueryBuilder()
                   .update()
                   .set({ currentBalance: () => `currentBalance - ${ledgerEntry.amount}` })
                   .where('id = :walletId', { walletId: ledgerEntry.walletId })
                   .execute();
               } else {
-                await this.dataSource.getRepository(Wallet)
+                await thisDataSource.getRepository(Wallet)
                   .createQueryBuilder()
                   .update()
                   .set({ currentBalance: () => `currentBalance + ${ledgerEntry.amount}` })
