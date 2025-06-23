@@ -1670,6 +1670,7 @@ export class TransactionService {
     .innerJoinAndSelect('p.wallets', 'wallets')
     .innerJoinAndSelect('p.personContacts', 'personContacts')
     .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
+    .andWhere("personMetadatas.key = :key", { key: 'MEMBER_NUMBER' })
     .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
     .orderBy('p.firstName', 'ASC') 
     .addOrderBy('p.lastName', 'ASC')
