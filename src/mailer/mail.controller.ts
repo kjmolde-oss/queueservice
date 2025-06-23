@@ -18,6 +18,7 @@ export class MailController {
       'Received request to send OTP via EMAIL.', 
       'Queue Service - Mailer'
     );
+    console.log("Queue Service - Mailer: ", sendEmailDto)
     return this.mailService.sendOTP(sendEmailDto);
   }
 
@@ -28,6 +29,7 @@ export class MailController {
       'Received request to send EMAIL.', 
       'Queue Service - Mailer'
     );
+    console.log("Queue Service - Mailer: ", sendEmailDto)
     return this.mailService.sendEmail(sendEmailDto);
   }
 

@@ -30,6 +30,9 @@ export class PersonMetadata {
   @Column("bigint", { name: "ApplicationID", nullable: true })
   applicationId: number | null;
 
+  @Column("varchar", { name: "Key", nullable: true, length: 255 })
+  key: string | null;
+  
   @Column("varchar", { name: "Value", nullable: true, length: 255 })
   value: string | null;
 
