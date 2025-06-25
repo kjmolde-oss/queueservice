@@ -539,18 +539,19 @@ export class TransactionService {
     */
 
     const file = await parseExcelFromURL(bd.fileUrl);
+    let validations = [];
     if (!file || file['WalletTransfers'].length == 0) {
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
+      validations.push('File not found or file is empty.');
     }
 
     /* check first row if any of the headers is undefined */
     const firstRow = file['WalletTransfers'][0];
     if (firstRow.AccountNumber === undefined || 
-      firstRow.AccountName === undefined || 
       firstRow.Currency === undefined || 
       firstRow.Amount === undefined || 
       firstRow.Purpose === undefined
@@ -560,7 +561,7 @@ export class TransactionService {
         'Wallet disbursement processing encountered an error. File headers appear to be missing, invalid, or undefined.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      throw new Error('File headers are missing, invalid, or undefined.');
+      validations.push('File headers appear to be missing, invalid, or undefined.');
     }
 
     const sender = await getPersonsTransactionalDetails(this.dataSource.manager, bd.accountNumber);
@@ -570,7 +571,7 @@ export class TransactionService {
         'Sender account is invalid or non-existent.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      throw new Error('Sender account is invalid or non-existent.');
+      validations.push('Sender account is invalid or non-existent.');
     }
 
     const transactionCode = await this.dataSource.getRepository(TransactionCode).findOne({
@@ -590,7 +591,7 @@ export class TransactionService {
         `Transaction Code is invalid.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      throw new Error('Transaction Code is invalid.');
+      validations.push('Transaction Code is invalid.');
     }
 
     let transactionHeaderRepo = await this.dataSource.getRepository(TransactionHeader);
@@ -651,6 +652,7 @@ export class TransactionService {
 
     const summary = responses.reduce(
       (acc, res) => {
+        acc.count += 1;
         acc.totalAmount += res.amount || 0;
         acc.totalFee += res.fee || 0;
         if (res.message) {
@@ -659,9 +661,10 @@ export class TransactionService {
         return acc;
       },
       {
+        count: 0,
         totalAmount: 0,
         totalFee: 0,
-        messages: [] as string[],
+        messages: validations as string[],
       }
     );
 
@@ -673,7 +676,7 @@ export class TransactionService {
         status: 1,
         dateTimeProcessed: new Date(),
         totalAmount: summary.totalAmount,
-        totalCount: summary.messages.length - 1,
+        totalCount: summary.count,
         totalFee: summary.totalFee,
         disbursementReferenceNumber: batchReferenceNumber,
         remarks: summary.messages.join('<br/>')
@@ -710,12 +713,31 @@ export class TransactionService {
     4. iterate through the contents making transactions each time
     */
     const file = await parseExcelFromURL(bd.fileUrl);
+    let validations = [];
     if (!file || file['InterbankTransfers'].length == 0) {
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
         'Queue Service - Transaction Service (Interbank Bulk Disbursement)'
       );
+      validations.push('File not found or file is empty.');
+    }
+
+    /* check first row if any of the headers is undefined */
+    const firstRow = file['InterbankTransfers'][0];
+    if (firstRow.BankIdentifierCode === undefined || 
+      firstRow.RecipientAccountNumber === undefined || 
+      firstRow.RecipientAccountName === undefined || 
+      firstRow.Currency === undefined || 
+      firstRow.Amount === undefined || 
+      firstRow.Purpose === undefined
+    ) {
+      this.logger.debug(
+        { firstRow },
+        'Wallet disbursement processing encountered an error. File headers appear to be missing, invalid, or undefined.',
+        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+      );
+      validations.push('File headers appear to be missing, invalid, or undefined.');
     }
 
     const sender = await getPersonsTransactionalDetails(this.dataSource.manager, bd.accountNumber);
@@ -725,7 +747,7 @@ export class TransactionService {
         'Sender account is invalid or non-existent.',
         'Queue Service - Transaction Service (Interbank Bulk Disbursement)'
       );
-      throw new Error('Sender account is invalid or non-existent.');
+      validations.push('Sender account is invalid or non-existent.');
     }
 
     const transactionCode = await this.dataSource.getRepository(TransactionCode).findOne({
@@ -745,7 +767,7 @@ export class TransactionService {
         `Transaction Code is invalid.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      throw new Error('Transaction Code is invalid.');
+      validations.push('Transaction Code is invalid.');
     }
     //console.log(transactionCode);
 
@@ -807,6 +829,7 @@ export class TransactionService {
 
     const summary = responses.reduce(
       (acc, res) => {
+        acc.count += 1;
         acc.totalAmount += res.amount || 0;
         acc.totalFee += res.fee || 0;
         if (res.message) {
@@ -815,13 +838,14 @@ export class TransactionService {
         return acc;
       },
       {
+        count: 0,
         totalAmount: 0,
         totalFee: 0,
-        messages: [] as string[],
+        messages: validations as string[],
       }
     );
 
-    summary.messages.push(`Interbank bulk disbursement processing completed for ${bd.id}.`);
+    summary.messages.push(`Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`);
 
     this.dataSource.getRepository(BulkDisbursement).update(
       { id: bd.id },
@@ -841,7 +865,7 @@ export class TransactionService {
       applicationId: bd.applicationId,
       message: {
         type: 'success',
-        text: `Interbank bulk disbursement processing completed for ${bd.id}.`,
+        text: `Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`,
         data: {
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
