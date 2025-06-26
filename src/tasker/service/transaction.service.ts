@@ -576,7 +576,7 @@ export class TransactionService {
 
     const transactionCode = await this.dataSource.getRepository(TransactionCode).findOne({
       where: {
-        transactionCode: 'TRX402020'
+        transactionCode: 'TRX412020'
       },
       select: {
         id: true,
@@ -1144,7 +1144,7 @@ export class TransactionService {
 
   async processSingleWalletFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<any> {
     /*
-    TRX402020		TraxionPay Fund Transfer		TraxionPay fund transfer between wallets
+    TRX412020		TraxionPay Bulk Disbursement		Mother wallet to child wallet fund transfer
     */
     let i, recipientAccount, transactionFee;
     let recipient_account = "" + row_item.AccountNumber;
