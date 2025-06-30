@@ -1122,6 +1122,9 @@ export class TransactionService {
       };
 
     } catch (error) {
+      console.log('Queue Service - processSingleInterbankFundTransfer', {
+        row_number, row_item, bd_object, sender_account, transaction_code, header_id
+      }, error)
       this.logger.debug(
         { row_item },
         `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account_number}. Error: ${error.message}`,
