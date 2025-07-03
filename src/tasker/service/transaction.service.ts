@@ -551,22 +551,22 @@ export class TransactionService {
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      validations.push('File not found or file is empty.');
-    }
-
-    /* check first row if any of the headers is undefined */
-    const firstRow = file['WalletTransfers'][0];
-    if (firstRow.AccountNumber === undefined || 
-      firstRow.Currency === undefined || 
-      firstRow.Amount === undefined || 
-      firstRow.Purpose === undefined
-    ) {
-      this.logger.debug(
-        { firstRow },
-        'Wallet disbursement processing encountered an error. File headers appear to be missing, invalid, or undefined.',
-        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-      );
-      validations.push('File headers appear to be missing, invalid, or undefined.');
+      validations.push('File not found or file is empty. PLease check the sheet name and ensure it says "WalletTransfers".');
+    } else {
+      /* check first row if any of the headers is undefined */
+      const firstRow = file['WalletTransfers'][0];
+      if (firstRow.AccountNumber === undefined || 
+        firstRow.Currency === undefined || 
+        firstRow.Amount === undefined || 
+        firstRow.Purpose === undefined
+      ) {
+        this.logger.debug(
+          { firstRow },
+          'Wallet disbursement processing encountered an error. File headers appear to be missing, invalid, or undefined.',
+          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+        );
+        validations.push('File headers appear to be missing, invalid, or undefined.');
+      }
     }
 
     const sender = await getPersonsTransactionalDetails(this.dataSource.manager, bd.accountNumber);
