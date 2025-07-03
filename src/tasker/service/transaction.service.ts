@@ -1129,6 +1129,9 @@ export class TransactionService {
       };
 
     } catch (error) {
+      console.log('Queue Service - processSingleInterbankFundTransfer', {
+        row_number, row_item, bd_object, sender_account, transaction_code, header_id
+      }, error)
       this.logger.debug(
         { row_item },
         `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account_number}. Error: ${error.message}`,
@@ -1733,9 +1736,9 @@ export class TransactionService {
           'accountNumber': value['wallets']? value['wallets'].length > 0? value['wallets'][0]['accountNumber'] : '' : '',
           'accountStatus': value.user.isActive? 'ACTIVE': 'DEACTIVATED',
           'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
-          'kycStatus': kycStatus?.[String(value.kycStatus)] || value.kycStatus,
-          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('YYYY-MM-DD') : '',
-          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('YYYY-MM-DD') : ''
+          'kycStatus': value.kycStatus? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
+          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
+          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('LL') : ''
         }
     }))
 
