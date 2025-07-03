@@ -611,44 +611,48 @@ export class TransactionService {
       header_id = result.raw[0].ID;
     });
 
-    const responses = await Promise.all(
-      file['WalletTransfers'].map(async (item, index) => {
-        let num = index + 1;
-        this.logger.debug(
-          { item },
-          `Wallet bulk disbursement processing of row #${num}.`,
-          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-        );
-        const { done, message, amount, fee } = await this.processSingleWalletFundTransfer(num, item, bd, sender, transactionCode, header_id);
-        if (!done) {
+    let responses = [];
+
+    if (validations.length === 0) {
+      responses = await Promise.all(
+        file['WalletTransfers'].map(async (item, index) => {
+          let num = index + 1;
           this.logger.debug(
             { item },
-            `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
+            `Wallet bulk disbursement processing of row #${num}.`,
             'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
           );
-          // save a failed entry in the BulkDisbursementItems table
-          await this.dataSource.getRepository(BulkDisbursementItems).insert({
-            transactionReferenceNumber: '-',
-            bulkDisbursementId: bd.id,
-            receivingBankIdentifierCode: TPAY_BIC,
-            recipientAccountNumber: ''+item.AccountNumber,
-            recipientAccountName: item.AccountName ?? '-',
-            senderAccountNumber: ''+bd.accountNumber,
-            currency: item.Currency,
-            amount: amount,
-            purpose: item.Purpose,
-            status: -1,
-            remarks: message,
-            dateTimeCreated: new Date()
-          });
-        }
-        return {
-          message,
-          amount,
-          fee
-        };
-      })
-    );
+          const { done, message, amount, fee } = await this.processSingleWalletFundTransfer(num, item, bd, sender, transactionCode, header_id);
+          if (!done) {
+            this.logger.debug(
+              { item },
+              `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            // save a failed entry in the BulkDisbursementItems table
+            await this.dataSource.getRepository(BulkDisbursementItems).insert({
+              transactionReferenceNumber: '-',
+              bulkDisbursementId: bd.id,
+              receivingBankIdentifierCode: TPAY_BIC,
+              recipientAccountNumber: ''+item.AccountNumber,
+              recipientAccountName: item.AccountName ?? '-',
+              senderAccountNumber: ''+bd.accountNumber,
+              currency: item.Currency,
+              amount: amount,
+              purpose: item.Purpose,
+              status: -1,
+              remarks: message,
+              dateTimeCreated: new Date()
+            });
+          }
+          return {
+            message,
+            amount,
+            fee
+          };
+        })
+      );
+    }
 
     const summary = responses.reduce(
       (acc, res) => {
@@ -787,45 +791,48 @@ export class TransactionService {
       header_id = result.raw[0].ID;
     });
 
-    const responses = await Promise.all(
-      file['InterbankTransfers'].map(async (item, index) => {
-        let num = index + 1;
-        //console.log(`Index: ${num}, AccountNumber: ${item.AccountNumber}, Currency: ${item.Currency}, Amount: ${item.Amount}, Purpose: ${item.Purpose}`);
-        this.logger.debug(
-          { item },
-          `Wallet bulk disbursement processing of row #${num}.`,
-          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-        );
-        const { done, message, amount, fee } = await this.processSingleInterbankFundTransfer(num, item, bd, sender, transactionCode, header_id);
-        if (!done) {
-          //console.log(`Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`);
+    let responses = [];
+    if (validations.length === 0) {
+      responses = await Promise.all(
+        file['InterbankTransfers'].map(async (item, index) => {
+          let num = index + 1;
+          //console.log(`Index: ${num}, AccountNumber: ${item.AccountNumber}, Currency: ${item.Currency}, Amount: ${item.Amount}, Purpose: ${item.Purpose}`);
           this.logger.debug(
             { item },
-            `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
+            `Wallet bulk disbursement processing of row #${num}.`,
             'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
           );
-          // save a failed entry in the BulkDisbursementItems table
-          await this.dataSource.getRepository(BulkDisbursementItems).insert({
-            bulkDisbursementId: bd.id,
-            receivingBankIdentifierCode: TPAY_BIC,
-            recipientAccountNumber: item.AccountNumber,
-            recipientAccountName: item.AccountName ?? '-',
-            senderAccountNumber: bd.accountNumber,
-            currency: item.Currency,
-            amount: parseFloat(item.Amount) * 100,
-            purpose: item.Purpose,
-            status: -1,
-            remarks: message,
-            dateTimeCreated: new Date()
-          });
-        }
-        return {
-          message,
-          amount,
-          fee
-        };
-      })
-    );
+          const { done, message, amount, fee } = await this.processSingleInterbankFundTransfer(num, item, bd, sender, transactionCode, header_id);
+          if (!done) {
+            //console.log(`Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`);
+            this.logger.debug(
+              { item },
+              `Wallet bulk disbursement processing of row #${num} encountered an error. See previous messages.`,
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            // save a failed entry in the BulkDisbursementItems table
+            await this.dataSource.getRepository(BulkDisbursementItems).insert({
+              bulkDisbursementId: bd.id,
+              receivingBankIdentifierCode: TPAY_BIC,
+              recipientAccountNumber: item.AccountNumber,
+              recipientAccountName: item.AccountName ?? '-',
+              senderAccountNumber: bd.accountNumber,
+              currency: item.Currency,
+              amount: parseFloat(item.Amount) * 100,
+              purpose: item.Purpose,
+              status: -1,
+              remarks: message,
+              dateTimeCreated: new Date()
+            });
+          }
+          return {
+            message,
+            amount,
+            fee
+          };
+        })
+      );
+    }
 
     const summary = responses.reduce(
       (acc, res) => {
@@ -1122,6 +1129,9 @@ export class TransactionService {
       };
 
     } catch (error) {
+      console.log('Queue Service - processSingleInterbankFundTransfer', {
+        row_number, row_item, bd_object, sender_account, transaction_code, header_id
+      }, error)
       this.logger.debug(
         { row_item },
         `Error encountered while processing fund transfer transaction on row # ${row_number}: ${recipient_account_number}. Error: ${error.message}`,
@@ -1377,14 +1387,14 @@ export class TransactionService {
 
       this.logger.debug(
         { row_item },
-        `Transaction processed succesfully on row # ${row_number}: ${recipient_account}.`,
+        `Transaction processed succesfully on row #${row_number}: ${recipient_account}.`,
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
       return {
         done: true,
         amount: creditAmount,
         fee: feeAmount,
-        message: `Processing of row # ${row_number}: ${recipient_account} successful.`
+        message: `Transaction processed succesfully on row #${row_number}: Credited to ${recipient_account}.`
       };
 
     } catch (error) {
@@ -1726,9 +1736,9 @@ export class TransactionService {
           'accountNumber': value['wallets']? value['wallets'].length > 0? value['wallets'][0]['accountNumber'] : '' : '',
           'accountStatus': value.user.isActive? 'ACTIVE': 'DEACTIVATED',
           'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
-          'kycStatus': kycStatus?.[String(value.kycStatus)] || value.kycStatus,
-          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('YYYY-MM-DD') : '',
-          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('YYYY-MM-DD') : ''
+          'kycStatus': value.kycStatus? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
+          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
+          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('LL') : ''
         }
     }))
 
