@@ -540,7 +540,12 @@ export class TransactionService {
 
     const file = await parseExcelFromURL(bd.fileUrl);
     let validations = [];
-    if (!file || file['WalletTransfers'].length == 0) {
+    if (
+      !file ||
+      !file['WalletTransfers'] || 
+      !Array.isArray(file['WalletTransfers']) ||
+      file['WalletTransfers'].length === 0
+    ) {
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
@@ -718,7 +723,12 @@ export class TransactionService {
     */
     const file = await parseExcelFromURL(bd.fileUrl);
     let validations = [];
-    if (!file || file['InterbankTransfers'].length == 0) {
+    if (
+      !file ||
+      !file['InterbankTransfers'] || 
+      !Array.isArray(file['InterbankTransfers']) ||
+      file['InterbankTransfers'].length === 0
+    ) {
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
