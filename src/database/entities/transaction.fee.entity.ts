@@ -13,14 +13,15 @@ import { Application } from "./application.entity";
 
 @Index("PK_TransactionFee", ["id"], { unique: true })
 @Entity("TransactionFee", { schema: "dbo" })
+
 export class TransactionFee {
   @PrimaryGeneratedColumn({ type: "bigint", name: "ID" })
   id: number;
 
-  @Column("int", { name: "Floor", nullable: true })
+  @Column("bigint", { name: "Floor", nullable: true })
   floor: number | null;
 
-  @Column("int", { name: "Ceiling", nullable: true })
+  @Column("bigint", { name: "Ceiling", nullable: true })
   ceiling: number | null;
 
   @Column("int", { name: "FeeAmount", nullable: true })
@@ -40,6 +41,9 @@ export class TransactionFee {
 
   @Column("int", { name: "VersionNumber", nullable: true })
   versionNumber: number | null;
+
+  @Column("bigint", { name: "MerchantShare", nullable: true })
+  merchantShare: number | null;
 
   @ManyToOne(
     () => TransactionCode,

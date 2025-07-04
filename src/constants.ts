@@ -36,3 +36,4 @@ export const QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS = 'QueryUnprocessedInstaPayWebh
 
 export const TEST_QUEUE = 'TestQueue';
 export const SEND_MEMBER_LIST = 'SEND_MEMBER_LIST';
+export const SEND_TRANSACTION_HISTORY_LIST = 'SEND_TRANSACTION_HISTORY_LIST';

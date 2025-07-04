@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Inject, Injectable } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Logger } from "nestjs-pino";
 import { BulkDisbursement } from "src/database/entities/bulk.disbursement.entity";
@@ -30,6 +30,7 @@ import { HttpStatusCode } from "axios";
 import { ExcelService } from "./excel.service";
 import { Person } from "src/database/entities/person.entity";
 import { MailService } from "src/mailer/mail.service";
+import { PersonContact } from "src/database/entities/person.contact.entity";
 const promiseLimit = require('promise-limit');
 
 @Injectable()
@@ -1707,6 +1708,222 @@ export class TransactionService {
       throw new Error('Error querying pending transactions.' + error.message);
     }
   }
+
+  async sendTransactionList(params) {
+    
+    let  {
+      userId,
+      walletId,
+      personId,
+      userLevel,
+      applicationId,
+      fromDate,
+      toDate,
+      type,
+      email
+    } = params; 
+  
+    if (!walletId) {
+      throw new RpcException({
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: 4000,
+        message: 'Wallet entity not found based on specified criteria.',
+        data: { params },
+      });
+    }
+ 
+    let transactionCodeIds = null;
+    if (transactionCodeIds) {
+      transactionCodeIds = transactionCodeIds.split(",").map(n => parseInt(n));
+    }
+
+    const qb = this.dataSource
+      .getRepository(TransactionDetails)
+      .createQueryBuilder('transactionDetails')
+      .select([
+        'transactionDetails.id',
+        'transactionDetails.transactionReferenceNumber',
+        'transactionDetails.integratorReferenceNumber',
+        'transactionDetails.aggregatorReferenceNumber',
+        'transactionDetails.transactionAmount',
+        'transactionDetails.transactionFee',
+        'transactionDetails.status',
+        'transactionDetails.dateTimeCreated',
+        'transactionDetails.dateTimeStatusUpdated',
+        'transactionDetails.remarks',
+        'transactionDetails.description',
+
+      ])
+      .innerJoin('transactionDetails.batchReference', 'batchReference')
+      .addSelect([
+        'batchReference.id',
+        'batchReference.batchReferenceNumber',
+        'batchReference.tenderId',
+        'batchReference.applicationId',
+        'batchReference.transactionCodeId',
+      ])
+      .innerJoin('batchReference.transactionCode', 'transactionCode')
+      .addSelect(['transactionCode.transactionCode', 'transactionCode.name', 'transactionCode.alias'])
+      .innerJoin('batchReference.application', 'application')
+      .addSelect(['application.name'])
+      .leftJoin('transactionDetails.aggregator', 'aggregator')
+      .addSelect(['aggregator.id', 'aggregator.code', 'aggregator.name'])
+      .leftJoin('transactionDetails.ledgers', 'ledgers')
+      .addSelect([
+        'ledgers.id',
+        'ledgers.amount',
+        'ledgers.creditDebit',
+        'ledgers.walletId',
+      ])
+      .leftJoin('transactionDetails.creditToWallet', 'creditToWallet')
+      .addSelect([
+        'creditToWallet.id',
+        'creditToWallet.walletCode',
+        'creditToWallet.accountNumber',
+      ])
+      .leftJoin('transactionDetails.debitFromWallet', 'debitFromWallet')
+      .addSelect([
+        'debitFromWallet.id',
+        'debitFromWallet.walletCode',
+        'debitFromWallet.accountNumber',
+      ])
+      .leftJoin('transactionDetails.instapay', 'instapay')
+      .addSelect([
+        'instapay.senderAccountName',
+        'instapay.senderAccountNumber',
+      ]).where(
+        new Brackets(qb => {
+          qb.where("creditToWallet.id = :walletId", { walletId: walletId })
+            .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
+        })
+      )
+    // .andWhere("batchReference.applicationId IN (:...ids2)", { ids2: applicationIds });
+
+    if (transactionCodeIds) {
+      qb.andWhere("batchReference.transactionCodeId IN (:...transactionCodeIds)", { transactionCodeIds });
+    }
+
+    if (status) {
+      qb.andWhere('transactionDetails.status = :status', { status: status });
+    }
+    if (fromDate && toDate) {
+      qb.andWhere("transactionDetails.dateTimeCreated BETWEEN :fromDate AND :toDate", {
+        fromDate: fromDate,
+        toDate: toDate,
+      });
+    } 
+
+    if (type) {
+      switch (type) {
+        case 'cr': {
+          qb.andWhere('transactionDetails.creditToWalletId = :walletId', { walletId: walletId });
+          break;
+        }
+        case 'dr': {
+          qb.andWhere('transactionDetails.debitFromWalletId = :walletId', { walletId: walletId });
+          break;
+        }
+        case 'crdr': {
+          qb.andWhere(
+            new Brackets((qb) => {
+              qb.where('transactionDetails.creditToWalletId = :walletId', { walletId: walletId })
+                .orWhere('transactionDetails.debitFromWalletId = :walletId', { walletId: walletId })
+            })
+          );
+          break;
+        }
+      }
+    } else {
+      qb.andWhere(
+        new Brackets(qb => {
+          qb.where("creditToWallet.id = :walletId", { walletId: walletId })
+            .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
+        })
+      );
+    }
+
+    qb.orderBy("transactionDetails.dateTimeCreated", "DESC")
+      .addOrderBy("transactionDetails.id", "DESC")
+ 
+    const result = await qb.getManyAndCount();   
+    const transactionList = result[0];
+
+    const personDetails = await this.dataSource.getRepository(PersonContact)
+      .createQueryBuilder("pc")
+      .select(["pc.value as value", "pc.contactOptionId as contactOptionId", "wallet.accountNumber as accountNumber"])
+      .innerJoin('Wallet', 'wallet', 'wallet.PersonID = pc.personId')
+      .where("wallet.id = :walletId", { walletId: walletId })
+      .andWhere("pc.contactOptionId IN (:...contactOptionIds)", { contactOptionIds: [2] })
+      .orderBy("pc.ID", "ASC")
+      .getRawOne();  
+  
+    const statusText = {
+      '-1': 'Failed',
+      '-2': 'Failed',
+      '1': 'Success',
+      '0': 'Pending',
+      '2': 'Reversal'
+    } 
+
+    const buffer = await this.excelService.generateExcel([
+      { header: 'Email', key: 'email' },
+      { header: 'Account Number', key: 'accountNumber' },
+      { header: 'Creditor Account', key: 'creditorAccount' },
+      { header: 'Transaction Code', key: 'transactionCode' },
+      { header: 'Transaction Name', key: 'transactionName' },
+      { header: 'Transaction Reference Number', key: 'transactionReferenceNumber' },  
+      { header: 'Status', key: 'status' }, 
+      { header: 'Date', key: 'dateTimeCreated' },
+      { header: 'Transaction Type', key: 'transactionType'},
+      { header: 'Transaction Amount', key: 'transactionAmount' },
+      { header: 'Transaction Fee', key: 'transactionFee' }, 
+    ], transactionList.map((value) => {
+     
+      let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
+      return {
+        'email': personDetails?.email, 
+        'accountNumber': personDetails?.accountNumber, 
+        'transactionCode': value.batchReference?.transactionCode?.transactionCode, 
+        'transactionName': value.batchReference?.transactionCode?.alias, 
+        'transactionReferenceNumber': value.transactionReferenceNumber, 
+        'status':  statusText?.[value.status.toString()] || value.status,
+        'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'), 
+        'transactionType': isCredit?'Credit':'Debit',
+        'transactionAmount': (numberFormat((value.transactionAmount - value.transactionFee)/100)),
+        'transactionFee': numberFormat(value.transactionFee/100), 
+      }
+    }))
+
+    const application = await this.dataSource.getRepository(Application).findOneBy({
+      id: applicationId,
+    });
+    
+    const base64Excel = buffer.toString('base64');
+    this.mailService.sendEmailAttachment({
+      emailTo: email,
+      subject: `${application.name} - Transaction History List`,
+      applicationId: applicationId,
+      content: `
+      <p>Hi,</p>
+
+      <p>We've attached the transaction history list you requested. Please review the file at your convenience.</p>
+
+      <p>If you have any questions or need further assistance, feel free to reach out.</p>
+
+      <p>Best regards,<br/>
+      Traxion Tech</p>
+      `,
+      attachments: [
+        {
+          content: base64Excel,
+          filename: 'transaction_history.xlsx',
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          disposition: 'attachment',
+        }
+      ]
+    }); 
+  }
+
 
   async sendMemberList(params) { 
 
