@@ -25,6 +25,9 @@ export class TransactionCode {
   @Column("varchar", { name: "TransactionCode", nullable: true, length: 50 })
   transactionCode: string | null;
 
+  @Column("varchar", { name: "Alias", nullable: true, length: 100 })
+  alias: string | null;
+  
   @Column("varchar", { name: "Name", nullable: true, length: 150 })
   name: string | null;
 
