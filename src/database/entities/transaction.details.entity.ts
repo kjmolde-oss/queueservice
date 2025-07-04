@@ -44,10 +44,10 @@ export class TransactionDetails {
   })
   aggregatorReferenceNumber: string | null;
 
-  @Column("int", { name: "TransactionAmount", nullable: true })
+  @Column("bigint", { name: "TransactionAmount", nullable: true })
   transactionAmount: number | null;
 
-  @Column("int", { name: "TransactionFee", nullable: true })
+  @Column("bigint", { name: "TransactionFee", nullable: true })
   transactionFee: number | null;
 
   @Column("text", { name: "OtherDetails", nullable: true })

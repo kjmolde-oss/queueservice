@@ -16,7 +16,7 @@ export class Ledger {
   @PrimaryGeneratedColumn({ type: "bigint", name: "ID" })
   id: number;
 
-  @Column("int", { name: "Amount", nullable: true })
+  @Column("bigint", { name: "Amount", nullable: true })
   amount: number | null;
 
   @Column("varchar", { name: "CreditDebit", length: 2, nullable: true })
