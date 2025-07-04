@@ -15,6 +15,7 @@ import {
   RUN_DAILY_ACCOUNTING_CHECKS,
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   SEND_MEMBER_LIST, 
+  SEND_TRANSACTION_HISTORY_LIST, 
   TASK_QUEUE, 
   TEST_QUEUE, 
   TRIGGER_INSTAPAY_WEBHOOK
@@ -427,6 +428,27 @@ export class TaskProcessor {
         job,
         "Something went wrong with processing of Member List: " + error.message,
         'Queue Service - Member List'
+      );
+    }
+    return true;
+  }
+
+  @Process(SEND_TRANSACTION_HISTORY_LIST)
+  public async sendTransactionList(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of Sending Transaction History List',
+      'Queue Service - Transaction History List'
+    );
+    try {
+      return this.transactionService.sendTransactionList(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of Transaction History List: " + error.message,
+        'Queue Service - Transaction History List'
       );
     }
     return true;
