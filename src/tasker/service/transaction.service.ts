@@ -1714,7 +1714,7 @@ export class TransactionService {
       userId,
       walletId,
       personId,
-      userLevel,
+      status,
       applicationId,
       fromDate,
       toDate,
@@ -1866,7 +1866,7 @@ export class TransactionService {
 
     const buffer = await this.excelService.generateExcel([
       { header: 'Email', key: 'email' },
-      { header: 'Account Number', key: 'accountNumber' },
+      { header: 'Debitor Account', key: 'debitorAccount' },
       { header: 'Creditor Account', key: 'creditorAccount' },
       { header: 'Transaction Code', key: 'transactionCode' },
       { header: 'Transaction Name', key: 'transactionName' },
@@ -1881,7 +1881,8 @@ export class TransactionService {
       let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
       return {
         'email': personDetails?.email, 
-        'accountNumber': personDetails?.accountNumber, 
+        'debitorAccount': value?.debitFromWallet?.accountNumber || '', 
+        'creditorAccount': value?.creditToWallet?.accountNumber || '',
         'transactionCode': value.batchReference?.transactionCode?.transactionCode, 
         'transactionName': value.batchReference?.transactionCode?.alias, 
         'transactionReferenceNumber': value.transactionReferenceNumber, 
