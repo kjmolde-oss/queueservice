@@ -199,20 +199,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       amount
     } = params;
 
-    const transactionFeeRepository = dataSource.getRepository(TransactionFee);
-    // let amount = Math.round(params.amount);
-    let result_object = {
-      amount: amount,
-      feeAmount: 0,
-      totalAmount: amount,
-      merchantShare: 0
-    };
-
-    if (amount <= 0) {
-      throw new Error('Invalid amount detected, fee is unassignable to zero amount.');
-    }
-
     let selections = [
+      'tf.id as id',
       'tf.floor as floor',
       'tf.ceiling as ceiling',
       'tf.feeAmount as feeAmount',
@@ -221,46 +209,61 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       'tf.feeProcessType as feeProcessType',
       'tf.splitFeeToTraxionPay as splitFeeToTraxionPay',
       'tf.merchantShare as merchantShare',
+      'tf.merchantId as merchantId',
     ];
 
-    let qb = transactionFeeRepository.createQueryBuilder('tf')
-      .innerJoin('tf.transactionCode', 'tc')
-      .select(selections)
-      .where('tf.institutionId = :institutionId', { institutionId: institutionId });
-
-      if (transactionCodeId) {
-        qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId });
-      } else {
-        qb.where('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
-      } 
-      
-      qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
-
-    if (merchantId && applicationId) {
-      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId })
-        .andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
-    } else if (applicationId) {
-      qb.andWhere('tf.applicationId = :applicationId', { applicationId: applicationId });
-    } else if (merchantId) {
-      qb.andWhere('tf.merchantId = :merchantId', { merchantId: merchantId });
-    }
-
-    let query = await qb.getRawOne();
-
-    if (!query) {
-      qb = transactionFeeRepository.createQueryBuilder('tf')
-        .innerJoin('tf.transactionCode', 'tc')
+    const lookupOptions = [
+      {
+        transactionCodeId: transactionCodeId,
+        transactionCode: transactionCode,
+        institutionId: institutionId,
+        applicationId: applicationId || null,
+        merchantId: merchantId || null,
+      },
+      {
+        transactionCodeId: transactionCodeId,
+        transactionCode: transactionCode,
+        institutionId: institutionId,
+        applicationId: applicationId || null,
+      },
+      {
+        transactionCodeId: transactionCodeId,
+        transactionCode: transactionCode,
+        institutionId: institutionId,
+      },
+    ];
+    
+    let query: TransactionFee | null = null;
+    
+    for (const options of lookupOptions) {
+      const qb = dataSource.getRepository(TransactionFee).createQueryBuilder('tf') 
         .select(selections)
-        .where('tf.institutionId = :institutionId', { institutionId: institutionId });
-
-        if (transactionCodeId) {
-          qb.where('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: transactionCodeId });
+        .innerJoin('tf.transactionCode', 'tc') 
+        .where('tf.institutionId = :institutionId', { institutionId: options.institutionId });
+      
+        if (options.transactionCodeId) {
+          qb.andWhere('tf.transactionCodeId = :transactionCodeId', { transactionCodeId: options.transactionCodeId });
         } else {
-          qb.where('tc.transactionCode = :transactionCode', { transactionCode: transactionCode })
-        } 
+          qb.andWhere('tc.transactionCode = :transactionCode', { transactionCode: options.transactionCode })
+        }
 
-        qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount })
-      query = await qb.getRawOne();
+      if ('applicationId' in options) {
+        qb.andWhere('(:applicationId IS NULL OR tf.applicationId = :applicationId)', {
+          applicationId: options.applicationId,
+        });
+      } 
+
+      if ('merchantId' in options) {
+        qb.andWhere('(:merchantId IS NULL OR tf.merchantId = :merchantId)', {
+          merchantId: options.merchantId,
+        });
+      }
+    
+      qb.andWhere(':amount BETWEEN tf.floor AND tf.ceiling', { amount });
+    
+      query = await qb.getOne();
+    
+      if (query) break;
     }
 
     // console.log({ ...query, ...params }, 'Transaction fee details fetched.', 'Helper Function');
@@ -285,6 +288,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       default:
     }
 
+    let fee = feeValue;
+
     if (query.splitFeeToTraxionPay) {
       // if the fee is split to TraxionPay, we need to adjust the fee value with the merchant share
       if (query.merchantShare)
@@ -307,7 +312,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       amount:  Math.round(creditAmount),
       feeAmount: Math.round(feeValue),
       totalAmount: Math.round(totalAmount),
-      merchantShare: Math.round(merchantShare)
+      merchantShare: Math.round(merchantShare),
+      fee: Math.round(fee),
+      merchantId: query?.merchantId
     };
   }
 
