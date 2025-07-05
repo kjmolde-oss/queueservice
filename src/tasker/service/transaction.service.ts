@@ -1304,11 +1304,12 @@ export class TransactionService {
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
         );
         await runner.rollbackTransaction();
+        const available = await numberFormat(availableBalance / 100)
         return {
           done: false,
           amount: 0,
           fee: 0,
-          message: `Sender account does not have enough balance to proceed with the transaction on row # ${row_number}: ${recipient_account}. Available Balance: ${availableBalance}`
+          message: `Sender account does not have enough balance to proceed with the transaction on row # ${row_number}: ${recipient_account}. Available Balance: ${available}`
         };
       }
 
