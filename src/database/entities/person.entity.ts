@@ -148,9 +148,6 @@ export class Person {
   @OneToMany(() => Wallet, (wallet) => wallet.person)
   wallets: Wallet[];
 
-  @OneToOne(() => Wallet, (wallet) => wallet.person)
-  wallet: Wallet;
-
   @OneToMany(() => PersonMetadata, (personMetadata) => personMetadata.person)
   personMetadatas: PersonMetadata[];
 

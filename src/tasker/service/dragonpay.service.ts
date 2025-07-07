@@ -224,21 +224,21 @@ export class DragonPayService {
           where: { id: fee.merchantId },
           relations: {
             person: {
-              wallet: true,
+              wallets: true,
             },
           },
         });
         
-        if(merchant?.person?.wallet){
+        if(merchant?.person?.wallets){
         await this.creditToWalletWithLedgerEntry(
           runner.manager,
           transaction.id,
-          merchant.person.wallet,
+          merchant.person.wallets[0],
           fee.merchantShare,
         );
         }
       }
-      
+
       // create ledger entries from breakdown of fees
       let fees = await feesBreakdownRepository.findBy({
         transactionId: transaction.id
