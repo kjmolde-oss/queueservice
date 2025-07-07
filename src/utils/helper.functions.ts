@@ -213,6 +213,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     }
 
     let selections = [
+      'tf.id as id',
       'tf.floor as floor',
       'tf.ceiling as ceiling',
       'tf.feeAmount as feeAmount',
@@ -221,6 +222,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       'tf.feeProcessType as feeProcessType',
       'tf.splitFeeToTraxionPay as splitFeeToTraxionPay',
       'tf.merchantShare as merchantShare',
+      'tf.merchantId as merchantId',
     ];
 
     const lookupOptions = [
@@ -259,7 +261,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       }
 
       if ('applicationId' in options && options?.applicationId) {
-        qb.andWhere('(:applicationId IS NULL OR tf.applicationId = :applicationId)', {
+        qb.andWhere('(tf.applicationId = :applicationId)', {
           applicationId: options.applicationId,
         });
       } 
@@ -267,7 +269,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
 
       if ('merchantId' in options && options?.merchantId) {
-        qb.andWhere('(:merchantId IS NULL OR tf.merchantId = :merchantId)', {
+        qb.andWhere('(tf.merchantId = :merchantId)', {
           merchantId: options.merchantId,
         });
       }
@@ -301,6 +303,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       default:
     }
 
+    let fee = feeValue;
+
     if (query.splitFeeToTraxionPay) {
       // if the fee is split to TraxionPay, we need to adjust the fee value with the merchant share
       if (query.merchantShare)
@@ -323,7 +327,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       amount:  Math.round(creditAmount),
       feeAmount: Math.round(feeValue),
       totalAmount: Math.round(totalAmount),
-      merchantShare: Math.round(merchantShare)
+      merchantShare: Math.round(merchantShare),
+      fee: Math.round(fee),
+      merchantId: query?.merchantId
     };
   }
 
