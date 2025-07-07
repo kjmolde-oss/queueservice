@@ -2042,7 +2042,7 @@ export class TransactionService {
           'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
           'kycStatus': value.kycStatus? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
           'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
-          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('LL') : ''
+          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('LLL') : ''
         }
     }))
 
