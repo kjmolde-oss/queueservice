@@ -1952,7 +1952,7 @@ export class TransactionService {
       { header: 'Transaction Type', key: 'transactionType'},
       { header: 'Transaction Amount', key: 'transactionAmount' },
       { header: 'Transaction Fee', key: 'transactionFee' }, 
-    ], transactionList.map((value) => {
+    ], transactionList.map(async (value) => {
      
       let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
       return {
@@ -1965,8 +1965,8 @@ export class TransactionService {
         'status':  statusText?.[value.status.toString()] || value.status,
         'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'), 
         'transactionType': isCredit?'Credit':'Debit',
-        'transactionAmount': (numberFormat((value.transactionAmount - value.transactionFee)/100)),
-        'transactionFee': numberFormat(value.transactionFee/100), 
+        'transactionAmount': (await numberFormat((value.transactionAmount - value.transactionFee)/100)),
+        'transactionFee': await numberFormat(value.transactionFee/100), 
       }
     }))
 
