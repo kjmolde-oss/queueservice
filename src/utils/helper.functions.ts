@@ -139,9 +139,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
         qb.where('w.accountNumber = :accountNumber', { accountNumber: account });
       } else {
         qb.where('pc.value = :value', { value: account })
-          .andWhere('pc.isActive = :isActive', { isActive: true })
           .andWhere('pc.isPrimary = :isPrimary', { isPrimary: true });
       }
+      qb.andWhere('pc.isActive = :isActive', { isActive: true });
 
       qb.select([
         'u.id as userId',
