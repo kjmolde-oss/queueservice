@@ -25,6 +25,7 @@ import { UserConfig } from "src/database/entities/user.config.entity";
 import * as qs from "qs";
 import { HttpStatusCode } from "axios";
 import { Merchant } from "src/database/entities/merchant.entity";
+import { RunningBalance } from "src/database/entities/running.balance.entity";
 
 @Injectable()
 export class UnionbankService {
@@ -244,22 +245,21 @@ export class UnionbankService {
       "Crediting to wallet: " + creditToWallet.accountNumber,
       "Unionbank Service"
     );
-    await manager.createQueryBuilder()
+    const result = await manager.createQueryBuilder()
       .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" + :amount`
-      })
+      .set({ currentBalance: () => `"currentBalance" + :amount` })
       .where("id = :id", { id: creditToWallet.id, amount: Math.round(totalCredit) })
+      .returning(["currentBalance"])
       .execute();
-    /*
-    await manager
-      .getRepository(Wallet)
-      .increment(
-        { id: creditToWallet.id },
-        "currentBalance",
-        Math.round(totalCredit)
-      );
-    */
+
+    // create a running balance entry
+    await this.dataSource.getRepository(RunningBalance).insert({            
+      transactionId: transactionDetailsId,
+      walletId: creditToWallet.id,
+      amount: Math.round(totalCredit),
+      ending: result.raw[0].CurrentBalance,
+    });
+    
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -305,11 +305,10 @@ export class UnionbankService {
     // use atomic updates
     const result = await manager.createQueryBuilder()
       .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" - :amount`
-      })
+      .set({ currentBalance: () => `"currentBalance" - :amount` })
       .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
       .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
+      .returning(["currentBalance"])
       .execute();
 
     if (result.affected === 0) {
@@ -320,15 +319,15 @@ export class UnionbankService {
         message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
       });
     }
-    /*
-    await manager
-      .getRepository(Wallet)
-      .decrement(
-        { id: debitFromWallet.id },
-        "currentBalance",
-        Math.round(total_debit)
-      );
-    */
+
+    // create a running balance entry
+    await this.dataSource.getRepository(RunningBalance).insert({           
+      transactionId: transactionDetailsId,
+      walletId: debitFromWallet.id,
+      amount: Math.round(total_debit),
+      ending: result.raw[0].CurrentBalance,
+    });
+
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,

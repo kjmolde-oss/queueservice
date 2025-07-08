@@ -18,7 +18,8 @@ import {
   SEND_TRANSACTION_HISTORY_LIST,
   TASK_QUEUE,
   TEST_QUEUE,
-  TRIGGER_INSTAPAY_WEBHOOK
+  TRIGGER_INSTAPAY_WEBHOOK,
+  WALLET_BALANCE_UPDATED
 } from "../constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Logger } from "nestjs-pino";
@@ -33,6 +34,21 @@ export class TaskService {
     private readonly logger: Logger,
     private readonly dataSource: DataSource
   ) { }
+
+  public async triggerWalletBalanceUpdated(params): Promise<string> {
+    this.logger.debug(
+      { ...params },
+      'Triggering Wallet Balance Updated pushed to Queue.',
+      'Queue Service - Wallet Updated'
+    );
+    const job = await this.taskQueue.add(WALLET_BALANCE_UPDATED, params, {
+      priority: 1,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
+    return '' + job.id || '';
+  }
 
   public async processGCashNotification(params): Promise<string> {
     this.logger.debug(

@@ -31,6 +31,7 @@ import { ExcelService } from "./excel.service";
 import { Person } from "src/database/entities/person.entity";
 import { MailService } from "src/mailer/mail.service";
 import { PersonContact } from "src/database/entities/person.contact.entity";
+import { RunningBalance } from "src/database/entities/running.balance.entity";
 const promiseLimit = require('promise-limit');
 
 @Injectable()
@@ -509,6 +510,36 @@ export class TransactionService {
     );
   }
 
+  async updateRunningBalance(params) {
+    this.logger.debug(
+      { params },
+      'Update running balance of a wallet.',
+      'Queue Service - Transaction Service'
+    );
+    try {
+    await this.dataSource.getRepository(RunningBalance)
+      .insert(
+        {
+          transactionId: params.transactionDetailsId,
+          walletId: params.walletId,
+          amount: params.amount,
+          ending: params.currentBalance
+        }
+      );
+    } catch (error) {
+      this.logger.error(
+        { error, params },
+        'Error updating running balance.',
+        'Queue Service - Transaction Service'
+      );
+    }
+    this.logger.debug(
+      { params },
+      'Running balance updated.',
+      'Queue Service - Transaction Service'
+    );
+  }
+
   async processBulkDisbursement(params) {
     const request = await this.dataSource.getRepository(BulkDisbursement)
       .findOneBy({ id: params.id });
@@ -618,8 +649,10 @@ export class TransactionService {
     });
 
     let responses = [];
+    let setFail = true;
 
     if (validations.length === 0) {
+      setFail = false;
       responses = await Promise.all(
         file['WalletTransfers'].map(async (item, index) => {
           let num = index + 1;
@@ -683,7 +716,7 @@ export class TransactionService {
     this.dataSource.getRepository(BulkDisbursement).update(
       { id: bd.id },
       {
-        status: 1,
+        status: setFail ? -1 : 1,
         dateTimeProcessed: new Date(),
         totalAmount: summary.totalAmount,
         totalCount: summary.count,
@@ -1435,28 +1468,49 @@ export class TransactionService {
     creditToWallet: Wallet,
     creditAmount: number
   ) {
-    let currentBalance = Number(creditToWallet.currentBalance);
-    this.logger.debug(
-      { currentBalance, creditAmount },
-      'Crediting to wallet: ' + creditToWallet.accountNumber,
-      'Queue Service - Transaction Service (Bulk Disbursement)'
-    );
-    //console.log('Crediting to wallet: ' + creditToWallet.accountNumber);
-    await manager.createQueryBuilder()
-      .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" + :amount`
-      })
-      .where("id = :id", { id: creditToWallet.id, amount: Math.round(creditAmount) })
-      .execute();
-    // create a ledger entry
-    await manager.getRepository(Ledger).insert({
-      transactionId: transactionDetailsId,
-      walletId: creditToWallet.id,
-      amount: Math.round(creditAmount),
-      creditDebit: 'cr',
-      dateTimeCreated: new Date()
-    });
+    try {
+      let currentBalance = Number(creditToWallet.currentBalance);
+      this.logger.debug(
+        { currentBalance, creditAmount },
+        'Crediting to wallet: ' + creditToWallet.accountNumber,
+        'Queue Service - Transaction Service (Bulk Disbursement)'
+      );
+
+      const result = await manager.createQueryBuilder()
+        .update(Wallet)
+        .set({ currentBalance: () => `"currentBalance" + :amount` })
+        .where("id = :id", { id: creditToWallet.id, amount: Math.round(creditAmount) })
+        .returning(['currentBalance'])
+        .execute();
+
+      // create a running balance entry
+      await this.dataSource.getRepository(RunningBalance).insert({            
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,        
+        amount: Math.round(creditAmount),
+        ending: result.raw[0].CurrentBalance,
+      });
+
+      await manager.getRepository(Ledger).insert({
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(creditAmount),
+        creditDebit: 'cr',
+        dateTimeCreated: new Date()
+      });
+    } catch (error) {
+      this.logger.error(
+        { error, creditToWallet, transactionDetailsId, creditAmount },
+        'Error crediting to wallet: ' + creditToWallet.accountNumber,
+        'Queue Service - Transaction Service (Bulk Disbursement)'
+      );
+      throw new RpcException({
+        data: { error, creditToWallet, transactionDetailsId, creditAmount },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error crediting to wallet: ' + creditToWallet.accountNumber + '. Error: ' + error.message
+      });
+    }
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -1466,59 +1520,80 @@ export class TransactionService {
     debitAmount: number,
     totalTransactionFee: number = 0
   ) {
-    let currentBalance = Number(debitFromWallet.currentBalance);
-    let total_debit = Number(debitAmount);
-    if (totalTransactionFee) {
-      total_debit += Number(totalTransactionFee);
+    try {
+      let currentBalance = Number(debitFromWallet.currentBalance);
+      let total_debit = Number(debitAmount);
+      if (totalTransactionFee) {
+        total_debit += Number(totalTransactionFee);
+        if (currentBalance >= total_debit) {
+          this.logger.debug(
+            { currentBalance, total_debit },
+            'Debiting transaction fee from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
+            'TraxionPay Service'
+          );
+          // create a ledger entry
+          await manager.getRepository(Ledger).insert({
+            transactionId: transactionDetailsId,
+            walletId: debitFromWallet.id,
+            amount: Math.round(totalTransactionFee),
+            creditDebit: 'dr',
+            dateTimeCreated: new Date()
+          });
+        }
+      }
       if (currentBalance >= total_debit) {
         this.logger.debug(
           { currentBalance, total_debit },
-          'Debiting transaction fee from wallet (debitFromWllet): ' + debitFromWallet.accountNumber,
-          'TraxionPay Service'
+          'Debiting from wallet: ' + debitFromWallet.accountNumber,
+          'Queue Service - Transaction Service (Bulk Disbursement)'
         );
+        //console.log('Debiting from wallet: ' + debitFromWallet.accountNumber);
+        // use atomic updates
+        const result = await manager.createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+          .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
+          .returning(['currentBalance'])
+          .execute();
+
+        if (result.affected === 0) {
+          throw new RpcException({
+            data: { transactionId: transactionDetailsId },
+            statusCode: HttpStatusCode.NotModified,
+            code: 409090,
+            message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
+          });
+        }
+
+        // create a running balance entry
+        await this.dataSource.getRepository(RunningBalance).insert({            
+          transactionId: transactionDetailsId,
+          walletId: debitFromWallet.id,
+          amount: Math.round(total_debit),          
+          ending: result.raw[0].CurrentBalance,
+        });
+
         // create a ledger entry
         await manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: debitFromWallet.id,
-          amount: Math.round(totalTransactionFee),
+          amount: Math.round(debitAmount),
           creditDebit: 'dr',
           dateTimeCreated: new Date()
         });
       }
-    }
-    if (currentBalance >= total_debit) {
-      this.logger.debug(
-        { currentBalance, total_debit },
-        'Debiting from wallet: ' + debitFromWallet.accountNumber,
+    } catch (error) {
+      this.logger.error(
+        { error, debitFromWallet, transactionDetailsId },
+        'Error debiting from wallet: ' + debitFromWallet.accountNumber,
         'Queue Service - Transaction Service (Bulk Disbursement)'
       );
-      //console.log('Debiting from wallet: ' + debitFromWallet.accountNumber);
-      // use atomic updates
-      const result = await manager.createQueryBuilder()
-        .update(Wallet)
-        .set({
-          currentBalance: () => `"currentBalance" - :amount`
-        })
-        .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
-        .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
-        .execute();
-
-      if (result.affected === 0) {
-        throw new RpcException({
-          data: { transactionId: transactionDetailsId },
-          statusCode: HttpStatusCode.NotModified,
-          code: 409090,
-          message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
-        });
-      }
-
-      // create a ledger entry
-      await manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: debitFromWallet.id,
-        amount: Math.round(debitAmount),
-        creditDebit: 'dr',
-        dateTimeCreated: new Date()
+      throw new RpcException({
+        data: { error, debitFromWallet, transactionDetailsId },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error debiting from wallet: ' + debitFromWallet.accountNumber + '. Error: ' + error.message
       });
     }
   }

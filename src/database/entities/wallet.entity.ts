@@ -33,10 +33,10 @@ export class Wallet {
   @Column("varchar", { name: "AccountNumber", nullable: true, length: 150 })
   accountNumber: string | null;
 
-  @Column("int", { name: "CurrentBalance", nullable: true })
+  @Column("bigint", { name: "CurrentBalance", nullable: true })
   currentBalance: number | null;
 
-  @Column("int", { name: "AvailableBalance", nullable: true })
+  @Column("bigint", { name: "AvailableBalance", nullable: true })
   availableBalance: number | null;
 
   @Column("bit", { name: "IsSubWallet", nullable: true })

@@ -22,7 +22,7 @@ import { MailModule } from "src/mailer/module";
     BullModule.registerQueue({
       name: TASK_QUEUE,
       settings: {
-        lockDuration: 60000, // 60 seconds lock
+        lockDuration: 10000, // 60 seconds lock
       },
     },),
     ClientsModule.register([

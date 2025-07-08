@@ -18,7 +18,8 @@ import {
   SEND_TRANSACTION_HISTORY_LIST, 
   TASK_QUEUE, 
   TEST_QUEUE, 
-  TRIGGER_INSTAPAY_WEBHOOK
+  TRIGGER_INSTAPAY_WEBHOOK,
+  WALLET_BALANCE_UPDATED
 } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
@@ -65,6 +66,36 @@ export class TaskProcessor {
       `Failed job ${job.id} of type ${job.name}: ${error.message}`,
       'Queue Service'
     );
+  }
+
+  @Process({ name: WALLET_BALANCE_UPDATED, concurrency: 2 })
+  public async walletBalanceUpdated(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of request to update running balance of a wallet',
+      'Queue Service - Wallet'
+    );
+
+    // extracting transaction ID for log tracing
+    let transactionId = params['transactionDetailsId'];
+
+    try {
+      this.logger.debug(
+        { transactionId: transactionId, ...params },
+        'Processing of request to update running balance of a wallet',
+        'Queue Service - Wallet'
+      );
+      return this.transactionService.updateRunningBalance(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with GCash Notification Processing: " + error.message,
+        "Queue Service - GCash"
+      );
+    }
+    return true;
   }
 
   @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 2 })
