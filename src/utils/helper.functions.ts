@@ -130,8 +130,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     let qb = manager.getRepository(User)
       .createQueryBuilder('u')
       .innerJoin('u.person', 'p')
-      .leftJoin('p.personContacts', 'pc')
-      .leftJoin('p.wallets', 'w');
+      .innerJoin('p.personContacts', 'pc')
+      .innerJoin('p.wallets', 'w');
 
       if (account.length > 16) {
         qb.where('w.walletCode = :walletCode', { walletCode: account })
