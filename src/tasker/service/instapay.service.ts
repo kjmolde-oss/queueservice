@@ -832,10 +832,13 @@ export class InstapayService {
           batchReferenceId: true,
           debitFromWalletId: true,
           dateTimeCreated: true
-        }
+        },
+        relations: {
+          batchReference: true,
+        },
       });
 
-      applicationId = 1; // default to 1, but will be changed later if found
+      applicationId = transaction.batchReference.applicationId; // default to 1, but will be changed later if found
 
       if (transaction) {
         debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
@@ -867,6 +870,41 @@ export class InstapayService {
                 transaction.transactionFee
               );
             }
+
+            const transactionFee = await getTransactionFee(
+              this.dataSource.manager,
+              {
+                amount: amount,
+                institutionId: transaction.institutionId,
+                transactionCodeId: Number(transaction.batchReference.transactionCodeId),
+                transactionCode: null,
+                applicationId: transaction.batchReference.applicationId,
+                userId: transaction.batchReference.createdByUserId,
+                merchantId: null,
+              }
+            );
+            if(transactionFee){
+              // credit merchant share
+              if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+                const merchant = await runner.manager.getRepository(Merchant).findOne({
+                  where: { id: transactionFee?.['merchantId'] },
+                  relations: {
+                    person: {
+                      wallets: true,
+                    },
+                  },
+                });
+                if(merchant?.person?.wallets){
+                  await this.creditToWalletWithLedgerEntry(
+                    runner.manager,
+                    transaction.id,
+                    merchant.person.wallets[0],
+                    Number(transactionFee['merchantShare'])
+                  );
+                }
+              } 
+            }
+            
             account = await runner.manager.getRepository(User)
               .createQueryBuilder('u')
               .innerJoin('u.person', 'p')
