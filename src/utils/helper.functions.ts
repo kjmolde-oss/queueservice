@@ -94,6 +94,13 @@ export async function numberFormat(num: number, decimals: number = 2, decimalSep
   }).replace('.', decimalSeparator).replace(/,/g, thousandSeparator);
 }
 
+export function moneyFormatter(num: number, decimals: number = 2, currency: string = 'PHP') {
+  return num.toLocaleString('en-US', { 
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
 export async function dateFormat(date: Date): Promise<string> {
   return date.toLocaleString('en-US', {
       month: 'long',
@@ -261,7 +268,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       }
 
       if ('applicationId' in options && options?.applicationId) {
-        qb.andWhere('(tf.applicationId = :applicationId)', {
+        qb.andWhere('tf.applicationId = :applicationId', {
           applicationId: options.applicationId,
         });
       } 
@@ -269,7 +276,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
 
       if ('merchantId' in options && options?.merchantId) {
-        qb.andWhere('(tf.merchantId = :merchantId)', {
+        qb.andWhere('tf.merchantId = :merchantId', {
           merchantId: options.merchantId,
         });
       }

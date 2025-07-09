@@ -2,8 +2,11 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
+import { TransactionDetails } from "./transaction.details.entity";
 
 @Index("PK_RunningBalance", ["id"], { unique: true })
 @Entity("RunningBalance", { schema: "dbo" })
@@ -25,4 +28,11 @@ export class RunningBalance {
 
   @Column("bigint", { name: "Ending", nullable: true })
   ending: number | null;
+
+  @ManyToOne(
+    () => TransactionDetails,
+    (transactionDetails) => transactionDetails.transactionDetailBillsPayments
+  )
+  @JoinColumn([{ name: "TransactionID", referencedColumnName: "id" }])
+  transactionDetails: TransactionDetails;
 }

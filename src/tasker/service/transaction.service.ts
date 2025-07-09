@@ -9,7 +9,7 @@ import { TransactionDetails } from "src/database/entities/transaction.details.en
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
-import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
+import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
@@ -1850,6 +1850,14 @@ export class TransactionService {
         'ledgers.creditDebit',
         'ledgers.walletId',
       ])
+      .leftJoin('transactionDetails.runningBalance', 'runningBalance')
+      .addSelect([
+        'runningBalance.id',
+        'runningBalance.walletId',
+        'runningBalance.beginning',
+        'runningBalance.amount',
+        'runningBalance.ending',
+      ])
       .leftJoin('transactionDetails.creditToWallet', 'creditToWallet')
       .addSelect([
         'creditToWallet.id',
@@ -1871,8 +1879,7 @@ export class TransactionService {
           qb.where("creditToWallet.id = :walletId", { walletId: walletId })
             .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
         })
-      )
-    // .andWhere("batchReference.applicationId IN (:...ids2)", { ids2: applicationIds });
+      ) 
 
     if (transactionCodeIds) {
       qb.andWhere("batchReference.transactionCodeId IN (:...transactionCodeIds)", { transactionCodeIds });
@@ -1952,9 +1959,13 @@ export class TransactionService {
       { header: 'Transaction Type', key: 'transactionType'},
       { header: 'Transaction Amount', key: 'transactionAmount' },
       { header: 'Transaction Fee', key: 'transactionFee' }, 
+      { header: 'Running Balance', key: 'runningBalance' }, 
     ], transactionList.map(async (value) => {
      
       let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
+      let runningBalance = Array.isArray(value?.runningBalance) && value?.runningBalance.find(balance =>
+        String(balance.walletId) == String(walletId)
+      )
       return {
         'email': personDetails?.email, 
         'debitorAccount': value?.debitFromWallet?.accountNumber || '', 
@@ -1965,11 +1976,12 @@ export class TransactionService {
         'status':  statusText?.[value.status.toString()] || value.status,
         'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'), 
         'transactionType': isCredit?'Credit':'Debit',
-        'transactionAmount': (await numberFormat((value.transactionAmount - value.transactionFee)/100)),
-        'transactionFee': await numberFormat(value.transactionFee/100), 
+        'transactionAmount': moneyFormatter((value.transactionAmount - value.transactionFee)/100),
+        'transactionFee': moneyFormatter((value.transactionFee)/100), 
+        'runningBalance':  runningBalance?.ending? moneyFormatter((runningBalance.ending)/100) : ''
       }
     }))
-
+     
     const application = await this.dataSource.getRepository(Application).findOneBy({
       id: applicationId,
     });
