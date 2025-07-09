@@ -9,7 +9,7 @@ import { TransactionDetails } from "src/database/entities/transaction.details.en
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
-import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES } from "src/utils/helper.functions";
+import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
@@ -1976,12 +1976,12 @@ export class TransactionService {
         'status':  statusText?.[value.status.toString()] || value.status,
         'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'), 
         'transactionType': isCredit?'Credit':'Debit',
-        'transactionAmount': ((value.transactionAmount - value.transactionFee)/100).toFixed(2),
-        'transactionFee': ((value.transactionFee)/100).toFixed(2), 
-        'runningBalance':  runningBalance?.ending? ((runningBalance.ending)/100).toFixed(2) : ''
+        'transactionAmount': moneyFormatter((value.transactionAmount - value.transactionFee)/100),
+        'transactionFee': moneyFormatter((value.transactionFee)/100), 
+        'runningBalance':  runningBalance?.ending? moneyFormatter((runningBalance.ending)/100) : ''
       }
     }))
-
+     
     const application = await this.dataSource.getRepository(Application).findOneBy({
       id: applicationId,
     });

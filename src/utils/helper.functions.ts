@@ -94,6 +94,13 @@ export async function numberFormat(num: number, decimals: number = 2, decimalSep
   }).replace('.', decimalSeparator).replace(/,/g, thousandSeparator);
 }
 
+export function moneyFormatter(num: number, decimals: number = 2, currency: string = 'PHP') {
+  return num.toLocaleString('en-US', { 
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
 export async function dateFormat(date: Date): Promise<string> {
   return date.toLocaleString('en-US', {
       month: 'long',
