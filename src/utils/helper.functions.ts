@@ -334,7 +334,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       totalAmount: Math.round(totalAmount),
       merchantShare: Math.round(merchantShare),
       fee: Math.round(fee),
-      merchantId: query.merchantId
+      merchantId: query?.merchantId
     };
   }
 
