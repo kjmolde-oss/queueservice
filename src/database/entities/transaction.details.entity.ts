@@ -16,6 +16,7 @@ import { Institution } from "./institution.entity";
 import { Aggregator } from "./aggregator.entity";
 import { InstaPayTransactionLogs } from "./instapay.transaction.logs.entity";
 import { BulkDisbursementItems } from "./bulk.disbursement.item.entity";
+import { RunningBalance } from "./running.balance.entity";
 
 @Index("PK_TransactionDetails", ["id"], { unique: true })
 @Entity("TransactionDetails", { schema: "dbo" })
@@ -132,4 +133,11 @@ export class TransactionDetails {
 
   @Column("bigint", { name: "DebitFromWalletID", nullable: true })
   debitFromWalletId: number | null;
+
+  @OneToMany(
+    () => RunningBalance,
+    (runningBalance) =>
+      runningBalance.transactionDetails
+  )
+  runningBalance: RunningBalance[];
 }
