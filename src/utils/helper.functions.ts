@@ -261,7 +261,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       }
 
       if ('applicationId' in options && options?.applicationId) {
-        qb.andWhere('(tf.applicationId = :applicationId)', {
+        qb.andWhere('tf.applicationId = :applicationId', {
           applicationId: options.applicationId,
         });
       } 
@@ -269,7 +269,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
 
       if ('merchantId' in options && options?.merchantId) {
-        qb.andWhere('(tf.merchantId = :merchantId)', {
+        qb.andWhere('tf.merchantId = :merchantId', {
           merchantId: options.merchantId,
         });
       }
