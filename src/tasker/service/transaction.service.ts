@@ -32,6 +32,9 @@ import { Person } from "src/database/entities/person.entity";
 import { MailService } from "src/mailer/mail.service";
 import { PersonContact } from "src/database/entities/person.contact.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
+import * as fs from 'fs';
+import * as path from 'path';
+
 const promiseLimit = require('promise-limit');
 
 @Injectable()
@@ -1960,7 +1963,7 @@ export class TransactionService {
       { header: 'Transaction Amount', key: 'transactionAmount' },
       { header: 'Transaction Fee', key: 'transactionFee' }, 
       { header: 'Running Balance', key: 'runningBalance' }, 
-    ], transactionList.map(async (value) => {
+    ], transactionList.map( (value) => {
      
       let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
       let runningBalance = Array.isArray(value?.runningBalance) && value?.runningBalance.find(balance =>
@@ -1986,6 +1989,16 @@ export class TransactionService {
       id: applicationId,
     });
     
+
+    // For testing the attachment file generate
+    /*
+      const downloadsDir = path.join(__dirname, '..', '..', 'downloads');
+      if (!fs.existsSync(downloadsDir)) {
+        fs.mkdirSync(downloadsDir);
+      }
+      console.log(downloadsDir)
+      fs.writeFileSync(path.join(downloadsDir, 'transaction_history.xlsx'), buffer);
+    */
     const base64Excel = buffer.toString('base64');
     this.mailService.sendEmailAttachment({
       emailTo: email,
