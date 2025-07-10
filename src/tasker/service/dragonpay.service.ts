@@ -234,7 +234,7 @@ export class DragonPayService {
           runner.manager,
           transaction.id,
           merchant.person.wallets[0],
-          fee.merchantShare,
+          fee.merchantShare
         );
         }
       }
