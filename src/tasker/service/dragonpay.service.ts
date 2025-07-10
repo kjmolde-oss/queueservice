@@ -402,125 +402,61 @@ export class DragonPayService {
       await runner.release();
     }
   }
-    async creditToWalletWithLedgerEntry(
-      manager: EntityManager,
-      transactionDetailsId: number,
-      creditToWallet: Wallet,
-      creditAmount: number,
-      totalTransactionFee: number = 0
-    ) {
+  
+  async creditToWalletWithLedgerEntry(
+    manager: EntityManager,
+    transactionDetailsId: number,
+    creditToWallet: Wallet,
+    creditAmount: number
+  ) {
+    try {
       let currentBalance = Number(creditToWallet.currentBalance);
-      let totalCredit = Number(creditAmount);
-      if (totalTransactionFee) {
-        totalCredit += Number(totalTransactionFee);
-        // create a ledger entry
-        await manager.getRepository(Ledger).insert({
-          transactionId: transactionDetailsId,
-          walletId: creditToWallet.id,
-          amount: Math.round(totalTransactionFee),
-          creditDebit: "cr",
-          dateTimeCreated: new Date(),
-        });
-      }
+      const credit_amount = Math.round(creditAmount);
       this.logger.debug(
-        { currentBalance, creditAmount },
-        "Crediting to wallet: " + creditToWallet.accountNumber,
-        "Dragon Pay Service"
+        { currentBalance, credit_amount },
+        'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
+        'TraxionPay Service'
       );
-      await manager.createQueryBuilder()
+      // use atomic updates
+      const updateResult = await manager
+        .createQueryBuilder()
         .update(Wallet)
-        .set({
-          currentBalance: () => `"currentBalance" + :amount`
-        })
-        .where("id = :id", { id: creditToWallet.id, amount: Math.round(totalCredit) })
+        .set({ currentBalance: () => `"currentBalance" + :amount` })
+        .where("id = :id", { id: creditToWallet.id, amount: Math.round(credit_amount) })
+        .returning(['currentBalance'])
         .execute();
-      /*
-      await manager
-        .getRepository(Wallet)
-        .increment(
-          { id: creditToWallet.id },
-          "currentBalance",
-          Math.round(totalCredit)
-        );
-      */
+
+      // create a running balance entry
+      await this.dataSource.getRepository(RunningBalance).insert({            
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(credit_amount),
+        ending: updateResult.raw[0].CurrentBalance,
+      });
+      
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
-        amount: Math.round(creditAmount),
-        creditDebit: "cr",
-        dateTimeCreated: new Date(),
+        amount: Math.round(credit_amount),
+        creditDebit: 'cr',
+        dateTimeCreated: new Date()
       });
-    }
-  
-    async debitFromWalletWithLedgerEntry(
-      manager: EntityManager,
-      transactionDetailsId: number,
-      debitFromWallet: Wallet,
-      debitAmount: number,
-      totalTransactionFee: number = 0
-    ) {
-      let currentBalance = Number(debitFromWallet.currentBalance);
-      let total_debit = Number(debitAmount);
-      if (totalTransactionFee) {
-        total_debit += Number(totalTransactionFee);
-        // create a ledger entry
-        await manager.getRepository(Ledger).insert({
-          transactionId: transactionDetailsId,
-          walletId: debitFromWallet.id,
-          amount: Math.round(totalTransactionFee),
-          creditDebit: "dr",
-          dateTimeCreated: new Date(),
-        });
-      }
-      if (currentBalance < total_debit) {
-        this.logger.debug(
-          { debitFromWallet },
-          "Account to be debited does not have enough balance to proceed with the transaction.",
-          "DragonPay Service"
-        );
-      }
-      this.logger.debug(
-        { currentBalance, total_debit },
-        "Debiting from wallet: " + debitFromWallet.accountNumber,
-        "DragonPay Service"
+    } catch (error) {
+      this.logger.error(
+        { transactionDetailsId, creditToWallet, creditAmount, error },
+        'Error crediting to wallet with ledger entry.',
+        'Queue Service - InstaPay Webhook'
       );
-      // use atomic updates
-      const result = await manager.createQueryBuilder()
-        .update(Wallet)
-        .set({
-          currentBalance: () => `"currentBalance" - :amount`
-        })
-        .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
-        .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
-        .execute();
-  
-      if (result.affected === 0) {
-        throw new RpcException({
-          data: { transactionId: transactionDetailsId },
-          statusCode: HttpStatusCode.NotModified,
-          code: 409090,
-          message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
-        });
-      }
-      /*
-      await manager
-        .getRepository(Wallet)
-        .decrement(
-          { id: debitFromWallet.id },
-          "currentBalance",
-          Math.round(total_debit)
-        );
-      */
-      // create a ledger entry
-      await manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: debitFromWallet.id,
-        amount: Math.round(debitAmount),
-        creditDebit: "dr",
-        dateTimeCreated: new Date(),
+      throw new RpcException({
+        data: { transactionDetailsId, creditToWallet, creditAmount, error },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error crediting to wallet with ledger entry. ' + error.message
       });
     }
+  }
+   
   async updateTransactionStatus(transactionId, params) {
     // simply update the transaction as failed
     this.logger.debug(
