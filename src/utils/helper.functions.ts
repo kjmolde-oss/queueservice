@@ -272,9 +272,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
           applicationId: options.applicationId,
         });
       } 
-      
-      qb.andWhere(":amount BETWEEN tf.floor AND tf.ceiling", { amount });
-
+       
       if ('merchantId' in options && options?.merchantId) {
         qb.andWhere('tf.merchantId = :merchantId', {
           merchantId: options.merchantId,
@@ -288,7 +286,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       if (query) break;
     }
 
-    // console.log({ ...query, ...params }, 'Transaction fee details fetched.', 'Helper Function');
+    console.log({ ...params }, 'Transaction fee details fetched.', 'Helper Function');
 
     if (!query) {
       throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
