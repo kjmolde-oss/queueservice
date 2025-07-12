@@ -22,6 +22,7 @@ import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.fu
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
+import { RunningBalance } from "src/database/entities/running.balance.entity";
 
 @Injectable()
 export class GCashService {
@@ -184,41 +185,35 @@ export class GCashService {
       );
 
       let transactionDate = new Date();
+      creditToWallet = await walletRepository.findOneByOrFail({ id: transaction.creditToWalletId });
 
-      if (transaction.creditToWalletId) {
-        creditToWallet = await walletRepository.findOneByOrFail({ id: transaction.creditToWalletId });
+      if (creditToWallet) {
         let credit_amount = (Number(transaction.transactionAmount) - Number(transaction.transactionFee))
+        creditAmount += credit_amount;
+
+        const updateResult = await runner.manager.createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" + :amount` })
+          .where("id = :id", { id: creditToWallet.id, amount: Math.round(creditAmount) })
+          .returning(['currentBalance'])
+          .execute();
+
+        // create a running balance entry
+        await this.dataSource.getRepository(RunningBalance).insert({            
+          transactionId: transaction.id,
+          walletId: creditToWallet.id,
+          amount: Math.round(creditAmount),
+          ending: updateResult.raw[0].CurrentBalance,
+        });
+
+        // crate a ledger entry
         await ledgerRepository.insert({
           transactionId: transaction.id,
-          walletId: transaction.creditToWalletId,
+          walletId: creditToWallet.id,
           amount: credit_amount,
           creditDebit: 'cr',
           dateTimeCreated: transactionDate
         });
-        creditAmount += credit_amount;
-      }
-
-      // update wallets with current balances
-      if (transaction.creditToWalletId) {
-        // use atomic update
-        await runner.manager.createQueryBuilder()
-          .update(Wallet)
-          .set({
-            currentBalance: () => `"currentBalance" + :amount`
-          })
-          .where("id = :id", { id: transaction.creditToWalletId, amount: Math.round(creditAmount) })
-          .execute();
-        /*
-        await walletRepository.increment(
-          { id: transaction.creditToWalletId },
-          "currentBalance", Math.round(creditAmount)
-        );
-        //let currentBalance = Number(creditToWallet?.currentBalance);
-        await walletRepository.update(
-          { id: transaction.creditToWalletId },
-          { currentBalance: (currentBalance + creditAmount) }
-        );
-        */
       }
 
       await runner.manager.getRepository(ServiceQueueTasks)

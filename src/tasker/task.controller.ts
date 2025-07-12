@@ -15,6 +15,17 @@ export class TaskController {
     private readonly logger: Logger
   ) {}
 
+  @MessagePattern({ cmd: 'wallet-balance-updated' })
+  async triggerWalletBalanceUpdated(params): Promise<string> {
+    console.log(params);
+    this.logger.debug(
+      params, 
+      'Received notice of updated wallet balance.', 
+      'Queue Service - Wallet Updated'
+    );
+    return await this.taskService.triggerWalletBalanceUpdated(params);
+  }
+
   @MessagePattern({ cmd: 'process-gcash-notification' })
   async processGCashNotification(params): Promise<string> {
     this.logger.debug(
@@ -211,6 +222,18 @@ export class TaskController {
       'Queue Service - Member List'
     );
     const jobId = await this.taskService.sendMemberList(params); 
+    return jobId;
+  }
+
+  @MessagePattern({ cmd: 'send-transaction-history' })
+  async sendTransactionList(params): Promise<string> {
+    console.log("================ sendTransactionList -- ",params)
+    this.logger.debug(
+      params, 
+      'Received request to process Transaction History List.', 
+      'Queue Service - Transaction History List'
+    );
+    const jobId = await this.taskService.sendTransactionList(params); 
     return jobId;
   }
 }

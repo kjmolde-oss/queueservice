@@ -33,6 +33,8 @@ export const TRIGGER_INSTAPAY_WEBHOOK = 'TriggerInstaPayWebhook';
 export const PROCESS_BULK_DISBURSEMENT = 'ProcessBulkDisbursement';
 export const QUERY_PENDING_UNIONBANK_TRANSACTIONS = 'QueryPendingUnionbankTransactions';
 export const QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS = 'QueryUnprocessedInstaPayWebhooks';
+export const WALLET_BALANCE_UPDATED = 'WalletBalanceUpdated';
 
 export const TEST_QUEUE = 'TestQueue';
 export const SEND_MEMBER_LIST = 'SEND_MEMBER_LIST';
+export const SEND_TRANSACTION_HISTORY_LIST = 'SEND_TRANSACTION_HISTORY_LIST';

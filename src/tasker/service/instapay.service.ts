@@ -22,6 +22,7 @@ import { Merchant } from "src/database/entities/merchant.entity";
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from "src/constants";
 import { HttpStatusCode } from "axios";
+import { RunningBalance } from "src/database/entities/running.balance.entity";
 
 @Injectable()
 export class InstapayService {
@@ -120,37 +121,6 @@ export class InstapayService {
       );
       throw new Error('InstaPay Webhook processing failed. ' + error.message);
     }
-    /*
-    try {
-      // save this transaction details received for audit
-      const result = await this.dataSource.getRepository(InstaPayTransactionLogs)
-        .insert({
-          transactionDetails: JSON.stringify(params),
-          thirdPartyReferenceNumber: params.referenceNumber,
-          senderAccountName: params.senderAccountName,
-          senderAccountNumber: params.senderAccountNumber,
-          datetimeRecorded: new Date()
-        })
-      instapayTransactionLogId = result.raw[0]?.ID;
-      // update the redis cache
-      if (params.accountNumber && params.referenceLabel) {
-        const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
-        this.redisClient.del(cacheKey);
-      }
-      if (params['isReceiving']) {
-        return await this.receiveCreditTransfer(params, instapayTransactionLogId);
-      } else {
-        return await this.checkTransaction(params, instapayTransactionLogId);
-      }
-    } catch (error) {
-      this.logger.error(
-        { params, error },
-        'Error processing InstaPay Webhook: ' + error.message,
-        'Queue Service - InstaPay Webhook'
-      );
-      throw new Error('InstaPay Webhook processing failed. ' + error.message);
-    }
-    */
   }
 
   async queryUnprocessedInstapayWebhooks(params) {
@@ -290,39 +260,52 @@ export class InstapayService {
     creditToWallet: Wallet,
     creditAmount: number
   ) {
-    let currentBalance = Number(creditToWallet.currentBalance);
-    const credit_amount = Math.round(creditAmount);
-    this.logger.debug(
-      { currentBalance, credit_amount },
-      'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
-      'TraxionPay Service'
-    );
-    // use atomic updates
-    await manager.createQueryBuilder()
-      .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" + :amount`
-      })
-      .where("id = :id", { id: creditToWallet.id, amount: Math.round(credit_amount) })
-      .execute();
-    /*
-    await manager.getRepository(Wallet).increment(
-      { id: creditToWallet.id },
-      "currentBalance", Math.round(credit_amount)
-    );
-    await manager.getRepository(Wallet).update(
-      { id: creditToWallet.id },
-      { currentBalance: (currentBalance + credit_amount) }
-    );
-    */
-    // create a ledger entry
-    await manager.getRepository(Ledger).insert({
-      transactionId: transactionDetailsId,
-      walletId: creditToWallet.id,
-      amount: Math.round(credit_amount),
-      creditDebit: 'cr',
-      dateTimeCreated: new Date()
-    });
+    try {
+      let currentBalance = Number(creditToWallet.currentBalance);
+      const credit_amount = Math.round(creditAmount);
+      this.logger.debug(
+        { currentBalance, credit_amount },
+        'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
+        'TraxionPay Service'
+      );
+      // use atomic updates
+      const updateResult = await manager
+        .createQueryBuilder()
+        .update(Wallet)
+        .set({ currentBalance: () => `"currentBalance" + :amount` })
+        .where("id = :id", { id: creditToWallet.id, amount: Math.round(credit_amount) })
+        .returning(['currentBalance'])
+        .execute();
+
+      // create a running balance entry
+      await this.dataSource.getRepository(RunningBalance).insert({            
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(credit_amount),
+        ending: updateResult.raw[0].CurrentBalance,
+      });
+      
+      // create a ledger entry
+      await manager.getRepository(Ledger).insert({
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(credit_amount),
+        creditDebit: 'cr',
+        dateTimeCreated: new Date()
+      });
+    } catch (error) {
+      this.logger.error(
+        { transactionDetailsId, creditToWallet, creditAmount, error },
+        'Error crediting to wallet with ledger entry.',
+        'Queue Service - InstaPay Webhook'
+      );
+      throw new RpcException({
+        data: { transactionDetailsId, creditToWallet, creditAmount, error },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error crediting to wallet with ledger entry. ' + error.message
+      });
+    }
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -332,67 +315,80 @@ export class InstapayService {
     debitAmount: number,
     totalTransactionFee?: number
   ) {
-    let currentBalance = Number(debitFromWallet.currentBalance);
-    let total_debit = Number(debitAmount);
-    if (totalTransactionFee) {
-      total_debit += Number(totalTransactionFee);
+    try {
+      let currentBalance = Number(debitFromWallet.currentBalance);
+      let total_debit = Number(debitAmount);
+      if (totalTransactionFee) {
+        total_debit += Number(totalTransactionFee);
+        if (currentBalance >= total_debit) {
+          this.logger.debug(
+            { currentBalance, total_debit },
+            'Debiting transaction fee from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
+            'TraxionPay Service'
+          );
+          // create a ledger entry
+          await manager.getRepository(Ledger).insert({
+            transactionId: transactionDetailsId,
+            walletId: debitFromWallet.id,
+            amount: Math.round(totalTransactionFee),
+            creditDebit: 'dr',
+            dateTimeCreated: new Date()
+          });
+        }
+      }
       if (currentBalance >= total_debit) {
         this.logger.debug(
           { currentBalance, total_debit },
-          'Debiting transaction fee from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
+          'Debiting debit amount from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
           'TraxionPay Service'
         );
+
+        // use atomic updates
+        const updateResult = await manager.createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
+          .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
+          .returning(['currentBalance'])
+          .execute();
+
+        if (updateResult.affected === 0) {
+          throw new RpcException({
+            data: { transactionId: transactionDetailsId },
+            statusCode: HttpStatusCode.NotModified,
+            code: 409090,
+            message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
+          });
+        }
+
+        // create a running balance entry
+        await this.dataSource.getRepository(RunningBalance).insert({            
+          transactionId: transactionDetailsId,
+          walletId: debitFromWallet.id,
+          amount: Math.round(total_debit),
+          ending: updateResult.raw[0].CurrentBalance,
+        });
+        
         // create a ledger entry
         await manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: debitFromWallet.id,
-          amount: Math.round(totalTransactionFee),
+          amount: Math.round(debitAmount),
           creditDebit: 'dr',
           dateTimeCreated: new Date()
         });
       }
-    }
-    if (currentBalance >= total_debit) {
-      this.logger.debug(
-        { currentBalance, total_debit },
-        'Debiting debit amount from wallet (debitFromWallet): ' + debitFromWallet.accountNumber,
-        'TraxionPay Service'
+    } catch (error) {
+      this.logger.error(
+        { transactionDetailsId, debitFromWallet, debitAmount, totalTransactionFee, error },
+        'Error debiting from wallet with ledger entry.',
+        'Queue Service - InstaPay Webhook'
       );
-      // use atomic updates
-      const result = await manager.createQueryBuilder()
-        .update(Wallet)
-        .set({
-          currentBalance: () => `"currentBalance" - :amount`
-        })
-        .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
-        .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
-        .execute();
-
-      if (result.affected === 0) {
-        throw new RpcException({
-          data: { transactionId: transactionDetailsId },
-          statusCode: HttpStatusCode.NotModified,
-          code: 409090,
-          message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
-        });
-      }
-      /*
-      await manager.getRepository(Wallet).decrement(
-        { id: debitFromWallet.id },
-        "currentBalance", Math.round(total_debit)
-      );
-      await manager.getRepository(Wallet).update(
-        { id: debitFromWallet.id },
-        { currentBalance: Number(currentBalance - total_debit) }
-      );
-      */
-      // create a ledger entry
-      await manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: debitFromWallet.id,
-        amount: Math.round(debitAmount),
-        creditDebit: 'dr',
-        dateTimeCreated: new Date()
+      throw new RpcException({
+        data: { transactionDetailsId, debitFromWallet, debitAmount, totalTransactionFee, error },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error debiting from wallet with ledger entry. ' + error.message
       });
     }
   }
@@ -836,10 +832,13 @@ export class InstapayService {
           batchReferenceId: true,
           debitFromWalletId: true,
           dateTimeCreated: true
-        }
+        },
+        relations: {
+          batchReference: true,
+        },
       });
 
-      applicationId = 1; // default to 1, but will be changed later if found
+      applicationId = transaction.batchReference.applicationId; // default to 1, but will be changed later if found
 
       if (transaction) {
         debitFromWallet = await walletRepo.findOneBy({ id: transaction.debitFromWalletId });
@@ -871,6 +870,41 @@ export class InstapayService {
                 transaction.transactionFee
               );
             }
+
+            const transactionFee = await getTransactionFee(
+              this.dataSource.manager,
+              {
+                amount: amount,
+                institutionId: transaction.institutionId,
+                transactionCodeId: Number(transaction.batchReference.transactionCodeId),
+                transactionCode: null,
+                applicationId: transaction.batchReference.applicationId,
+                userId: transaction.batchReference.createdByUserId,
+                merchantId: null,
+              }
+            );
+            if(transactionFee){
+              // credit merchant share
+              if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+                const merchant = await runner.manager.getRepository(Merchant).findOne({
+                  where: { id: transactionFee?.['merchantId'] },
+                  relations: {
+                    person: {
+                      wallets: true,
+                    },
+                  },
+                });
+                if(merchant?.person?.wallets){
+                  await this.creditToWalletWithLedgerEntry(
+                    runner.manager,
+                    transaction.id,
+                    merchant.person.wallets[0],
+                    Number(transactionFee['merchantShare'])
+                  );
+                }
+              } 
+            }
+            
             account = await runner.manager.getRepository(User)
               .createQueryBuilder('u')
               .innerJoin('u.person', 'p')

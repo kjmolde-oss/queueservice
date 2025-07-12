@@ -16,6 +16,7 @@ import { ClientProxy, RpcException } from "@nestjs/microservices";
 import {
   dateFormat,
   getCurrentBalance,
+  getTransactionFee,
   numberFormat,
 } from "src/utils/helper.functions";
 import * as moment from "moment";
@@ -23,6 +24,8 @@ import { Aggregator } from "src/database/entities/aggregator.entity";
 import { UserConfig } from "src/database/entities/user.config.entity";
 import * as qs from "qs";
 import { HttpStatusCode } from "axios";
+import { Merchant } from "src/database/entities/merchant.entity";
+import { RunningBalance } from "src/database/entities/running.balance.entity";
 
 @Injectable()
 export class UnionbankService {
@@ -242,22 +245,21 @@ export class UnionbankService {
       "Crediting to wallet: " + creditToWallet.accountNumber,
       "Unionbank Service"
     );
-    await manager.createQueryBuilder()
+    const result = await manager.createQueryBuilder()
       .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" + :amount`
-      })
+      .set({ currentBalance: () => `"currentBalance" + :amount` })
       .where("id = :id", { id: creditToWallet.id, amount: Math.round(totalCredit) })
+      .returning(["currentBalance"])
       .execute();
-    /*
-    await manager
-      .getRepository(Wallet)
-      .increment(
-        { id: creditToWallet.id },
-        "currentBalance",
-        Math.round(totalCredit)
-      );
-    */
+
+    // create a running balance entry
+    await this.dataSource.getRepository(RunningBalance).insert({            
+      transactionId: transactionDetailsId,
+      walletId: creditToWallet.id,
+      amount: Math.round(totalCredit),
+      ending: result.raw[0].CurrentBalance,
+    });
+    
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -303,11 +305,10 @@ export class UnionbankService {
     // use atomic updates
     const result = await manager.createQueryBuilder()
       .update(Wallet)
-      .set({
-        currentBalance: () => `"currentBalance" - :amount`
-      })
+      .set({ currentBalance: () => `"currentBalance" - :amount` })
       .where("id = :id", { id: debitFromWallet.id, amount: Math.round(total_debit) })
       .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(total_debit) })
+      .returning(["currentBalance"])
       .execute();
 
     if (result.affected === 0) {
@@ -318,15 +319,15 @@ export class UnionbankService {
         message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + debitFromWallet.id
       });
     }
-    /*
-    await manager
-      .getRepository(Wallet)
-      .decrement(
-        { id: debitFromWallet.id },
-        "currentBalance",
-        Math.round(total_debit)
-      );
-    */
+
+    // create a running balance entry
+    await this.dataSource.getRepository(RunningBalance).insert({           
+      transactionId: transactionDetailsId,
+      walletId: debitFromWallet.id,
+      amount: Math.round(total_debit),
+      ending: result.raw[0].CurrentBalance,
+    });
+
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -346,8 +347,11 @@ export class UnionbankService {
       let transactionDetailsRepo =
         runner.manager.getRepository(TransactionDetails);
       let walletRepo = runner.manager.getRepository(Wallet);
-      const transaction = await transactionDetailsRepo.findOneBy({
-        aggregatorReferenceNumber: aggregatorReferenceNumber,
+      const transaction = await transactionDetailsRepo.findOne({ 
+        where: { aggregatorReferenceNumber: aggregatorReferenceNumber },
+        relations: {
+          batchReference: true,
+        },
       });
 
       if (transaction) {
@@ -355,13 +359,13 @@ export class UnionbankService {
         await transactionDetailsRepo.update(
           { id: transaction.id },
           { status: 1, dateTimeStatusUpdated: new Date() }
-        );
+        ); 
         // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
         const debitFromWallet = await walletRepo.findOneBy({
           id: transaction.debitFromWalletId,
         });
 
-        let amount = Number(transaction.transactionAmount);
+        let amount = Number(transaction.transactionAmount) - Number(transaction.transactionFee);
         if (debitFromWallet) {
           await this.debitFromWalletWithLedgerEntry(
             runner.manager,
@@ -370,6 +374,38 @@ export class UnionbankService {
             amount,
             transaction.transactionFee
           );
+
+          const transactionFee = await getTransactionFee(
+            this.dataSource.manager,
+            {
+              amount: amount,
+              institutionId: transaction.institutionId,
+              transactionCodeId: Number(transaction.batchReference.transactionCodeId),
+              transactionCode: null,
+              applicationId: transaction.batchReference.applicationId,
+              userId: transaction.batchReference.createdByUserId,
+              merchantId: null,
+            }
+          );
+          // credit merchant share
+          if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+            const merchant = await runner.manager.getRepository(Merchant).findOne({
+              where: { id: transactionFee?.['merchantId'] },
+              relations: {
+                person: {
+                  wallets: true,
+                },
+              },
+            });
+            if(merchant?.person?.wallets){
+              await this.creditToWalletWithLedgerEntry(
+                runner.manager,
+                transaction.id,
+                merchant.person.wallets[0],
+                Number(transactionFee['merchantShare'])
+              );
+            }
+          }
 
           let transactionDate = new Date();
           const newRecipientBalance = await getCurrentBalance(

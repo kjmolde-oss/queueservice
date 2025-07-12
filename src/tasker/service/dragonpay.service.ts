@@ -8,7 +8,7 @@ import { verify } from "crypto";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { Brackets, DataSource } from "typeorm";
+import { Brackets, DataSource, EntityManager } from "typeorm";
 import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
@@ -18,7 +18,10 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
+import {TransactionFee } from "src/database/entities/transaction.fee.entity"
 import * as crypto from 'crypto';
+import { RunningBalance } from "src/database/entities/running.balance.entity";
+import { Merchant } from "src/database/entities/merchant.entity";
 
 @Injectable()
 export class DragonPayService {
@@ -141,8 +144,14 @@ export class DragonPayService {
       let feesBreakdownRepository = runner.manager.getRepository(TransactionFeeBreakdown);
       let personRepository = runner.manager.getRepository(Person);
       let batchRepository = runner.manager.getRepository(TransactionHeader);
+      let transactionFeeRepository = runner.manager.getRepository(TransactionFee);
+      let merchantRepository = runner.manager.getRepository(Merchant);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
+      const transactionHeader =  await batchRepository.findOneBy({ id: transaction.batchReferenceId} );
+      const fee = await transactionFeeRepository.findOneBy({ transactionCodeId: transactionHeader.transactionCodeId, institutionId: transaction.institutionId, applicationId: transactionHeader.applicationId});
+
+      
       if (!transaction) {
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
@@ -174,7 +183,7 @@ export class DragonPayService {
         'Committing transaction - transaction found - ',
         'Queue Service - DragonPay'
       );
-
+      
       if (transaction.creditToWalletId) {
         creditToWallet = await walletRepository.findOneByOrFail({ id: transaction.creditToWalletId });
         await ledgerRepository.insert({
@@ -208,6 +217,28 @@ export class DragonPayService {
         }
         debitAmount += Number(transaction.transactionAmount);
       }
+
+      //Credit to wallet with Ledger Entry the Merchant Share
+        if (fee.merchantId && fee.merchantShare){
+        const merchant = await merchantRepository.findOne({
+          where: { id: fee.merchantId },
+          relations: {
+            person: {
+              wallets: true,
+            },
+          },
+        });
+        
+        if(merchant?.person?.wallets){
+        await this.creditToWalletWithLedgerEntry(
+          runner.manager,
+          transaction.id,
+          merchant.person.wallets[0],
+          fee.merchantShare
+        );
+        }
+      }
+
       // create ledger entries from breakdown of fees
       let fees = await feesBreakdownRepository.findBy({
         transactionId: transaction.id
@@ -235,6 +266,7 @@ export class DragonPayService {
           let account = await qb.getRawOne();
 
           if (account) {
+
             await ledgerRepository.insert({
               transactionId: transaction.id,
               walletId: account.walletId,
@@ -242,59 +274,52 @@ export class DragonPayService {
               creditDebit: 'cr',
               dateTimeCreated: transactionDate
             });
-            await runner.manager.createQueryBuilder()
+
+            const result = await runner.manager.createQueryBuilder()
               .update(Wallet)
-              .set({
-                currentBalance: () => `"currentBalance" + :amount`
-              })
+              .set({ currentBalance: () => `"currentBalance" + :amount` })
               .where("id = :id", { id: account.walletId, amount: Math.round(fee.feeValue) })
               .execute();
-            /*
-            await walletRepository.increment(
-              { id: account.walletId },
-              "currentBalance", Math.round(fee.feeValue)
-            );
-            await walletRepository.update(
-              { id: account.walletId },
-              { currentBalance: (currentBalance + Number(fee.feeValue)) }
-            );
-            */
+
+            // create a running balance entry
+            await this.dataSource.getRepository(RunningBalance).insert({            
+              transactionId: transaction.id,
+              walletId: account.walletId,
+              amount: Math.round(fee.feeValue),
+              ending: result.raw[0].CurrentBalance,
+            });
           }
         }
       }
 
       if (transaction.creditToWalletId) {
-        await runner.manager.createQueryBuilder()
+        const updateResult = await runner.manager.createQueryBuilder()
           .update(Wallet)
-          .set({
-            currentBalance: () => `"currentBalance" + :amount`
-          })
+          .set({ currentBalance: () => `"currentBalance" + :amount` })
           .where("id = :id", { id: transaction.creditToWalletId, amount: Math.round(creditAmount) })
+          .returning(['currentBalance'])
           .execute();
-        /*
-        await walletRepository.increment(
-          { id: transaction.creditToWalletId },
-          "currentBalance", Math.round(creditAmount)
-        );
-        let currentBalance = Number(creditToWallet.currentBalance);
-        await walletRepository.update(
-          { id: transaction.creditToWalletId },
-          { currentBalance: (currentBalance + creditAmount) }
-        );
-        */
+        
+        // create a running balance entry
+        await this.dataSource.getRepository(RunningBalance).insert({            
+          transactionId: transaction.id,
+          walletId: transaction.creditToWalletId,
+          amount: Math.round(creditAmount),
+          ending: updateResult.raw[0].CurrentBalance,
+        });
       }
 
       if (transaction.debitFromWalletId) {
-        const result = await runner.manager.createQueryBuilder()
+        const debitResult = await runner.manager.createQueryBuilder()
+
           .update(Wallet)
-          .set({
-            currentBalance: () => `"currentBalance" - :amount`
-          })
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
           .where("id = :id", { id: transaction.debitFromWalletId, amount: Math.round(debitAmount) })
           .andWhere('currentBalance >= :debit_amount', { debit_amount: Math.round(debitAmount) })
+          .returning(['currentBalance'])
           .execute();
 
-        if (result.affected === 0) {
+        if (debitResult.affected === 0) {
           throw new RpcException({
             data: { transactionId: transactionId, ...transaction },
             statusCode: HttpStatusCode.NotModified,
@@ -302,18 +327,16 @@ export class DragonPayService {
             message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + transaction.debitFromWalletId
           });
         }
-        /*
-        await walletRepository.decrement(
-          { id: transaction.debitFromWalletId }, 
-          "currentBalance", Math.round(debitAmount)
-        );
-        let currentBalance = Number(debitFromWallet.currentBalance);
-        await walletRepository.update(
-          { id: transaction.debitFromWalletId },
-          { currentBalance: (currentBalance - debitAmount) }
-        );
-        */
+
+        // create a running balance entry
+        await this.dataSource.getRepository(RunningBalance).insert({            
+          transactionId: transaction.id,
+          walletId: transaction.debitFromWalletId,
+          amount: Math.round(debitAmount),
+          ending: debitResult.raw[0].CurrentBalance,
+        });
       }
+
 
       const ownerWallet = type == 'CASH_IN' ? creditToWallet : debitFromWallet
       const person_object = await personRepository.findOneBy({ id: ownerWallet.personId });
@@ -379,7 +402,61 @@ export class DragonPayService {
       await runner.release();
     }
   }
+  
+  async creditToWalletWithLedgerEntry(
+    manager: EntityManager,
+    transactionDetailsId: number,
+    creditToWallet: Wallet,
+    creditAmount: number
+  ) {
+    try {
+      let currentBalance = Number(creditToWallet.currentBalance);
+      const credit_amount = Math.round(creditAmount);
+      this.logger.debug(
+        { currentBalance, credit_amount },
+        'Crediting credit amount to wallet (creditToWallet): ' + creditToWallet.accountNumber,
+        'TraxionPay Service'
+      );
+      // use atomic updates
+      const updateResult = await manager
+        .createQueryBuilder()
+        .update(Wallet)
+        .set({ currentBalance: () => `"currentBalance" + :amount` })
+        .where("id = :id", { id: creditToWallet.id, amount: Math.round(credit_amount) })
+        .returning(['currentBalance'])
+        .execute();
 
+      // create a running balance entry
+      await this.dataSource.getRepository(RunningBalance).insert({            
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(credit_amount),
+        ending: updateResult.raw[0].CurrentBalance,
+      });
+      
+      // create a ledger entry
+      await manager.getRepository(Ledger).insert({
+        transactionId: transactionDetailsId,
+        walletId: creditToWallet.id,
+        amount: Math.round(credit_amount),
+        creditDebit: 'cr',
+        dateTimeCreated: new Date()
+      });
+    } catch (error) {
+      this.logger.error(
+        { transactionDetailsId, creditToWallet, creditAmount, error },
+        'Error crediting to wallet with ledger entry.',
+        'Queue Service - InstaPay Webhook'
+      );
+      throw new RpcException({
+        data: { transactionDetailsId, creditToWallet, creditAmount, error },
+        statusCode: HttpStatusCode.UnprocessableEntity,
+        code: 422422,
+        message: 'Error crediting to wallet with ledger entry. ' + error.message
+      });
+    }
+  }
+   
   async updateTransactionStatus(transactionId, params) {
     // simply update the transaction as failed
     this.logger.debug(
