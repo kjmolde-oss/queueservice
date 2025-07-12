@@ -309,9 +309,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       case 1:
       default:
     }
-
     let fee = feeValue;
-
     if (query.splitFeeToTraxionPay) {
       // if the fee is split to TraxionPay, we need to adjust the fee value with the merchant share
       if (query.merchantShare)
