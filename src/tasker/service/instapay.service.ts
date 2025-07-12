@@ -831,7 +831,8 @@ export class InstapayService {
           transactionFee: true,
           batchReferenceId: true,
           debitFromWalletId: true,
-          dateTimeCreated: true
+          dateTimeCreated: true,
+          institutionId: true
         },
         relations: {
           batchReference: true,

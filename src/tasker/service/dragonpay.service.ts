@@ -15,7 +15,7 @@ import { Ledger } from "src/database/entities/ledger.entity";
 import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.breakdown.entity";
 import { User } from "src/database/entities/user.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
-import { dateFormat, getCurrentBalance, numberFormat } from "src/utils/helper.functions";
+import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import {TransactionFee } from "src/database/entities/transaction.fee.entity"
@@ -148,10 +148,7 @@ export class DragonPayService {
       let merchantRepository = runner.manager.getRepository(Merchant);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
-      const transactionHeader =  await batchRepository.findOneBy({ id: transaction.batchReferenceId} );
-      const fee = await transactionFeeRepository.findOneBy({ transactionCodeId: transactionHeader.transactionCodeId, institutionId: transaction.institutionId, applicationId: transactionHeader.applicationId});
-
-      
+       
       if (!transaction) {
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
@@ -160,6 +157,9 @@ export class DragonPayService {
           message: 'DragonPay transacion with ID: ' + transactionId + ' not found. Aborting. '
         });
       }
+
+      const transactionHeader =  await batchRepository.findOneBy({ id: transaction.batchReferenceId} );
+
       // sanity check 
       if (transaction.status === 1) {
         await runner.manager.getRepository(ServiceQueueTasks)
@@ -219,25 +219,40 @@ export class DragonPayService {
       }
 
       //Credit to wallet with Ledger Entry the Merchant Share
-        if (fee.merchantId && fee.merchantShare){
-        const merchant = await merchantRepository.findOne({
-          where: { id: fee.merchantId },
-          relations: {
-            person: {
-              wallets: true,
-            },
-          },
-        });
-        
-        if(merchant?.person?.wallets){
-        await this.creditToWalletWithLedgerEntry(
-          runner.manager,
-          transaction.id,
-          merchant.person.wallets[0],
-          fee.merchantShare
-        );
+      const transactionFee = await getTransactionFee(
+        this.dataSource.manager,
+        {
+          amount: (Number(transaction.transactionAmount) - Number(transaction.transactionFee)),
+          institutionId: transaction.institutionId,
+          transactionCodeId: Number(transactionHeader.transactionCodeId),
+          transactionCode: null,
+          applicationId: transactionHeader.applicationId,
+          userId: transactionHeader.createdByUserId,
+          merchantId: null,
         }
-      }
+      );
+      
+      if(transactionFee){
+        // credit merchant share
+        if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+          const merchant = await runner.manager.getRepository(Merchant).findOne({
+            where: { id: transactionFee?.['merchantId'] },
+            relations: {
+              person: {
+                wallets: true,
+              },
+            },
+          });
+          if(merchant?.person?.wallets){
+            await this.creditToWalletWithLedgerEntry(
+              runner.manager,
+              transaction.id,
+              merchant.person.wallets[0],
+              Number(transactionFee['merchantShare'])
+            );
+          }
+        } 
+      } 
 
       // create ledger entries from breakdown of fees
       let fees = await feesBreakdownRepository.findBy({
