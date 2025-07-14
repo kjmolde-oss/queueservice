@@ -800,7 +800,6 @@ export class InstapayService {
       'Check transaction params.',
       'Queue Service - InstaPay Webhook'
     );
-
     /*
     const aggregatorId = 2; // defaults to InstaPay
     const accountNumber = params['accountNumber'];
@@ -871,7 +870,6 @@ export class InstapayService {
                 transaction.transactionFee
               );
             }
-
             const transactionFee = await getTransactionFee(
               this.dataSource.manager,
               {
