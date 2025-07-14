@@ -654,7 +654,51 @@ export class TransactionService {
     let responses = [];
     let setFail = true;
 
-    if (validations.length === 0) {
+    // check if the total amount, by adding all the amount rows in the file including the transaction fee from getTransactionFee function per item, is greater than the wallet balance
+    const senderWallet = await this.dataSource.getRepository(Wallet).findOne({
+      where: { accountNumber: sender.accountNumber },
+      select: {
+        id: true,
+        currentBalance: true
+      }
+    });
+
+    const dataSourceManager = this.dataSource.manager;
+    const amountsWithFees = await Promise.all(
+      file['WalletTransfers'].map(async (item) => {
+        let amount = parseFloat(item.Amount) * 100;
+        const transactionFee = await getTransactionFee(dataSourceManager, {
+          amount: amount,
+          institutionId: InstitutionsList.TRAXION_TRANSFER,
+          transactionCodeId: Number(transactionCode.id),
+          transactionCode: transactionCode.transactionCode,
+          applicationId: bd.applicationId,
+          userId: sender.userId,
+          merchantId: bd.merchantId || null
+        });
+        return Number(transactionFee.totalAmount);
+      })
+    );
+    const totalAmount = amountsWithFees.reduce((acc, val) => acc + val, 0);
+
+    if (totalAmount > (senderWallet?.currentBalance || 0)) {
+      this.logger.debug(
+        { totalAmount, currentBalance: senderWallet?.currentBalance },
+        'Wallet disbursement processing encountered an error. Total amount exceeds wallet balance.',
+        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+      );
+      const formattedTotalAmount = moneyFormatter(totalAmount);
+      const formattedSenderBalance = moneyFormatter(senderWallet?.currentBalance || 0);
+      validations.push(`Total amount '${formattedTotalAmount}' exceeds sender wallet balance '${formattedSenderBalance}'.`);
+    } else {
+      this.logger.debug(
+        { totalAmount, currentBalance: senderWallet?.currentBalance },
+        'Wallet disbursement processing total amount is within the wallet balance.',
+        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+      );
+    }
+
+    if (validations.length === 0) { 
       setFail = false;
       responses = await Promise.all(
         file['WalletTransfers'].map(async (item, index) => {
