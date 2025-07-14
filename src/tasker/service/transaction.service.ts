@@ -679,20 +679,21 @@ export class TransactionService {
         return Number(transactionFee.totalAmount);
       })
     );
-    const totalAmount = amountsWithFees.reduce((acc, val) => acc + val, 0);
+    const totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    const senderBalance = senderWallet?.currentBalance || 0;
 
-    if (totalAmount > (senderWallet?.currentBalance || 0)) {
+    if (totalAmount > senderBalance) {
       this.logger.debug(
         { totalAmount, currentBalance: senderWallet?.currentBalance },
         'Wallet disbursement processing encountered an error. Total amount exceeds wallet balance.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
       const formattedTotalAmount = moneyFormatter(totalAmount);
-      const formattedSenderBalance = moneyFormatter(senderWallet?.currentBalance || 0);
+      const formattedSenderBalance = moneyFormatter(senderBalance);
       validations.push(`Total amount '${formattedTotalAmount}' exceeds sender wallet balance '${formattedSenderBalance}'.`);
     } else {
       this.logger.debug(
-        { totalAmount, currentBalance: senderWallet?.currentBalance },
+        { totalAmount, currentBalance: senderBalance },
         'Wallet disbursement processing total amount is within the wallet balance.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
@@ -906,20 +907,21 @@ export class TransactionService {
         return Number(transactionFee.totalAmount);
       })
     );
-    const totalAmount = amountsWithFees.reduce((acc, val) => acc + val, 0);
+    const totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    const senderBalance = senderWallet?.currentBalance || 0;
 
-    if (totalAmount > (senderWallet?.currentBalance || 0)) {
+    if (totalAmount > senderBalance) {
       this.logger.debug(
         { totalAmount, currentBalance: senderWallet?.currentBalance },
         'Interbank bulk disbursement processing encountered an error. Total amount exceeds wallet balance.',
         'Queue Service - Transaction Service (Interbank Bulk Disbursement)'
       );
       const formattedTotalAmount = moneyFormatter(totalAmount);
-      const formattedSenderBalance = moneyFormatter(senderWallet?.currentBalance || 0);
+      const formattedSenderBalance = moneyFormatter(senderBalance);
       validations.push(`Total amount '${formattedTotalAmount}' exceeds sender wallet balance '${formattedSenderBalance}'.`);
     } else {
       this.logger.debug(
-        { totalAmount, currentBalance: senderWallet?.currentBalance },
+        { totalAmount, currentBalance: senderBalance },
         'Interbank bulk disbursement processing total amount is within the wallet balance.',
         'Queue Service - Transaction Service (Interbank Bulk Disbursement)'
       );
