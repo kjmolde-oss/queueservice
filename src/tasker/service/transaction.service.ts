@@ -228,7 +228,7 @@ export class TransactionService {
         take: chunkSize,
       });
 
-      const limit = promiseLimit(5); // use concurrency limit of 10
+      const limit = promiseLimit(10); // use concurrency limit of 10
       await Promise.all(transactions.map(transaction => limit(() => processTransaction(transaction))));
 
       offset += chunkSize;
@@ -1184,7 +1184,7 @@ export class TransactionService {
         transactionReferenceNumber: referenceNumber,
         institutionId: usedInstitution.id,
         aggregatorId: transaction_code.aggregatorId,
-        integratorReferenceNumber: integratorReferenceNumber,
+        integratorReferenceNumber: row_item.MerchantReferenceNumber || integratorReferenceNumber,
         aggregatorReferenceNumber: aggregatorReferenceNumber,
         transactionAmount: totalAmount, //transaction.amount.value,
         debitFromWalletId: debitFromWallet.id,
@@ -1246,7 +1246,7 @@ export class TransactionService {
         currency: row_item.Currency,
         amount: amount,
         purpose: row_item.Purpose,
-        transactionReferenceNumber: referenceNumber,
+        transactionReferenceNumber: row_item.MerchantReferenceNumber || referenceNumber,
         transactionFee: feeAmount,
         status: 0,
         remarks: 'Amount of ' + creditAmount + ' to be credited to wallet ' + recipient_account_number,
@@ -1469,7 +1469,7 @@ export class TransactionService {
         transactionReferenceNumber: referenceNumber,
         institutionId: InstitutionsList.TRAXION_TRANSFER,
         aggregatorId: transaction_code.aggregatorId,
-        integratorReferenceNumber: integratorReferenceNumber,
+        integratorReferenceNumber: row_item.MerchantReferenceNumber || integratorReferenceNumber,
         aggregatorReferenceNumber: aggregatorReferenceNumber,
         transactionAmount: totalAmount, // transaction.amount.value,
         creditToWalletId: creditToWallet.id,
@@ -1515,7 +1515,7 @@ export class TransactionService {
         currency: row_item.Currency,
         amount: creditAmount,
         purpose: row_item.Purpose,
-        transactionReferenceNumber: referenceNumber,
+        transactionReferenceNumber: row_item.MerchantReferenceNumber || referenceNumber,
         transactionFee: feeAmount,
         status: 1,
         remarks: 'Amount of ' + await numberFormat(creditAmount / 100) + ' successfully credited to wallet ' + creditToWallet.accountNumber,
