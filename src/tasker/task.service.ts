@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bull";
 import {
+  INSTAPAY_WEBHOOK_PROCESSING,
   PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION,
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION,
@@ -194,6 +195,25 @@ export class TaskService {
     const job = await this.taskQueue.add(RUN_DAILY_ACCOUNTING_CHECKS, params, {
       jobId: jobId,
       priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
+    return '' + job.id || '';
+  }
+
+  public async instaPayWebhookProcessing(params): Promise<string> {
+    this.logger.debug(
+      { ...params },
+      'Processing of InstaPay Webhook pushed to Queue.',
+      'Queue Service - InstaPay Webhook'
+    );
+    const referenceNumber = params.referenceNumber;
+    const jobId = `INSTAPAY_WEBHOOK_PROCESSING_${referenceNumber}`;
+
+    const job = await this.taskQueue.add(INSTAPAY_WEBHOOK_PROCESSING, params, {
+      jobId: jobId,
+      priority: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }

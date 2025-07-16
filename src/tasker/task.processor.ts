@@ -1,6 +1,7 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
 import { 
+  INSTAPAY_WEBHOOK_PROCESSING,
   PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
@@ -312,6 +313,27 @@ export class TaskProcessor {
       );
     }
     return true;
+  }
+
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 2 })
+  public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of InstaPay Webhook',
+      'Queue Service - InstaPay Webhook'
+    );
+    try {
+      return this.instaPayService.instaPayWebhookProcessing(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+      return false;
+    }
   }
 
   @Process({ name: PROCESS_INSTAPAY_WEBHOOK, concurrency: 2 })
