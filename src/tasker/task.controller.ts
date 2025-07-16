@@ -192,7 +192,7 @@ export class TaskController {
       const { senderAccountNumber, senderAccountName, referenceNumber } = params;
 
       const result = await retry(() =>
-        this.dataSource.getRepository(InstaPayTransactionLogs).insert({
+        runner.manager.getRepository(InstaPayTransactionLogs).insert({
           transactionDetails: JSON.stringify(params),
           thirdPartyReferenceNumber: referenceNumber,
           senderAccountName: senderAccountName,
@@ -211,7 +211,7 @@ export class TaskController {
       let headerId, transactionDetailsId;
 
       if (params['isReceiving']) {
-        // inseert into transaction headers
+        // insert into transaction headers
         await transactionHeaderRepo.insert({
           tenderId: 2,
           dateTimeCreated: new Date()
@@ -229,6 +229,8 @@ export class TaskController {
         });
       }
 
+      await runner.commitTransaction();
+
       return await this.taskService.instaPayWebhookProcessing({
         ...params,
         instapayTransactionLogId,
@@ -236,12 +238,17 @@ export class TaskController {
         transactionDetailsId
       });
     } catch (error) {
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
       this.logger.error(
         { params, error },
         'Error processing InstaPay Webhook on pre-queue: ' + error.message,
         'Queue Service - InstaPay Webhook'
       );
       throw new Error('InstaPay Webhook processing failed. ' + error.message);
+    } finally {
+      await runner.release();
     }
   }
 
