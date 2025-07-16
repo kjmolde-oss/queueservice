@@ -34,7 +34,7 @@ export class MailProcessor {
     );
   }
 
-  @Process({ name: SEND_OTP_EMAIL, concurrency: 10 })
+  @Process({ name: SEND_OTP_EMAIL, concurrency: 1 })
   public async sendOTPViaEmail(
     job: Job<any>,
   ) {
