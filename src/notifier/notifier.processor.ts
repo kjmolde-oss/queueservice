@@ -56,7 +56,7 @@ export class NotificationProcessor {
     );
   }
 
-  @Process({ name: SEND_NOTIFICATION_TO_QUEUE, concurrency: 20 })
+  @Process({ name: SEND_NOTIFICATION_TO_QUEUE, concurrency: 1 })
   public async sendNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -86,7 +86,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 20 }) 
+  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 1 }) 
   public async sendPrivateNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -113,7 +113,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 10 })
+  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 1 })
   public async sendWebhookNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -236,7 +236,7 @@ export class NotificationProcessor {
   // Process for sending InstaPay POST to Queue
   // This is used for sending the POST request to the InstaPay API
   // This may update the transaction details table once the POST request is successful
-  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 10 })
+  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 1 })
   public async sendInstapayPostToQueue(job: Job<any>) {
     let params = job.data;
     /* params url, data, headers, transactionId */
