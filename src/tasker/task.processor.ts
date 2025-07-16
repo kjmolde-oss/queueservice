@@ -1,6 +1,7 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Injectable, Scope } from "@nestjs/common";
 import { 
+  INSTAPAY_WEBHOOK_PROCESSING,
   PROCESS_BULK_DISBURSEMENT,
   PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
   PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
@@ -68,7 +69,7 @@ export class TaskProcessor {
     );
   }
 
-  @Process({ name: WALLET_BALANCE_UPDATED, concurrency: 2 })
+  @Process({ name: WALLET_BALANCE_UPDATED, concurrency: 1 })
   public async walletBalanceUpdated(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -98,7 +99,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 2 })
+  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 1 })
   public async processGCashNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -128,7 +129,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 2 })  
+  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 1 })  
   public async processDragonPayCashInNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -158,7 +159,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 2 })
+  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 1 })
   public async processDragonPayCashOutNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -209,7 +210,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: QUERY_PENDING_GCASH_TRANSACTIONS, concurrency: 2 })
+  @Process({ name: QUERY_PENDING_GCASH_TRANSACTIONS, concurrency: 1 })
   public async queryPendingGCashTransactions(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -230,7 +231,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_SUCCESS_CALLBACK, concurrency: 2 }) 
+  @Process({ name: PROCESS_GCASH_SUCCESS_CALLBACK, concurrency: 1 }) 
   public async processGCashSuccessCallback(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -251,7 +252,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_ERROR_CALLBACK, concurrency: 2 })
+  @Process({ name: PROCESS_GCASH_ERROR_CALLBACK, concurrency: 1 })
   public async processGCashErrorCallback(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -314,7 +315,28 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_INSTAPAY_WEBHOOK, concurrency: 2 })
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 1 })
+  public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of InstaPay Webhook',
+      'Queue Service - InstaPay Webhook'
+    );
+    try {
+      return this.instaPayService.instaPayWebhookProcessing(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        'Queue Service - InstaPay Webhook'
+      );
+      return false;
+    }
+  }
+
+  @Process({ name: PROCESS_INSTAPAY_WEBHOOK, concurrency: 1 })
   public async processInstaPayWebhook(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -336,7 +358,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: TRIGGER_INSTAPAY_WEBHOOK, concurrency: 2 }) 
+  @Process({ name: TRIGGER_INSTAPAY_WEBHOOK, concurrency: 1 }) 
   public async triggerInstaPayWebhook(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -357,7 +379,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 2 })
+  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 1 })
   public async processBulkDisbursement(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -378,7 +400,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: QUERY_PENDING_UNIONBANK_TRANSACTIONS, concurrency: 2 })
+  @Process({ name: QUERY_PENDING_UNIONBANK_TRANSACTIONS, concurrency: 1 })
   public async queryPendingUnionbankTransactions(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -399,7 +421,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, concurrency: 2 })
+  @Process({ name: QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, concurrency: 1 })
   public async queryUnprocessedInstapayWebhooks(job: Job<{ params: any }>) {
     let params = job.data;
 
