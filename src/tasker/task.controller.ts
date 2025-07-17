@@ -232,6 +232,8 @@ export class TaskController {
       await runner.manager.getRepository(InstaPayTransactionLogs).update({
         id: instapayTransactionLogId
       }, {
+        transactionId: transactionDetailsId,
+        status: 0,
         transactionDetails: JSON.stringify({
           ...params,
           instapayTransactionLogId,
