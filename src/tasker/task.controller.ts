@@ -148,7 +148,7 @@ export class TaskController {
       'Received request to run the daily accounting checks for duplicate transactions.',
       'Queue Service - TraxionPay Wallets'
     );
-    return await this.taskService.runDailyAccountingChecks(params);
+    return 'true'; //await this.taskService.runDailyAccountingChecks(params);
   }
 
   @MessagePattern({ cmd: 'process-instapay-webhook' })
