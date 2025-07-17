@@ -504,7 +504,7 @@ export class InstapayService {
   async reprocessWebhook(webhook: InstaPayTransactionLogs) {
     let params = JSON.parse(webhook.transactionDetails);
     if (params['isReceiving']) {
-      return await this.receiveCreditTransfer(params, webhook.id);
+      return await this.processCreditTransfer(params);
     } else {
       return await this.checkTransaction(params, webhook.id);
     }

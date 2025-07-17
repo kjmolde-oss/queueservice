@@ -229,6 +229,18 @@ export class TaskController {
         });
       }
 
+      await runner.manager.getRepository(InstaPayTransactionLogs).update({
+        id: instapayTransactionLogId
+      }, {
+        transactionDetails: JSON.stringify({
+          ...params,
+          instapayTransactionLogId,
+          headerId,
+          transactionDetailsId
+        },
+      )
+      });
+
       await runner.commitTransaction();
 
       return await this.taskService.instaPayWebhookProcessing({
