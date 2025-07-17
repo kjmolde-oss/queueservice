@@ -411,7 +411,7 @@ export class InstapayService {
     const webhooks = await this.dataSource.getRepository(InstaPayTransactionLogs)
       .find({
         where: {
-          status: IsNull(),
+          status: 0, //IsNull(),
           datetimeRecorded: LessThanOrEqual(params.datetime)
         },
         order: { datetimeRecorded: 'ASC' },
