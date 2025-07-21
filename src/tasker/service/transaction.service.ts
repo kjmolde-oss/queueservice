@@ -125,8 +125,19 @@ export class TransactionService {
     // loop through the params.references
     // fetch transaction details for each aggregator reference number
     for (const item of references) {
-      const transaction = await transactionRepository.findOneBy({ aggregatorReferenceNumber: item });
-      if (transaction) {
+      // const transaction = await transactionRepository.findOneBy({ aggregatorReferenceNumber: item });
+      const transactions = await transactionRepository.find({
+        where: {
+          status: 1,
+          aggregatorReferenceNumber: item,
+          aggregatorId: 2
+        }
+      });
+
+      if (transactions) {
+        const limit = promiseLimit(5); // use concurrency limit of 5
+        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
+        /*
         const resp = await this.processTransaction(transaction);
         if (!resp) {
           this.logger.error(
@@ -135,10 +146,11 @@ export class TransactionService {
             'Queue Service - Deduplication'
           );
         }
+          */
       } else {
         this.logger.error(
-          { transaction },
-          `Transaction not found for aggregator reference number: ${item}`,
+          { transactions },
+          `Transactions not found for aggregator reference number: ${item}`,
           'Queue Service - Deduplication'
         );
       }
