@@ -123,9 +123,7 @@ export class TransactionService {
       'Queue Service - Deduplication'
     );
     // loop through the params.references
-    // fetch transaction details for each aggregator reference number
     for (const item of references) {
-      // const transaction = await transactionRepository.findOneBy({ aggregatorReferenceNumber: item });
       const transactions = await transactionRepository.find({
         where: {
           status: 1,
@@ -135,21 +133,17 @@ export class TransactionService {
       });
 
       if (transactions) {
-        const limit = promiseLimit(5); // use concurrency limit of 5
-        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
-        /*
-        const resp = await this.processTransaction(transaction);
-        if (!resp) {
-          this.logger.error(
-            { transaction },
-            `Unable to fix duplicates, ledger and wallet adjustments for reference number: ${item}`,
+        for (const transaction of transactions) {
+          const resp = await this.processTransaction(transaction);
+          this.logger.debug(
+            { result: resp, transaction },
+            `Transaction processed successfully.`,
             'Queue Service - Deduplication'
           );
         }
-          */
       } else {
         this.logger.error(
-          { transactions },
+          { item },
           `Transactions not found for aggregator reference number: ${item}`,
           'Queue Service - Deduplication'
         );
