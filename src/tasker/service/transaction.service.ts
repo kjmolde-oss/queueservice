@@ -116,9 +116,15 @@ export class TransactionService {
     /** params.runDate, params.references */
     const transactionRepository = this.dataSource.getRepository(TransactionDetails);
 
+    const references = params?.references ?? [];
+    this.logger.error(
+      { references },
+      `Deduplication References`,
+      'Queue Service - Deduplication'
+    );
     // loop through the params.references
     // fetch transaction details for each aggregator reference number
-    params.references.forEach(async (item: string) => {
+    for (const item of references) {
       const transaction = await transactionRepository.findOneBy({ aggregatorReferenceNumber: item });
       if (transaction) {
         const resp = await this.processTransaction(transaction);
@@ -136,7 +142,7 @@ export class TransactionService {
           'Queue Service - Deduplication'
         );
       }
-    });
+    }
   }
 
   async processTransaction(transaction: TransactionDetails) {
