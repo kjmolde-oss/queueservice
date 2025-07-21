@@ -161,6 +161,16 @@ export class TaskController {
     return await this.taskService.processInstaPayWebhook(params);
   }
 
+  @MessagePattern({ cmd: 'execute-deduplication' })
+  async executeTransactionDeduplication(params): Promise<string> {
+    this.logger.debug(
+      params,
+      'Received request to execute transaction deduplication.',
+      'Queue Service - InstaPay Webhook'
+    );
+    return await this.taskService.runDeduplication(params);
+  }
+
   @MessagePattern({ cmd: 'instapay-webhook-processing-trigger' })
   async instaPayWebhookProcessingTrigger(params): Promise<string> {
     this.logger.debug(
@@ -314,6 +324,16 @@ export class TaskController {
       'Queue Service - Instapay Webhook'
     );
     return await this.taskService.queryUnprocessedInstapayWebhooks(params);
+  }
+
+  @EventPattern({ cmd: 'retrigger-callback' })
+  async retriggerCallback(params): Promise<string> {
+    this.logger.debug(
+      params,
+      'Retrigger transaction callback.',
+      'Queue Service'
+    );
+    return await this.taskService.retriggerCallback(params);
   }
 
   @EventPattern({ cmd: 'health' })

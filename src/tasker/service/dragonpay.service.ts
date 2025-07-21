@@ -339,7 +339,7 @@ export class DragonPayService {
             data: { transactionId: transactionId, ...transaction },
             statusCode: HttpStatusCode.NotModified,
             code: 409090,
-            message: 'Consurrency conflict or Insufficient fund in wallet ID: ' + transaction.debitFromWalletId
+            message: 'Concurrency conflict or Insufficient fund in wallet ID: ' + transaction.debitFromWalletId
           });
         }
 

@@ -13,12 +13,14 @@ import {
   QUERY_PENDING_TRANSACTIONS,
   QUERY_PENDING_UNIONBANK_TRANSACTIONS,
   QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS,
+  RETRIGGER_TRANSACTION_CALLBACK,
   RUN_DAILY_ACCOUNTING_CHECKS,
   RUN_MONTHLY_ACCOUNTING_CYCLE,
   SEND_MEMBER_LIST,
   SEND_TRANSACTION_HISTORY_LIST,
   TASK_QUEUE,
   TEST_QUEUE,
+  TRANSACTION_DEDUPLICATION,
   TRIGGER_INSTAPAY_WEBHOOK,
   WALLET_BALANCE_UPDATED
 } from "../constants";
@@ -319,6 +321,39 @@ export class TaskService {
     return '' + job.id || '';
   }
 
+  public async retriggerCallback(params) {
+    this.logger.debug(
+      { ...params },
+      'Retrigger transaction callback pushed to queue.',
+      'Queue Service - Callback'
+    );
+    const job = await this.taskQueue.add(RETRIGGER_TRANSACTION_CALLBACK, params, {
+      priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
+    return '' + job.id || '';
+  }
+
+  public async runDeduplication(params) {
+    this.logger.debug(
+      { ...params },
+      'Processing of transaction deduplication.',
+      'Queue Service - Deduplication'
+    );
+    const runDate = params.runDate;
+    const jobId = `TRX_DEDUPLICATION_${runDate}`;
+
+    const job = await this.taskQueue.add(TRANSACTION_DEDUPLICATION, params, {
+      priority: 1,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
+    return '' + job.id || '';
+  }
+
   public async test(params) {
     try {
       this.logger.debug(
@@ -349,4 +384,6 @@ export class TaskService {
     const job = await this.taskQueue.add(SEND_TRANSACTION_HISTORY_LIST, params);
     return ''+job.id || '';
   }
+
+
 }

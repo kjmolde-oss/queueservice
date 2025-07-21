@@ -56,6 +56,229 @@ export class TransactionService {
     this.INSTAPAY_URL = process.env.INSTAPAY_URL;
   }
 
+  async retriggerTransactionCallback(params) {
+
+    const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+    const walletRepository = this.dataSource.getRepository(Wallet);
+    const merchantRepository = this.dataSource.getRepository(Merchant);
+
+    /* params.transactionDetailsId */
+    const transaction = await transactionRepository.findOneBy({ id: params.transactionDetailsId });
+    if (!transaction) {
+      this.logger.error(
+        { params },
+        `Transaction not found.`,
+        'Queue Service - Retrigger Callback'
+      );
+    }
+    if (transaction.creditToWalletId) {
+      const walletDetails = await walletRepository.findOneBy({ id: transaction.creditToWalletId });
+      const merchantDetails = await merchantRepository.findOneBy({ personId: walletDetails.personId });
+      if (merchantDetails) {
+        this.client.emit(
+          { cmd: 'notify-webhook-recipient' },
+          {
+            webhookUrl: merchantDetails.cashInWebhookURL,
+            merchantId: merchantDetails.id,
+            type: 'cashin',
+            payload: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+              qrReferenceLabel: transaction.integratorReferenceNumber,
+              status: transaction.status,
+              errorCode: '',
+              amount: await numberFormat(transaction.transactionAmount / 100)
+            }
+          }
+        ).subscribe({
+          next: () => this.logger.debug(
+            { params },
+            `Callback retrigger sent successfully.`,
+            'Queue Service - Retrigger Callback'
+          ),
+          error: (err) => this.logger.error(
+            { params },
+            `Callback retrigger failed.`,
+            'Queue Service - Retrigger Callback'
+          ),
+        });
+      }
+    }
+    this.logger.error(
+      { params },
+      `Callback retrigger failed. Missing transaction details.`,
+      'Queue Service - Retrigger Callback'
+    )
+
+  }
+
+  async runDeduplication(params) {
+    /** params.runDate, params.references */
+    const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+
+    // loop through the params.references
+    // fetch transaction details for each aggregator reference number
+    params.references.forEach(async (item: string) => {
+      const transaction = await transactionRepository.findOneBy({ aggregatorReferenceNumber: item });
+      if (transaction) {
+        const resp = await this.processTransaction(transaction);
+        if (!resp) {
+          this.logger.error(
+            { transaction },
+            `Unable to fix duplicates, ledger and wallet adjustments for reference number: ${item}`,
+            'Queue Service - Deduplication'
+          );
+        }
+      } else {
+        this.logger.error(
+          { transaction },
+          `Transaction not found for aggregator reference number: ${item}`,
+          'Queue Service - Deduplication'
+        );
+      }
+    });
+  }
+
+  async processTransaction(transaction: TransactionDetails) {
+
+    const aggregatorReferenceNumber = transaction.aggregatorReferenceNumber;
+
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+
+    const transactionHeaderRepository = runner.manager.getRepository(TransactionHeader);
+    const transactionRepository = runner.manager.getRepository(TransactionDetails);
+    const deletedTransactionsRepository = runner.manager.getRepository(DeletedTransactions);
+    const instapayTransactionLogs = runner.manager.getRepository(InstaPayTransactionLogs);
+    const ledgerRepository = runner.manager.getRepository(Ledger);
+    const walletRepository = runner.manager.getRepository(Wallet);
+
+    try {
+      const instapayTransaction = await instapayTransactionLogs
+        .findOne({
+          where: {
+            thirdPartyReferenceNumber: aggregatorReferenceNumber,
+            status: 1,
+          },
+          select: {
+            id: true,
+            transactionId: true,
+          },
+        });
+
+      if (instapayTransaction && transaction.id != null && instapayTransaction.transactionId !== transaction.id.toString()) {
+        const referenceDetails = await transactionHeaderRepository.findOne({
+          where: {
+            id: transaction.batchReferenceId,
+          }
+        });
+
+        if (!referenceDetails) {
+          this.logger.warn(
+            { transactionId: transaction.id },
+            'Reference details not found for the given batchReferenceId.',
+            'Queue Service - Transaction Service'
+          );
+          return false;
+        }
+
+        // save the transaction data in the deleted transactions table
+        await deletedTransactionsRepository.insert({
+          headerId: transaction.batchReferenceId,
+          batchReferenceNumber: referenceDetails.batchReferenceNumber,
+          transactionDate: referenceDetails.transactionDate,
+          createdByUserId: referenceDetails.createdByUserId,
+          modifiedByUserId: referenceDetails.modifiedByUserId,
+          remarks: referenceDetails.remarks,
+          transactionCodeId: referenceDetails.transactionCodeId,
+          tenderId: referenceDetails.tenderId,
+          applicationId: referenceDetails.applicationId,
+          transactionReferenceNumber: transaction.transactionReferenceNumber,
+          integratorReferenceNumber: transaction.integratorReferenceNumber,
+          aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
+          transactionAmount: transaction.transactionAmount,
+          transactionFee: transaction.transactionFee,
+          otherDetails: transaction.otherDetails,
+          requestPayloadToAggregator: transaction.requestPayloadToAggregator,
+          responsePayloadFromAggregator: transaction.responsePayloadFromAggregator,
+          messageToRecipient: transaction.messageToRecipient,
+          status: transaction.status,
+          transactionRemarks: transaction.remarks,
+          institutionId: transaction.institutionId,
+          aggregatorId: transaction.aggregatorId,
+          debitFromWalletId: transaction.debitFromWalletId,
+          creditToWalletId: transaction.creditToWalletId,
+          dateTimeCreated: transaction.dateTimeCreated,
+          dateTimeStatusUpdated: transaction.dateTimeStatusUpdated
+        });
+
+        // delete the transaction in transaction details
+        await transactionRepository.delete({ id: transaction.id });
+        // delete the header data
+        await transactionHeaderRepository.delete({ id: referenceDetails.id });
+        // get the ledger entries
+        const ledgerEntries = await ledgerRepository
+          .find({
+            where: {
+              transactionId: transaction.id,
+            },
+          });
+
+        // revert the ledger entries, if the wallet was deducted add the amount back to the wallet, otherwise vice versa
+        await Promise.all(
+          ledgerEntries.map(async (ledgerEntry) => {
+            if (ledgerEntry.creditDebit === 'cr') {
+              const debitResult = await walletRepository
+                .createQueryBuilder()
+                .update()
+                .set({ currentBalance: () => `currentBalance - ${ledgerEntry.amount}` })
+                .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                .andWhere('currentBalance >= :amount', { amount: Math.round(ledgerEntry.amount) })
+                .execute();
+              if (debitResult.affected === 0) {
+                throw new RpcException({
+                  data: { ...transaction },
+                  statusCode: HttpStatusCode.NotModified,
+                  code: 409090,
+                  message: 'Concurrency conflict or Insufficient fund in wallet ID: ' + ledgerEntry.walletId
+                });
+              }
+            } else {
+              await walletRepository
+                .createQueryBuilder()
+                .update()
+                .set({ currentBalance: () => `currentBalance + ${ledgerEntry.amount}` })
+                .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                .execute();
+            }
+          })
+        );
+
+        // delete the ledger entries
+        await ledgerRepository.delete({ transactionId: transaction.id });
+      }
+
+      await runner.commitTransaction();
+
+      return true;
+
+    } catch (error) {
+      this.logger.debug(
+        { transaction },
+        `Error encountered while processing transaction dedupliction: Error: ${error.message}`,
+        'Queue Service - Deduplication'
+      );
+      if (runner.isTransactionActive) {
+        await runner.rollbackTransaction();
+      }
+    } finally {
+      await runner.release();
+    }
+
+    return false;
+  }
+
   async runDailyAccountingChecks(params) {
     /* FOR INSTAPAY TRANSACTIONS */
     // first day of transactions is Feb 20, 2025
@@ -79,107 +302,6 @@ export class TransactionService {
     const transactionChecksRepository = this.dataSource.getRepository(InstapayTransactionChecks);
     const instapayTransactionLogs = this.dataSource.getRepository(InstaPayTransactionLogs);
     const ledgerRepository = this.dataSource.getRepository(Ledger);
-
-    async function processTransaction(transaction: TransactionDetails) {
-      const aggregatorReferenceNumber = transaction.aggregatorReferenceNumber;
-
-      if (aggregatorReferenceNumber) {
-        const instapayTransaction = await instapayTransactionLogs
-          .findOne({
-            where: {
-              thirdPartyReferenceNumber: aggregatorReferenceNumber,
-              status: 1,
-            },
-            select: {
-              id: true,
-              transactionId: true,
-            },
-          });
-
-        if (instapayTransaction && transaction.id != null && instapayTransaction.transactionId !== transaction.id.toString()) {
-          const referenceDetails = await transactionHeaderRepository.findOne({
-            where: {
-              id: transaction.batchReferenceId,
-            }
-          });
-
-          if (!referenceDetails) {
-            this.logger.warn(
-              { transactionId: transaction.id },
-              'Reference details not found for the given batchReferenceId.',
-              'Queue Service - Transaction Service'
-            );
-            return;
-          }
-
-          // save the transaction data in the deleted transactions table
-          await deletedTransactionsRepository.insert({
-            headerId: transaction.batchReferenceId,
-            batchReferenceNumber: referenceDetails.batchReferenceNumber,
-            transactionDate: referenceDetails.transactionDate,
-            createdByUserId: referenceDetails.createdByUserId,
-            modifiedByUserId: referenceDetails.modifiedByUserId,
-            remarks: referenceDetails.remarks,
-            transactionCodeId: referenceDetails.transactionCodeId,
-            tenderId: referenceDetails.tenderId,
-            applicationId: referenceDetails.applicationId,
-            transactionReferenceNumber: transaction.transactionReferenceNumber,
-            integratorReferenceNumber: transaction.integratorReferenceNumber,
-            aggregatorReferenceNumber: transaction.aggregatorReferenceNumber,
-            transactionAmount: transaction.transactionAmount,
-            transactionFee: transaction.transactionFee,
-            otherDetails: transaction.otherDetails,
-            requestPayloadToAggregator: transaction.requestPayloadToAggregator,
-            responsePayloadFromAggregator: transaction.responsePayloadFromAggregator,
-            messageToRecipient: transaction.messageToRecipient,
-            status: transaction.status,
-            transactionRemarks: transaction.remarks,
-            institutionId: transaction.institutionId,
-            aggregatorId: transaction.aggregatorId,
-            debitFromWalletId: transaction.debitFromWalletId,
-            creditToWalletId: transaction.creditToWalletId,
-            dateTimeCreated: transaction.dateTimeCreated,
-            dateTimeStatusUpdated: transaction.dateTimeStatusUpdated
-          });
-          // delete the transaction in transaction details
-          await transactionRepository.delete({ id: transaction.id });
-          // delete the header data
-          await transactionHeaderRepository.delete({ id: referenceDetails.id });
-          // get the ledger entries
-          const ledgerEntries = await ledgerRepository
-            .find({
-              where: {
-                transactionId: transaction.id,
-              },
-            });
-
-          const thisDataSource = this.dataSource;
-          // revert the ledger entries, if the wallet was deducted add the amount back to the wallet, and vice versa
-          await Promise.all(
-            ledgerEntries.map(async (ledgerEntry) => {
-              if (ledgerEntry.creditDebit === 'cr') {
-                await thisDataSource.getRepository(Wallet)
-                  .createQueryBuilder()
-                  .update()
-                  .set({ currentBalance: () => `currentBalance - ${ledgerEntry.amount}` })
-                  .where('id = :walletId', { walletId: ledgerEntry.walletId })
-                  .execute();
-              } else {
-                await thisDataSource.getRepository(Wallet)
-                  .createQueryBuilder()
-                  .update()
-                  .set({ currentBalance: () => `currentBalance + ${ledgerEntry.amount}` })
-                  .where('id = :walletId', { walletId: ledgerEntry.walletId })
-                  .execute();
-              }
-            })
-          );
-
-          // delete the ledger entries
-          await ledgerRepository.delete({ transactionId: transaction.id });
-        }
-      }
-    }
 
     let latest = await transactionChecksRepository.findOne({
       select: {
@@ -229,7 +351,7 @@ export class TransactionService {
       });
 
       const limit = promiseLimit(10); // use concurrency limit of 10
-      await Promise.all(transactions.map(transaction => limit(() => processTransaction(transaction))));
+      await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
 
       offset += chunkSize;
       hasMore = transactions.length === chunkSize;
@@ -520,15 +642,15 @@ export class TransactionService {
       'Queue Service - Transaction Service'
     );
     try {
-    await this.dataSource.getRepository(RunningBalance)
-      .insert(
-        {
-          transactionId: params.transactionDetailsId,
-          walletId: params.walletId,
-          amount: params.amount,
-          ending: params.currentBalance
-        }
-      );
+      await this.dataSource.getRepository(RunningBalance)
+        .insert(
+          {
+            transactionId: params.transactionDetailsId,
+            walletId: params.walletId,
+            amount: params.amount,
+            ending: params.currentBalance
+          }
+        );
     } catch (error) {
       this.logger.error(
         { error, params },
@@ -577,7 +699,7 @@ export class TransactionService {
     let validations = [];
     if (
       !file ||
-      !file['WalletTransfers'] || 
+      !file['WalletTransfers'] ||
       !Array.isArray(file['WalletTransfers']) ||
       file['WalletTransfers'].length === 0
     ) {
@@ -590,9 +712,9 @@ export class TransactionService {
     } else {
       /* check first row if any of the headers is undefined */
       const firstRow = file['WalletTransfers'][0];
-      if (firstRow.AccountNumber === undefined || 
-        firstRow.Currency === undefined || 
-        firstRow.Amount === undefined || 
+      if (firstRow.AccountNumber === undefined ||
+        firstRow.Currency === undefined ||
+        firstRow.Amount === undefined ||
         firstRow.Purpose === undefined
       ) {
         this.logger.debug(
@@ -699,7 +821,7 @@ export class TransactionService {
       );
     }
 
-    if (validations.length === 0) { 
+    if (validations.length === 0) {
       setFail = false;
       responses = await Promise.all(
         file['WalletTransfers'].map(async (item, index) => {
@@ -721,9 +843,9 @@ export class TransactionService {
               transactionReferenceNumber: '-',
               bulkDisbursementId: bd.id,
               receivingBankIdentifierCode: TPAY_BIC,
-              recipientAccountNumber: ''+item.AccountNumber,
+              recipientAccountNumber: '' + item.AccountNumber,
               recipientAccountName: item.AccountName ?? '-',
-              senderAccountNumber: ''+bd.accountNumber,
+              senderAccountNumber: '' + bd.accountNumber,
               currency: item.Currency,
               amount: amount,
               purpose: item.Purpose,
@@ -807,7 +929,7 @@ export class TransactionService {
     let validations = [];
     if (
       !file ||
-      !file['InterbankTransfers'] || 
+      !file['InterbankTransfers'] ||
       !Array.isArray(file['InterbankTransfers']) ||
       file['InterbankTransfers'].length === 0
     ) {
@@ -820,11 +942,11 @@ export class TransactionService {
     } else {
       /* check first row if any of the headers is undefined */
       const firstRow = file['InterbankTransfers'][0];
-      if (firstRow.BankIdentifierCode === undefined || 
-        firstRow.RecipientAccountNumber === undefined || 
-        firstRow.RecipientAccountName === undefined || 
-        firstRow.Currency === undefined || 
-        firstRow.Amount === undefined || 
+      if (firstRow.BankIdentifierCode === undefined ||
+        firstRow.RecipientAccountNumber === undefined ||
+        firstRow.RecipientAccountName === undefined ||
+        firstRow.Currency === undefined ||
+        firstRow.Amount === undefined ||
         firstRow.Purpose === undefined
       ) {
         this.logger.debug(
@@ -1579,9 +1701,9 @@ export class TransactionService {
         .execute();
 
       // create a running balance entry
-      await this.dataSource.getRepository(RunningBalance).insert({            
+      await this.dataSource.getRepository(RunningBalance).insert({
         transactionId: transactionDetailsId,
-        walletId: creditToWallet.id,        
+        walletId: creditToWallet.id,
         amount: Math.round(creditAmount),
         ending: result.raw[0].CurrentBalance,
       });
@@ -1662,10 +1784,10 @@ export class TransactionService {
         }
 
         // create a running balance entry
-        await this.dataSource.getRepository(RunningBalance).insert({            
+        await this.dataSource.getRepository(RunningBalance).insert({
           transactionId: transactionDetailsId,
           walletId: debitFromWallet.id,
-          amount: Math.round(total_debit),          
+          amount: Math.round(total_debit),
           ending: result.raw[0].CurrentBalance,
         });
 
@@ -1880,8 +2002,8 @@ export class TransactionService {
   }
 
   async sendTransactionList(params) {
-    
-    let  {
+
+    let {
       userId,
       walletId,
       personId,
@@ -1891,8 +2013,8 @@ export class TransactionService {
       toDate,
       type,
       email
-    } = params; 
-  
+    } = params;
+
     if (!walletId) {
       throw new RpcException({
         statusCode: HttpStatus.BAD_REQUEST,
@@ -1901,7 +2023,7 @@ export class TransactionService {
         data: { params },
       });
     }
- 
+
     let transactionCodeIds = null;
     if (transactionCodeIds) {
       transactionCodeIds = transactionCodeIds.split(",").map(n => parseInt(n));
@@ -1974,7 +2096,7 @@ export class TransactionService {
           qb.where("creditToWallet.id = :walletId", { walletId: walletId })
             .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
         })
-      ) 
+      )
 
     if (transactionCodeIds) {
       qb.andWhere("batchReference.transactionCodeId IN (:...transactionCodeIds)", { transactionCodeIds });
@@ -1988,7 +2110,7 @@ export class TransactionService {
         fromDate: fromDate,
         toDate: toDate,
       });
-    } 
+    }
 
     if (type) {
       switch (type) {
@@ -2021,8 +2143,8 @@ export class TransactionService {
 
     qb.orderBy("transactionDetails.dateTimeCreated", "DESC")
       .addOrderBy("transactionDetails.id", "DESC")
- 
-    const result = await qb.getManyAndCount();   
+
+    const result = await qb.getManyAndCount();
     const transactionList = result[0];
 
     const personDetails = await this.dataSource.getRepository(PersonContact)
@@ -2032,15 +2154,15 @@ export class TransactionService {
       .where("wallet.id = :walletId", { walletId: walletId })
       .andWhere("pc.contactOptionId IN (:...contactOptionIds)", { contactOptionIds: [2] })
       .orderBy("pc.ID", "ASC")
-      .getRawOne();  
-  
+      .getRawOne();
+
     const statusText = {
       '-1': 'Failed',
       '-2': 'Failed',
       '1': 'Success',
       '0': 'Pending',
       '2': 'Reversal'
-    } 
+    }
 
     const buffer = await this.excelService.generateExcel([
       { header: 'Email', key: 'email' },
@@ -2048,39 +2170,39 @@ export class TransactionService {
       { header: 'Creditor Account', key: 'creditorAccount' },
       { header: 'Transaction Code', key: 'transactionCode' },
       { header: 'Transaction Name', key: 'transactionName' },
-      { header: 'Transaction Reference Number', key: 'transactionReferenceNumber' },  
-      { header: 'Status', key: 'status' }, 
+      { header: 'Transaction Reference Number', key: 'transactionReferenceNumber' },
+      { header: 'Status', key: 'status' },
       { header: 'Date', key: 'dateTimeCreated' },
-      { header: 'Transaction Type', key: 'transactionType'},
+      { header: 'Transaction Type', key: 'transactionType' },
       { header: 'Transaction Amount', key: 'transactionAmount' },
-      { header: 'Transaction Fee', key: 'transactionFee' }, 
-      { header: 'Running Balance', key: 'runningBalance' }, 
-    ], transactionList.map( (value) => {
-     
-      let isCredit = (String(value?.creditToWallet?.id) == String(walletId))  
+      { header: 'Transaction Fee', key: 'transactionFee' },
+      { header: 'Running Balance', key: 'runningBalance' },
+    ], transactionList.map((value) => {
+
+      let isCredit = (String(value?.creditToWallet?.id) == String(walletId))
       let runningBalance = Array.isArray(value?.runningBalance) && value?.runningBalance.find(balance =>
         String(balance.walletId) == String(walletId)
       )
       return {
-        'email': personDetails?.email, 
-        'debitorAccount': value?.debitFromWallet?.accountNumber || '', 
+        'email': personDetails?.email,
+        'debitorAccount': value?.debitFromWallet?.accountNumber || '',
         'creditorAccount': value?.creditToWallet?.accountNumber || '',
-        'transactionCode': value.batchReference?.transactionCode?.transactionCode, 
-        'transactionName': value.batchReference?.transactionCode?.alias, 
-        'transactionReferenceNumber': value.transactionReferenceNumber, 
-        'status':  statusText?.[value.status.toString()] || value.status,
-        'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'), 
-        'transactionType': isCredit?'Credit':'Debit',
-        'transactionAmount': moneyFormatter((value.transactionAmount - value.transactionFee)/100),
-        'transactionFee': moneyFormatter((value.transactionFee)/100), 
-        'runningBalance':  runningBalance?.ending? moneyFormatter((runningBalance.ending)/100) : ''
+        'transactionCode': value.batchReference?.transactionCode?.transactionCode,
+        'transactionName': value.batchReference?.transactionCode?.alias,
+        'transactionReferenceNumber': value.transactionReferenceNumber,
+        'status': statusText?.[value.status.toString()] || value.status,
+        'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'),
+        'transactionType': isCredit ? 'Credit' : 'Debit',
+        'transactionAmount': moneyFormatter((value.transactionAmount - value.transactionFee) / 100),
+        'transactionFee': moneyFormatter((value.transactionFee) / 100),
+        'runningBalance': runningBalance?.ending ? moneyFormatter((runningBalance.ending) / 100) : ''
       }
     }))
-     
+
     const application = await this.dataSource.getRepository(Application).findOneBy({
       id: applicationId,
     });
-    
+
 
     // For testing the attachment file generate
     /*
@@ -2114,25 +2236,25 @@ export class TransactionService {
           disposition: 'attachment',
         }
       ]
-    }); 
+    });
   }
 
 
-  async sendMemberList(params) { 
+  async sendMemberList(params) {
 
     const persons = await this.dataSource.getRepository(Person)
-    .createQueryBuilder('p')
-    .innerJoinAndSelect('p.user', 'user') 
-    .innerJoinAndSelect('p.personMetadatas', 'personMetadatas') 
-    .innerJoinAndSelect('p.wallets', 'wallets')
-    .innerJoinAndSelect('p.personContacts', 'personContacts')
-    .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
-    .andWhere("personMetadatas.key = :key", { key: 'MEMBER_NUMBER' })
-    .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
-    .orderBy('p.firstName', 'ASC') 
-    .addOrderBy('p.lastName', 'ASC')
-    .getMany();
-    
+      .createQueryBuilder('p')
+      .innerJoinAndSelect('p.user', 'user')
+      .innerJoinAndSelect('p.personMetadatas', 'personMetadatas')
+      .innerJoinAndSelect('p.wallets', 'wallets')
+      .innerJoinAndSelect('p.personContacts', 'personContacts')
+      .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
+      .andWhere("personMetadatas.key = :key", { key: 'MEMBER_NUMBER' })
+      .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
+      .orderBy('p.firstName', 'ASC')
+      .addOrderBy('p.lastName', 'ASC')
+      .getMany();
+
     const buffer = await this.excelService.generateExcel([
       { header: 'First Name', key: 'firstName' },
       { header: 'Last Name', key: 'lastName' },
@@ -2143,30 +2265,30 @@ export class TransactionService {
       { header: 'eKYC Status', key: 'kycStatus' },
       { header: 'Datetime registered', key: 'dateTimeCreated' },
       { header: 'Datetime of ekyc verification', key: 'dateEkyc' },
-    ],  persons.map((value) => { 
-        let kycStatus = {
-          '1': 'UNVERIFIED',
-          '2': 'PENDING',
-          '3': 'VERIFIED'
-        }  
-        
-        return {
-          'firstName': value.firstName,
-          'lastName': value.lastName,
-          'mobileNumber': value['personContacts']? value['personContacts'].length > 0? value['personContacts'][0]['value'] : '' : '', 
-          'accountNumber': value['wallets']? value['wallets'].length > 0? value['wallets'][0]['accountNumber'] : '' : '',
-          'accountStatus': value.user.isActive? 'ACTIVE': 'DEACTIVATED',
-          'psslaiAccountNumber': value['personMetadatas']? value['personMetadatas'].length > 0? value['personMetadatas'][0]['value'] : '' : '', 
-          'kycStatus': value.kycStatus? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
-          'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
-          'dateEkyc': value.dateKycVerify? moment(new Date(value.dateKycVerify)).format('LLL') : ''
-        }
+    ], persons.map((value) => {
+      let kycStatus = {
+        '1': 'UNVERIFIED',
+        '2': 'PENDING',
+        '3': 'VERIFIED'
+      }
+
+      return {
+        'firstName': value.firstName,
+        'lastName': value.lastName,
+        'mobileNumber': value['personContacts'] ? value['personContacts'].length > 0 ? value['personContacts'][0]['value'] : '' : '',
+        'accountNumber': value['wallets'] ? value['wallets'].length > 0 ? value['wallets'][0]['accountNumber'] : '' : '',
+        'accountStatus': value.user.isActive ? 'ACTIVE' : 'DEACTIVATED',
+        'psslaiAccountNumber': value['personMetadatas'] ? value['personMetadatas'].length > 0 ? value['personMetadatas'][0]['value'] : '' : '',
+        'kycStatus': value.kycStatus ? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
+        'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
+        'dateEkyc': value.dateKycVerify ? moment(new Date(value.dateKycVerify)).format('LLL') : ''
+      }
     }))
 
     const application = await this.dataSource.getRepository(Application).findOneBy({
       id: params.applicationId,
     });
- 
+
     const base64Excel = buffer.toString('base64');
     this.mailService.sendEmailAttachment({
       emailTo: params.email,
@@ -2190,7 +2312,7 @@ export class TransactionService {
           disposition: 'attachment',
         }
       ]
-    }); 
+    });
 
     let seconds = microtime.now();
     return `ML-${seconds}`;

@@ -35,6 +35,8 @@ export const PROCESS_BULK_DISBURSEMENT = 'ProcessBulkDisbursement';
 export const QUERY_PENDING_UNIONBANK_TRANSACTIONS = 'QueryPendingUnionbankTransactions';
 export const QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS = 'QueryUnprocessedInstaPayWebhooks';
 export const WALLET_BALANCE_UPDATED = 'WalletBalanceUpdated';
+export const TRANSACTION_DEDUPLICATION = 'TransactionDeduplication';
+export const RETRIGGER_TRANSACTION_CALLBACK = 'RetriggerTransactionCallback';
 
 export const TEST_QUEUE = 'TestQueue';
 export const SEND_MEMBER_LIST = 'SEND_MEMBER_LIST';

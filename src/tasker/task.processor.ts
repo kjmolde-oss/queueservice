@@ -13,12 +13,14 @@ import {
   QUERY_PENDING_TRANSACTIONS, 
   QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
   QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
+  RETRIGGER_TRANSACTION_CALLBACK, 
   RUN_DAILY_ACCOUNTING_CHECKS,
   RUN_MONTHLY_ACCOUNTING_CYCLE, 
   SEND_MEMBER_LIST, 
   SEND_TRANSACTION_HISTORY_LIST, 
   TASK_QUEUE, 
   TEST_QUEUE, 
+  TRANSACTION_DEDUPLICATION, 
   TRIGGER_INSTAPAY_WEBHOOK,
   WALLET_BALANCE_UPDATED
 } from "../constants";
@@ -189,6 +191,27 @@ export class TaskProcessor {
     return true;
   }
 
+  @Process({ name: RETRIGGER_TRANSACTION_CALLBACK, concurrency: 1 })
+  public async retriggerTransactionCallback(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Retriggering transaction callback',
+      'Queue Service - Callback'
+    );
+    try {
+      return this.transactionService.retriggerTransactionCallback(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with retriggering transaction callback: " + error.message,
+        'Queue Service - Callback'
+      );
+    }
+    return true;
+  }
+
   @Process({ name: QUERY_PENDING_TRANSACTIONS, concurrency: 1 })
   public async queryPendingTransactions(job: Job<{ params: any }>) {
     let params = job.data;
@@ -334,6 +357,28 @@ export class TaskProcessor {
       );
       return false;
     }
+  }
+
+  @Process({ name: TRANSACTION_DEDUPLICATION, concurrency: 1 })
+  public async processTransactionDeduplication(job: Job<{ params: any }>) {
+    let params = job.data;
+
+    this.logger.debug(
+      { params },
+      'Processing of transaction deduplication',
+      'Queue Service - Deduplication'
+    );
+    try {
+      return this.transactionService.runDeduplication(params);
+    } catch (error) {
+      this.logger.error(
+        job,
+        "Something went wrong with processing of transaction deduplication: " + error.message,
+        'Queue Service - Deduplication'
+      );
+      return false;
+    }
+    return true;
   }
 
   @Process({ name: PROCESS_INSTAPAY_WEBHOOK, concurrency: 1 })
