@@ -118,7 +118,7 @@ export class TransactionService {
 
     const references = params?.references ?? [];
     this.logger.error(
-      { references },
+      { params, references },
       `Deduplication References`,
       'Queue Service - Deduplication'
     );
