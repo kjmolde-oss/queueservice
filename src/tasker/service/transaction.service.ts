@@ -109,12 +109,42 @@ export class TransactionService {
       `Callback retrigger failed. Missing transaction details.`,
       'Queue Service - Retrigger Callback'
     )
-
   }
 
   async runDeduplication(params) {
     /** params.runDate, params.references */
+    /** process in chunks of 1000 concurrency of 2 and process items in concurrency 3*/
     const transactionRepository = this.dataSource.getRepository(TransactionDetails);
+
+    function chunkArray<T>(arr: T[], size: number): T[][] {
+      const chunks: T[][] = [];
+      for (let i = 0; i < arr.length; i += size) {
+        chunks.push(arr.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    const processItem = async (item: string): Promise<string> => {
+      const transactions = await transactionRepository.find({
+        where: {
+          status: 1,
+          aggregatorReferenceNumber: item,
+          aggregatorId: 2
+        }
+      });
+
+      if (transactions?.length) {
+        const limit = promiseLimit(3);
+        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
+      } else {
+        this.logger.error(
+          { item },
+          `Transactions not found for aggregator reference number: ${item}`,
+          'Queue Service - Deduplication'
+        );
+      }
+      return `Processed ${item}`;
+    }
 
     const references = params?.references ?? [];
     this.logger.error(
@@ -122,7 +152,32 @@ export class TransactionService {
       `Deduplication References`,
       'Queue Service - Deduplication'
     );
+
+    const chunks = chunkArray(references, 1000);
+
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      this.logger.debug(
+        { },
+        `Processing chunk ${i + 1}/${chunks.length}`,
+        'Queue Service - Retrigger Callback'
+      );
+
+      const limit = promiseLimit(2);
+      const results = await Promise.all(
+        chunk.map((item: string) =>
+          limit(() => processItem(item))
+        )
+      );
+
+      this.logger.debug(
+        { },
+        `Finished chunk ${i + 1}: ${results.length} items`,
+        'Queue Service - Retrigger Callback'
+      );
+    }
     // loop through the params.references
+    /*
     for (const item of references) {
       const transactions = await transactionRepository.find({
         where: {
@@ -133,6 +188,8 @@ export class TransactionService {
       });
 
       if (transactions) {
+        const limit = promiseLimit(5);
+        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
         for (const transaction of transactions) {
           const resp = await this.processTransaction(transaction);
           this.logger.debug(
@@ -149,6 +206,7 @@ export class TransactionService {
         );
       }
     }
+    */
   }
 
   async processTransaction(transaction: TransactionDetails) {
