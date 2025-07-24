@@ -56,7 +56,7 @@ export class NotificationProcessor {
     );
   }
 
-  @Process({ name: SEND_NOTIFICATION_TO_QUEUE, concurrency: 1 })
+  @Process({ name: SEND_NOTIFICATION_TO_QUEUE, concurrency: 10 })
   public async sendNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -86,7 +86,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 1 }) 
+  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 10 }) 
   public async sendPrivateNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -113,7 +113,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 1 })
+  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 10 })
   public async sendWebhookNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
