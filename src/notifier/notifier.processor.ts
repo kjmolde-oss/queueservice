@@ -236,7 +236,7 @@ export class NotificationProcessor {
   // Process for sending InstaPay POST to Queue
   // This is used for sending the POST request to the InstaPay API
   // This may update the transaction details table once the POST request is successful
-  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 1 })
+  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 10 })
   public async sendInstapayPostToQueue(job: Job<any>) {
     let params = job.data;
     /* params url, data, headers, transactionId */
