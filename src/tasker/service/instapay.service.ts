@@ -267,7 +267,7 @@ export class InstapayService {
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
-            this.client.send(
+            this.client.emit(
               { cmd: 'notify-webhook-recipient' },
               {
                 webhookUrl: merchantDetails?.cashInWebhookURL,
@@ -1081,7 +1081,7 @@ export class InstapayService {
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
-            this.client.send(
+            this.client.emit(
               { cmd: 'notify-webhook-recipient' },
               {
                 webhookUrl: merchantDetails?.cashInWebhookURL,
@@ -1321,7 +1321,7 @@ export class InstapayService {
             await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
             if (merchantDetails) {
               // inform recipient of the transaction via webhook URL
-              this.client.send(
+              this.client.emit(
                 { cmd: 'notify-webhook-recipient' },
                 {
                   webhookUrl: merchantDetails?.cashOutWebhookURL,
@@ -1415,7 +1415,7 @@ export class InstapayService {
         }
         if (merchantDetails) {
           // inform recipient of the transaction via webhook URL
-          this.client.send(
+          this.client.emit(
             { cmd: 'notify-webhook-recipient' },
             {
               webhookUrl: merchantDetails?.cashOutWebhookURL,

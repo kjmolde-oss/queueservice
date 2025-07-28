@@ -262,7 +262,7 @@ export class GCashService {
       }
       if (merchantDetails) {
         // inform recipient of the transaction via webhook URL
-        this.client.send(
+        this.client.emit(
           { cmd: 'notify-webhook-recipient' },
           {
             webhookUrl: merchantDetails?.cashInWebhookURL,

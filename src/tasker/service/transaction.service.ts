@@ -75,7 +75,7 @@ export class TransactionService {
       const walletDetails = await walletRepository.findOneBy({ id: transaction.creditToWalletId });
       const merchantDetails = await merchantRepository.findOneBy({ personId: walletDetails.personId });
       if (merchantDetails) {
-        this.client.send(
+        this.client.emit(
           { cmd: 'notify-webhook-recipient' },
           {
             webhookUrl: merchantDetails.cashInWebhookURL,
