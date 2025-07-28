@@ -101,7 +101,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 1 })
+  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 10 })
   public async processGCashNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -131,7 +131,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 1 })  
+  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 10 })  
   public async processDragonPayCashInNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -161,7 +161,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 1 })
+  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 10 })
   public async processDragonPayCashOutNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -191,7 +191,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: RETRIGGER_TRANSACTION_CALLBACK, concurrency: 1 })
+  @Process({ name: RETRIGGER_TRANSACTION_CALLBACK, concurrency: 5 })
   public async retriggerTransactionCallback(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -338,7 +338,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 1 })
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 10 })
   public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -424,7 +424,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 1 })
+  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 5 })
   public async processBulkDisbursement(job: Job<{ params: any }>) {
     let params = job.data;
 
