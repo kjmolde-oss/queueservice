@@ -859,16 +859,27 @@ export class TransactionService {
     const amountsWithFees = await Promise.all(
       file['WalletTransfers'].map(async (item) => {
         let amount = parseFloat(item.Amount) * 100;
-        const transactionFee = await getTransactionFee(dataSourceManager, {
-          amount: amount,
-          institutionId: InstitutionsList.TRAXION_TRANSFER,
-          transactionCodeId: Number(transactionCode.id),
-          transactionCode: transactionCode.transactionCode,
-          applicationId: bd.applicationId,
-          userId: sender.userId,
-          merchantId: bd.merchantId || null
-        });
-        return Number(transactionFee.totalAmount);
+        if (amount >= Number.MAX_SAFE_INTEGER) {
+          this.logger.debug(
+            { amount },
+            'Amount exceeds maximum integer limit',
+            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+          );
+          const amountValue = moneyFormatter(item.Amount, 2, item.Currency);
+          validations.push(`The amount of '${amountValue}' exceeds the maximum value for Amount Column.`);
+          return 0;
+        } else {
+          const transactionFee = await getTransactionFee(dataSourceManager, {
+            amount: amount,
+            institutionId: InstitutionsList.TRAXION_TRANSFER,
+            transactionCodeId: Number(transactionCode.id),
+            transactionCode: transactionCode.transactionCode,
+            applicationId: bd.applicationId,
+            userId: sender.userId,
+            merchantId: bd.merchantId || null
+          });
+          return Number(transactionFee.totalAmount);
+        }
       })
     );
     const totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
@@ -1499,8 +1510,6 @@ export class TransactionService {
     try {
       let walletRepository = runner.manager.getRepository(Wallet);
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
-
-      console.log(amount, Number.MAX_SAFE_INTEGER, amount >= Number.MAX_SAFE_INTEGER);
 
       if (amount >= Number.MAX_SAFE_INTEGER) {
         this.logger.debug(

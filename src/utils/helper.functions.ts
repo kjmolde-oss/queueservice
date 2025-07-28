@@ -206,6 +206,10 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
       amount
     } = params;
 
+    if (amount >= Number.MAX_SAFE_INTEGER) {
+      throw new Error(`Invalid amount detected: ${amount}`);
+    }
+
     const transactionFeeRepository = dataSource.getRepository(TransactionFee);
     // let amount = Math.round(params.amount);
     let result_object = {
