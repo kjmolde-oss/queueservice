@@ -75,7 +75,7 @@ export class TransactionService {
       const walletDetails = await walletRepository.findOneBy({ id: transaction.creditToWalletId });
       const merchantDetails = await merchantRepository.findOneBy({ personId: walletDetails.personId });
       if (merchantDetails) {
-        this.client.emit(
+        this.client.send(
           { cmd: 'notify-webhook-recipient' },
           {
             webhookUrl: merchantDetails.cashInWebhookURL,
@@ -966,7 +966,7 @@ export class TransactionService {
       }
     );
 
-    this.client.emit({ cmd: 'private-app-notification' }, {
+    this.client.send({ cmd: 'private-app-notification' }, {
       personCode: sender.personCode.toLowerCase(),
       applicationId: bd.applicationId,
       message: {
@@ -1198,7 +1198,7 @@ export class TransactionService {
       }
     );
 
-    this.client.emit({ cmd: 'private-app-notification' }, {
+    this.client.send({ cmd: 'private-app-notification' }, {
       personCode: sender.personCode.toLowerCase(),
       applicationId: bd.applicationId,
       message: {
@@ -1500,7 +1500,9 @@ export class TransactionService {
       let walletRepository = runner.manager.getRepository(Wallet);
       let transactionDetailsRepo = runner.manager.getRepository(TransactionDetails);
 
-      if (amount > Number.MAX_SAFE_INTEGER) {
+      console.log(amount, Number.MAX_SAFE_INTEGER, amount >= Number.MAX_SAFE_INTEGER);
+
+      if (amount >= Number.MAX_SAFE_INTEGER) {
         this.logger.debug(
           { ...row_item },
           `An amount is invalid on row # ${row_number}: ${row_item.Amount}.`,
@@ -1537,7 +1539,7 @@ export class TransactionService {
       let creditAmount = Number(transactionFee.amount);
 
       if (totalAmount < 0 || feeAmount < 0 || creditAmount < 0) {
-        this.logger.debug(
+        this.logger.debug( 
           { ...row_item },
           `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${row_item.Amount}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'

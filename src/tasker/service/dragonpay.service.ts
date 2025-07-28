@@ -380,7 +380,7 @@ export class DragonPayService {
 
       if (person_object) {
         // inform recipient of the transaction update
-        this.client.emit({ cmd: 'private-app-notification' }, {
+        this.client.send({ cmd: 'private-app-notification' }, {
           personCode: person_object.personCode.toLowerCase(),
           applicationId: batch_object?.applicationId || 1,
           message: {

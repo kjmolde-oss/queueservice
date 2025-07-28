@@ -442,7 +442,7 @@ export class UnionbankService {
 
           // inform recipient of the transaction via WebSockets
           this.client
-            .emit(
+            .send(
               { cmd: "private-app-notification" },
               {
                 personCode: account.personCode.toLowerCase(),

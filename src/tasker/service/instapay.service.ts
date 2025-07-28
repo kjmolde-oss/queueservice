@@ -267,7 +267,7 @@ export class InstapayService {
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
-            this.client.emit(
+            this.client.send(
               { cmd: 'notify-webhook-recipient' },
               {
                 webhookUrl: merchantDetails?.cashInWebhookURL,
@@ -290,7 +290,7 @@ export class InstapayService {
           const transfer_date = await dateFormat(transactionDate);
 
           // inform recipient of the transaction via WebSockets
-          this.client.emit({ cmd: 'private-app-notification' }, {
+          this.client.send({ cmd: 'private-app-notification' }, {
             personCode: account.personCode.toLowerCase(),
             applicationId: applicationId,
             message: {
@@ -303,7 +303,7 @@ export class InstapayService {
             error: (err) => console.error('Failed to send message', err),
           });
           if (referenceLabelObj) {
-            this.client.emit({ cmd: 'private-app-notification' }, {
+            this.client.send({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
               applicationId: applicationId,
               message: {
@@ -1081,7 +1081,7 @@ export class InstapayService {
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
-            this.client.emit(
+            this.client.send(
               { cmd: 'notify-webhook-recipient' },
               {
                 webhookUrl: merchantDetails?.cashInWebhookURL,
@@ -1104,7 +1104,7 @@ export class InstapayService {
           const transfer_date = await dateFormat(transactionDate);
 
           // inform recipient of the transaction via WebSockets
-          this.client.emit({ cmd: 'private-app-notification' }, {
+          this.client.send({ cmd: 'private-app-notification' }, {
             personCode: account.personCode.toLowerCase(),
             applicationId: applicationId,
             message: {
@@ -1117,7 +1117,7 @@ export class InstapayService {
             error: (err) => console.error('Failed to send message', err),
           });
           if (referenceLabelObj) {
-            this.client.emit({ cmd: 'private-app-notification' }, {
+            this.client.send({ cmd: 'private-app-notification' }, {
               personCode: account.personCode.toLowerCase(),
               applicationId: applicationId,
               message: {
@@ -1321,7 +1321,7 @@ export class InstapayService {
             await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
             if (merchantDetails) {
               // inform recipient of the transaction via webhook URL
-              this.client.emit(
+              this.client.send(
                 { cmd: 'notify-webhook-recipient' },
                 {
                   webhookUrl: merchantDetails?.cashOutWebhookURL,
@@ -1372,7 +1372,7 @@ export class InstapayService {
         const transfer_date = await dateFormat(transactionDate);
 
         // inform recipient of the transaction via WebSockets
-        this.client.emit({ cmd: 'private-app-notification' }, {
+        this.client.send({ cmd: 'private-app-notification' }, {
           personCode: account.personCode.toLowerCase(),
           applicationId: applicationId,
           message: {
@@ -1395,7 +1395,7 @@ export class InstapayService {
                 referenceLabel: incomingReferenceLabel
               }
             });
-          this.client.emit({ cmd: 'private-app-notification' }, {
+          this.client.send({ cmd: 'private-app-notification' }, {
             personCode: account.personCode.toLowerCase(),
             applicationId: referenceLabel.applicationId || 1,
             message: {
@@ -1415,7 +1415,7 @@ export class InstapayService {
         }
         if (merchantDetails) {
           // inform recipient of the transaction via webhook URL
-          this.client.emit(
+          this.client.send(
             { cmd: 'notify-webhook-recipient' },
             {
               webhookUrl: merchantDetails?.cashOutWebhookURL,

@@ -243,7 +243,7 @@ export class GCashService {
 
       if (person_object) {
         // inform recipient of the transaction update
-        this.client.emit({ cmd: 'private-app-notification' }, {
+        this.client.send({ cmd: 'private-app-notification' }, {
           personCode: person_object.personCode.toLowerCase(),
           applicationId: batch_object?.applicationId || 1,
           message: {
@@ -262,7 +262,7 @@ export class GCashService {
       }
       if (merchantDetails) {
         // inform recipient of the transaction via webhook URL
-        this.client.emit(
+        this.client.send(
           { cmd: 'notify-webhook-recipient' },
           {
             webhookUrl: merchantDetails?.cashInWebhookURL,
