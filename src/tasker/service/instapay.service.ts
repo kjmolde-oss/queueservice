@@ -416,7 +416,7 @@ export class InstapayService {
         },
         order: { datetimeRecorded: 'ASC' },
         skip: 0,
-        take: parseInt(process.env.WEBHOOK_RETRIGGER_COUNT || '100', 10)
+        take: 100 // only take 100 at a time
       });
     this.logger.debug(
       params,
@@ -562,7 +562,7 @@ export class InstapayService {
         .execute();
 
       // create a running balance entry
-      await this.dataSource.getRepository(RunningBalance).insert({
+      await manager.getRepository(RunningBalance).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
         amount: Math.round(credit_amount),
@@ -577,6 +577,7 @@ export class InstapayService {
         creditDebit: 'cr',
         dateTimeCreated: new Date()
       });
+
     } catch (error) {
       this.logger.error(
         { transactionDetailsId, creditToWallet, creditAmount, error },
@@ -761,12 +762,22 @@ export class InstapayService {
         dateTimeStatusUpdated: transactionDate
       });
 
-      await this.creditToWalletWithLedgerEntry(
-        runner.manager,
-        transactionDetailsId,
-        creditToWallet,
-        Math.round(transactionFeeObject.amount)
-      );
+      const transactionKey = 'ITP_TXN:' + transactionDetailsId;
+      if (await this.redisClient.exists(transactionKey)) {
+        this.logger.warn(
+          { transactionDetailsId, context },
+          'Transaction already exists in Redis cache.',
+          'Queue Service - InstaPay Webhook'
+        );
+      } else {
+        await this.redisClient.set(transactionKey, 'true', 'EX', 3600); // set key with 1 hour expiration
+        await this.creditToWalletWithLedgerEntry(
+          runner.manager,
+          transactionDetailsId,
+          creditToWallet,
+          Math.round(transactionFeeObject.amount)
+        );
+      }
 
       await runner.manager.getRepository(InstaPayTransactionLogs)
         .update({ id: instapayTransactionLogId }, { status: 1, transactionId: transactionDetailsId });
