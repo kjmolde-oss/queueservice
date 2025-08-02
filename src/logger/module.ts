@@ -61,7 +61,7 @@ const defaultOpts = {
                     colorize: true,
                     singleLine: true,
                     levelFirst: false,
-                    translateTime: "yyyy-MM-dd'T'HH:mm:ss.l'Z'",
+                    translateTime: "SYS:yyyy-mm-dd'T'HH:MM:ss.l +0800",
                     messageFormat: "{req.headers.x-correlation-id} [{context}] {responseTime} {msg}",
                     ignore: "pid,hostname,context,req,res,responseTime",
                     errorLikeObjectKeys: ['err', 'error']

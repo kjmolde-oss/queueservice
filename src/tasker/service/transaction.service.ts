@@ -334,7 +334,7 @@ export class TransactionService {
       return true;
 
     } catch (error) {
-      this.logger.debug(
+      this.logger.error(
         { transaction },
         `Error encountered while processing transaction dedupliction: Error: ${error.message}`,
         'Queue Service - Deduplication'
