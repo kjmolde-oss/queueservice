@@ -770,13 +770,13 @@ export class InstapayService {
           'Queue Service - InstaPay Webhook'
         );
       } else {
-        await this.redisClient.set(transactionKey, 'true', 'EX', 3600); // set key with 1 hour expiration
         await this.creditToWalletWithLedgerEntry(
           runner.manager,
           transactionDetailsId,
           creditToWallet,
           Math.round(transactionFeeObject.amount)
         );
+        await this.redisClient.set(transactionKey, 'true', 'EX', 3600); // set key with 1 hour expiration
       }
 
       await runner.manager.getRepository(InstaPayTransactionLogs)
