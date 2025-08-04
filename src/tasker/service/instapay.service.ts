@@ -68,6 +68,8 @@ export class InstapayService {
     this.PASSWORD = process.env.UB_PASSWORD;
     this.MAX_RETRIES = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_MAX_RETRIES || '2', 10);
     this.RETRY_DELAY = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_RETRY_DELAY || '500', 10);
+
+    console.log("Redis: ", this.redisClient instanceof Redis);
   }
 
   async retry<T>(
@@ -197,7 +199,7 @@ export class InstapayService {
           return false;
         }
         if (account.kycStatus != 3) {
-          this.logger.warn(
+          this.logger.debug(
             { transactionId: thirdPartyReferenceNumber, ...params },
             'NOTICE: Person is not yet verified.',
             'Queue Service - InstaPay Webhook'
@@ -230,10 +232,10 @@ export class InstapayService {
         let batchReferenceNumber = uuid();
         let creditToWalletId = account.walletId;
 
-        const { 
+        const {
           instapayTransactionLogId,
           headerId,
-          transactionDetailsId 
+          transactionDetailsId
         } = await this.doUpdateTransaction(
           {
             transactionReferenceNumber,
@@ -252,12 +254,12 @@ export class InstapayService {
         );
 
         this.logger.debug(
-          { 
-            ...params, 
+          {
+            ...params,
             response: {
               instapayTransactionLogId,
               headerId,
-              transactionDetailsId 
+              transactionDetailsId
             }
           },
           'Successful transaction update for credit transfer processing.',
@@ -733,9 +735,31 @@ export class InstapayService {
     const transactionDate = new Date();
 
     try {
-
+      
       const creditToWallet = await walletRepo.findOne({ where: { id: creditToWalletId } });
       if (!creditToWallet) throw new Error('Wallet not found');
+
+      const lockKey = `ITP_TXN:${transactionDetailsId}:in_progress`;
+      const doneKey = `ITP_TXN:${transactionDetailsId}:done`;
+
+      if (await this.redisClient.exists(doneKey)) {
+        this.logger.warn(
+          { transactionDetailsId, context },
+          'Transaction already processed.',
+          'Queue Service - InstaPay Webhook'
+        );
+        throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transactionDetailsId}`);
+      }
+
+      const locked = await this.redisClient.set(lockKey, 'true', 'EX', 600, 'NX'); //lock for 5 minutes
+      if (!locked) {
+        this.logger.warn(
+          { transactionDetailsId, context },
+          'Transaction is being processed or already done.',
+          'Queue Service - InstaPay Webhook'
+        );
+        throw new Error(`Transaction is currently being processed. Transaction ID: ${transactionDetailsId}`);
+      }
 
       await transactionHeaderRepo.update({
         id: headerId
@@ -762,21 +786,23 @@ export class InstapayService {
         dateTimeStatusUpdated: transactionDate
       });
 
-      const transactionKey = 'ITP_TXN:' + transactionDetailsId;
-      if (await this.redisClient.exists(transactionKey)) {
-        this.logger.warn(
-          { transactionDetailsId, context },
-          'Transaction already exists in Redis cache.',
-          'Queue Service - InstaPay Webhook'
-        );
-      } else {
+      try {
         await this.creditToWalletWithLedgerEntry(
           runner.manager,
           transactionDetailsId,
           creditToWallet,
           Math.round(transactionFeeObject.amount)
         );
-        await this.redisClient.set(transactionKey, 'true', 'EX', 3600); // set key with 1 hour expiration
+        await this.redisClient.set(doneKey, 'true', 'EX', 3600);
+        // await this.redisClient.del(lockKey); // release lock for cleanup
+      } catch (err) {
+        this.logger.error(
+          { err, transactionDetailsId }, 
+          'Ledger entry failed', 
+          'Queue Service - InstaPay Webhook'
+        );
+        await this.redisClient.del(lockKey); // release lock to allow retry
+        throw err;
       }
 
       await runner.manager.getRepository(InstaPayTransactionLogs)
@@ -814,7 +840,7 @@ export class InstapayService {
       await runner.release();
     }
 
-    return { 
+    return {
       instapayTransactionLogId,
       headerId,
       transactionDetailsId
@@ -1465,3 +1491,4 @@ export class InstapayService {
   }
 
 }
+

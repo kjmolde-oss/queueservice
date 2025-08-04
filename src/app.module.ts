@@ -8,6 +8,8 @@ import { TaskModule } from './tasker/module';
 import { TextModule } from './texter/module';
 import { NotificationModule } from './notifier/notifier.module';
 import appConfig from './config/app.config';
+import { REDIS_CLIENT } from './constants';
+import Redis from 'ioredis';
 
 @Module({
   imports: [
@@ -23,15 +25,26 @@ import appConfig from './config/app.config';
         },
       }),
     }),
-    OrmModule,    
+    OrmModule,
     AppLoggerModule,
     MailModule,
     TaskModule,
     TextModule,
     NotificationModule
   ],
-  exports: [],
+  exports: [ REDIS_CLIENT ],
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: REDIS_CLIENT,
+      useFactory: () => {
+        const redis = new Redis({
+          host: process.env.REDIS_HOST,
+          port: Number(process.env.REDIS_PORT),
+        });
+        return redis;
+      },
+    },
+  ],
 })
-export class AppModule {}
+export class AppModule { }
