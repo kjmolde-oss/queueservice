@@ -21,8 +21,14 @@ import { MailModule } from "src/mailer/module";
   imports: [
     BullModule.registerQueue({
       name: TASK_QUEUE,
+      defaultJobOptions: {
+        attempts: 1,
+        timeout: 30000, // 30 second timeout
+        removeOnComplete: true,
+        removeOnFail: false,
+      },
       settings: {
-        lockDuration: 10000, // 60 seconds lock
+        lockDuration: 15000, // 60 seconds lock
       },
     },),
     ClientsModule.register([
