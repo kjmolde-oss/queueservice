@@ -283,7 +283,7 @@ export class TaskController {
       'Received request to process InstaPay Webhooks for testing.',
       'Queue Service - InstaPay Webhook'
     );
-    return await this.taskService.processInstaPayWebhookTest(params);
+    return await this.instaPayWebhookProcessing(params);
   }
 
   @MessagePattern({ cmd: 'trigger-instapay-webhook' })

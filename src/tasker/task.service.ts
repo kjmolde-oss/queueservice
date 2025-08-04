@@ -249,9 +249,9 @@ export class TaskService {
       'Queue Service - InstaPay Webhook'
     );
     const referenceNumber = params.referenceNumber;
-    const jobId = `INSTAPAY_WEBHOOK_${referenceNumber}`;
+    const jobId = `INSTAPAY_WEBHOOK_PROCESSING_${referenceNumber}`;
 
-    const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params, {
+    const job = await this.taskQueue.add(INSTAPAY_WEBHOOK_PROCESSING, params, {
       jobId: jobId,
       priority: 0,
       removeOnComplete: {
