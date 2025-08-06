@@ -116,13 +116,27 @@ export class TransactionService {
     /** process in chunks of 1000 concurrency of 2 and process items in concurrency 3*/
     const transactionRepository = this.dataSource.getRepository(TransactionDetails);
 
-    function chunkArray<T>(arr: T[], size: number): T[][] {
+    async function chunkArray<T>(arr: T[], size: number): Promise<T[][]> {
       const chunks: T[][] = [];
       for (let i = 0; i < arr.length; i += size) {
         chunks.push(arr.slice(i, i + size));
       }
       return chunks;
     }
+
+    const limit = promiseLimit(3);
+
+    const processTransactionSafely = async (transaction: TransactionDetails): Promise<void> => {
+      try {
+        await this.processTransaction(transaction);
+      } catch (err) {
+        this.logger.error(
+          { transactionId: transaction.id, error: err },
+          'Failed to process transaction',
+          'Queue Service - Deduplication'
+        );
+      }
+    };
 
     const processItem = async (item: string): Promise<string> => {
       const transactions = await transactionRepository.find({
@@ -134,8 +148,11 @@ export class TransactionService {
       });
 
       if (transactions?.length) {
-        const limit = promiseLimit(3);
-        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
+        await Promise.all(
+          transactions.map(transaction =>
+            limit(() => processTransactionSafely(transaction))
+          )
+        );
       } else {
         this.logger.error(
           { item },
@@ -144,7 +161,7 @@ export class TransactionService {
         );
       }
       return `Processed ${item}`;
-    }
+    };
 
     const references = params?.references ?? [];
     this.logger.error(
@@ -153,60 +170,25 @@ export class TransactionService {
       'Queue Service - Deduplication'
     );
 
-    const chunks = chunkArray(references, 1000);
-
+    const chunks = await chunkArray(references, 5); // per fives
     for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i];
+      const chunk = await chunks[i];
       this.logger.debug(
-        { },
+        {},
         `Processing chunk ${i + 1}/${chunks.length}`,
-        'Queue Service - Retrigger Callback'
+        'Queue Service - Deduplication'
       );
 
-      const limit = promiseLimit(2);
       const results = await Promise.all(
-        chunk.map((item: string) =>
-          limit(() => processItem(item))
-        )
+        chunk.map((item: string) => limit(() => processItem(item)))
       );
 
       this.logger.debug(
-        { },
+        {},
         `Finished chunk ${i + 1}: ${results.length} items`,
-        'Queue Service - Retrigger Callback'
+        'Queue Service - Deduplication'
       );
     }
-    // loop through the params.references
-    /*
-    for (const item of references) {
-      const transactions = await transactionRepository.find({
-        where: {
-          status: 1,
-          aggregatorReferenceNumber: item,
-          aggregatorId: 2
-        }
-      });
-
-      if (transactions) {
-        const limit = promiseLimit(5);
-        await Promise.all(transactions.map(transaction => limit(() => this.processTransaction(transaction))));
-        for (const transaction of transactions) {
-          const resp = await this.processTransaction(transaction);
-          this.logger.debug(
-            { result: resp, transaction },
-            `Transaction processed successfully.`,
-            'Queue Service - Deduplication'
-          );
-        }
-      } else {
-        this.logger.error(
-          { item },
-          `Transactions not found for aggregator reference number: ${item}`,
-          'Queue Service - Deduplication'
-        );
-      }
-    }
-    */
   }
 
   async processTransaction(transaction: TransactionDetails) {
@@ -324,9 +306,61 @@ export class TransactionService {
             }
           })
         );
-
         // delete the ledger entries
         await ledgerRepository.delete({ transactionId: transaction.id });
+      } else {
+        /* This only deletes the duplicated ledger entries */
+        const ledgers = await ledgerRepository
+          .find({
+            where: {
+              transactionId: transaction.id,
+            }
+          });
+        /* check if this is a credit or debit, CreditToWallet / DebitFromWallet */
+        if (transaction.creditToWalletId) { // credit
+          if (ledgers.length > 1) {
+            /* delete others except first 1 */
+            const [, ...remaining] = ledgers; // skip the first item 
+            await Promise.all(
+              remaining.map(async (ledgerEntry) => {
+                if (ledgerEntry.creditDebit === 'cr') {
+                  const debitResult = await walletRepository
+                    .createQueryBuilder()
+                    .update()
+                    .set({ currentBalance: () => `currentBalance - ${ledgerEntry.amount}` })
+                    .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                    .andWhere('currentBalance >= :amount', { amount: Math.round(ledgerEntry.amount) })
+                    .execute();
+                  if (debitResult.affected === 0) {
+                    throw new RpcException({
+                      data: { ...transaction },
+                      statusCode: HttpStatusCode.NotModified,
+                      code: 409090,
+                      message: 'Concurrency conflict or Insufficient fund in wallet ID: ' + ledgerEntry.walletId
+                    });
+                  }
+                }
+              })
+            );
+          }
+        } else if (transaction.debitFromWalletId) { // debit
+          if (ledgers.length > 2) {
+            /* delete others except first 2 */
+            const remaining = ledgers.slice(2);
+            await Promise.all(
+              remaining.map(async (ledgerEntry) => {
+                if (ledgerEntry.creditDebit === 'dr') {
+                  await walletRepository
+                    .createQueryBuilder()
+                    .update()
+                    .set({ currentBalance: () => `currentBalance + ${ledgerEntry.amount}` })
+                    .where('id = :walletId', { walletId: ledgerEntry.walletId })
+                    .execute();
+                }
+              })
+            );
+          }
+        }
       }
 
       await runner.commitTransaction();
@@ -1548,7 +1582,7 @@ export class TransactionService {
       let creditAmount = Number(transactionFee.amount);
 
       if (totalAmount < 0 || feeAmount < 0 || creditAmount < 0) {
-        this.logger.debug( 
+        this.logger.debug(
           { ...row_item },
           `An amount is invalid (negative value) after transaction fee computation on row # ${row_number}: ${row_item.Amount}.`,
           'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
