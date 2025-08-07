@@ -347,6 +347,7 @@ export class TaskService {
 
     const job = await this.taskQueue.add(TRANSACTION_DEDUPLICATION, params, {
       jobId: jobId,
+      timeout: 0,
       priority: 1,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),

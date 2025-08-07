@@ -116,7 +116,7 @@ export class TransactionService {
     /** process in chunks of 1000 concurrency of 2 and process items in concurrency 3*/
     const transactionRepository = this.dataSource.getRepository(TransactionDetails);
 
-    async function chunkArray<T>(arr: T[], size: number): Promise<T[][]> {
+    function chunkArray<T>(arr: T[], size: number): T[][] {
       const chunks: T[][] = [];
       for (let i = 0; i < arr.length; i += size) {
         chunks.push(arr.slice(i, i + size));
@@ -170,9 +170,9 @@ export class TransactionService {
       'Queue Service - Deduplication'
     );
 
-    const chunks = await chunkArray(references, 5); // per fives
+    const chunks = chunkArray(references, 5); // per fives
     for (let i = 0; i < chunks.length; i++) {
-      const chunk = await chunks[i];
+      const chunk = chunks[i];
       this.logger.debug(
         {},
         `Processing chunk ${i + 1}/${chunks.length}`,
