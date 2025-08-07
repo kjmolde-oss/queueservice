@@ -284,7 +284,18 @@ export class InstapayService {
                   amount: parseFloat(params['amount'])
                 }
               }
-            );
+            ).subscribe({
+              next: () => this.logger.debug(
+                { params },
+                `Callback sent successfully for transaction ${transactionReferenceNumber}.`,
+                'Queue Service - Credit Transfer'
+              ),
+              error: (err) => this.logger.error(
+                { params, err },
+                `Callback failed to send for transaction ${transactionReferenceNumber}.`,
+                'Queue Service - Credit Transfer'
+              ),
+            });
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -735,7 +746,7 @@ export class InstapayService {
     const transactionDate = new Date();
 
     try {
-      
+
       const creditToWallet = await walletRepo.findOne({ where: { id: creditToWalletId } });
       if (!creditToWallet) throw new Error('Wallet not found');
 
@@ -797,8 +808,8 @@ export class InstapayService {
         // await this.redisClient.del(lockKey); // release lock for cleanup
       } catch (err) {
         this.logger.error(
-          { err, transactionDetailsId }, 
-          'Ledger entry failed', 
+          { err, transactionDetailsId },
+          'Ledger entry failed',
           'Queue Service - InstaPay Webhook'
         );
         await this.redisClient.del(lockKey); // release lock to allow retry
@@ -1133,7 +1144,18 @@ export class InstapayService {
                   amount: parseFloat(params['amount'])
                 }
               }
-            );
+            ).subscribe({
+              next: () => this.logger.debug(
+                { params },
+                `Callback sent successfully for transaction ${transactionReferenceNumber}.`,
+                'Queue Service - Credit Transfer'
+              ),
+              error: (err) => this.logger.error(
+                { params, err },
+                `Callback failed to send for transaction ${transactionReferenceNumber}.`,
+                'Queue Service - Credit Transfer'
+              ),
+            });
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -1373,7 +1395,18 @@ export class InstapayService {
                     amount: parseFloat(params['amount']),
                   }
                 }
-              );
+              ).subscribe({
+                next: () => this.logger.debug(
+                  { params },
+                  `Callback sent successfully for transaction ${transaction.transactionReferenceNumber}.`,
+                  'Queue Service - Update Transaction'
+                ),
+                error: (err) => this.logger.error(
+                  { params, err },
+                  `Callback failed to send for transaction ${transaction.transactionReferenceNumber}.`,
+                  'Queue Service - Update Transaction'
+                ),
+              });
             }
           }
         } else {
@@ -1467,7 +1500,18 @@ export class InstapayService {
                 amount: parseFloat(params['amount'])
               }
             }
-          );
+          ).subscribe({
+            next: () => this.logger.debug(
+              { params },
+              `Callback sent successfully for transaction ${transaction.transactionReferenceNumber}.`,
+              'Queue Service - Update Transaction'
+            ),
+            error: (err) => this.logger.error(
+              { params, err },
+              `Callback failed to send for transaction ${transaction.transactionReferenceNumber}.`,
+              'Queue Service - Update Transaction'
+            ),
+          });
         }
       }
 

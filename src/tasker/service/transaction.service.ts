@@ -93,12 +93,12 @@ export class TransactionService {
         ).subscribe({
           next: () => this.logger.debug(
             { params },
-            `Callback retrigger sent successfully.`,
+            `Callback retrigger sent successfully for transaction ${transaction.transactionReferenceNumber}.`,
             'Queue Service - Retrigger Callback'
           ),
           error: (err) => this.logger.error(
-            { params },
-            `Callback retrigger failed.`,
+            { params, err },
+            `Callback retrigger failed for transaction ${transaction.transactionReferenceNumber}.`,
             'Queue Service - Retrigger Callback'
           ),
         });
@@ -124,7 +124,7 @@ export class TransactionService {
       return chunks;
     }
 
-    const limit = promiseLimit(3);
+    const limit = promiseLimit(2);
 
     const processTransactionSafely = async (transaction: TransactionDetails): Promise<void> => {
       try {
@@ -1024,6 +1024,9 @@ export class TransactionService {
           fileUrl: bd.fileUrl,
         }
       }
+    }).subscribe({
+      next: () => console.log('Message sent successfully for batch ' + batchReferenceNumber),
+      error: (err) => console.error('Failed to send message', err),
     });
 
   }
@@ -1256,6 +1259,9 @@ export class TransactionService {
           fileUrl: bd.fileUrl,
         }
       }
+    }).subscribe({
+      next: () => console.log('Message sent successfully for batch ' + batchReferenceNumber),
+      error: (err) => console.error('Failed to send message', err),
     });
 
   }
