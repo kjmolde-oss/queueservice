@@ -1,26 +1,27 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
-import { Injectable, Scope } from "@nestjs/common";
-import { 
+import { Inject, Injectable, Scope } from "@nestjs/common";
+import {
   INSTAPAY_WEBHOOK_PROCESSING,
   PROCESS_BULK_DISBURSEMENT,
-  PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, 
-  PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, 
-  PROCESS_GCASH_ERROR_CALLBACK, 
-  PROCESS_GCASH_NOTIFICATION, 
-  PROCESS_GCASH_SUCCESS_CALLBACK, 
-  PROCESS_INSTAPAY_WEBHOOK, 
-  QUERY_PENDING_GCASH_TRANSACTIONS, 
-  QUERY_PENDING_TRANSACTIONS, 
-  QUERY_PENDING_UNIONBANK_TRANSACTIONS, 
-  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, 
-  RETRIGGER_TRANSACTION_CALLBACK, 
+  PROCESS_DRAGONPAY_CASHIN_NOTIFICATION,
+  PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION,
+  PROCESS_GCASH_ERROR_CALLBACK,
+  PROCESS_GCASH_NOTIFICATION,
+  PROCESS_GCASH_SUCCESS_CALLBACK,
+  PROCESS_INSTAPAY_WEBHOOK,
+  QUERY_PENDING_GCASH_TRANSACTIONS,
+  QUERY_PENDING_TRANSACTIONS,
+  QUERY_PENDING_UNIONBANK_TRANSACTIONS,
+  QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS,
+  REDIS_CLIENT,
+  RETRIGGER_TRANSACTION_CALLBACK,
   RUN_DAILY_ACCOUNTING_CHECKS,
-  RUN_MONTHLY_ACCOUNTING_CYCLE, 
-  SEND_MEMBER_LIST, 
-  SEND_TRANSACTION_HISTORY_LIST, 
-  TASK_QUEUE, 
-  TEST_QUEUE, 
-  TRANSACTION_DEDUPLICATION, 
+  RUN_MONTHLY_ACCOUNTING_CYCLE,
+  SEND_MEMBER_LIST,
+  SEND_TRANSACTION_HISTORY_LIST,
+  TASK_QUEUE,
+  TEST_QUEUE,
+  TRANSACTION_DEDUPLICATION,
   TRIGGER_INSTAPAY_WEBHOOK,
   WALLET_BALANCE_UPDATED
 } from "../constants";
@@ -31,11 +32,15 @@ import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
 import { UnionbankService } from "./service/unionbank.service";
+import Redlock, { Lock, ResourceLockedError } from 'redlock';
+import Redis from 'ioredis';
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
 export class TaskProcessor {
   constructor(
+    @Inject(REDIS_CLIENT)
+    private readonly redisClient: Redis,
     private readonly gcashService: GCashService,
     private readonly dragonPayService: DragonPayService,
     private readonly instaPayService: InstapayService,
@@ -43,6 +48,13 @@ export class TaskProcessor {
     private readonly unionbankService: UnionbankService,
     private readonly logger: Logger,
   ) { }
+
+  private redlock = new Redlock([this.redisClient], {
+    driftFactor: 0.01,
+    retryCount: 0,
+    retryDelay: 200,
+    retryJitter: 50,
+  });
 
   @OnQueueActive()
   public onActive(job: Job) {
@@ -131,7 +143,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 10 })  
+  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 10 })
   public async processDragonPayCashInNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -254,7 +266,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_SUCCESS_CALLBACK, concurrency: 1 }) 
+  @Process({ name: PROCESS_GCASH_SUCCESS_CALLBACK, concurrency: 1 })
   public async processGCashSuccessCallback(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -347,16 +359,44 @@ export class TaskProcessor {
       'Processing of InstaPay Webhook',
       'Queue Service - InstaPay Webhook'
     );
+
+    const referenceNumber = params['referenceNumber'];
+    const lockKey = `LOCK:INSTAPAY_WEBHOOK:${referenceNumber}`;
+
+    let redlockLock: Lock;
+
     try {
+      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
       return this.instaPayService.instaPayWebhookProcessing(params);
-    } catch (error) {
+    } catch (err) {
+      if (err instanceof ResourceLockedError) {
+        this.logger.warn(
+          { referenceNumber, params },
+          'Duplicating InstaPay Webhook Detected — skipping enqueue.',
+          'Queue Service - InstaPay Webhook'
+        );
+        return '';
+      }
       this.logger.error(
         job,
-        "Something went wrong with processing of InstaPay Webhook: " + error.message,
+        "Something went wrong with processing of InstaPay Webhook: " + err.message,
         'Queue Service - InstaPay Webhook'
       );
-      return false;
+    } finally {
+      /* Release the lock only if acquired */
+      if (redlockLock) {
+        try {
+          await redlockLock.release();
+        } catch (releaseErr) {
+          this.logger.error(
+            releaseErr,
+            `Failed to release lock for ${lockKey}`,
+            'Queue Service - InstaPay Webhook'
+          );
+        }
+      }
     }
+    return false;
   }
 
   @Process({ name: TRANSACTION_DEDUPLICATION, concurrency: 1 })
@@ -403,7 +443,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: TRIGGER_INSTAPAY_WEBHOOK, concurrency: 1 }) 
+  @Process({ name: TRIGGER_INSTAPAY_WEBHOOK, concurrency: 1 })
   public async triggerInstaPayWebhook(job: Job<{ params: any }>) {
     let params = job.data;
 

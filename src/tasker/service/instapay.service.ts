@@ -73,6 +73,15 @@ export class InstapayService {
     console.log("Redis: ", this.redisClient instanceof Redis);
   }
 
+  private redlock = new Redlock(
+    [this.redisClient],
+    {
+      retryCount: 0, /* fail immediately if can't acquire */
+      retryDelay: 0, /* no delay between retries */
+      retryJitter: 0,
+    }
+  );
+
   async retry<T>(
     fn: () => Promise<T>,
     retries = this.MAX_RETRIES,
@@ -234,15 +243,6 @@ export class InstapayService {
         let creditToWalletId = account.walletId;
         const transaction_details_id = params.transactionDetailsId;
 
-        const redlock = new Redlock(
-          [this.redisClient],
-          {
-            retryCount: 0, /* fail immediately if can't acquire */
-            retryDelay: 0, /* no delay between retries */
-            retryJitter: 0,
-          }
-        );
-
         const lockKey = `ITP_TXN:${transaction_details_id}:in_progress`;
         const doneKey = `ITP_TXN:${transaction_details_id}:done`;
 
@@ -260,8 +260,8 @@ export class InstapayService {
 
         try {
           /* if lock acquiring failed, update transaction won't happen */
-          /* acquire a lock for 1 hour, it will be released upon completion anyway */
-          redlockLock = await redlock.acquire([lockKey], 3600 * 1000);
+          /* acquire a lock for .5 hour, it will be released upon completion anyway */
+          redlockLock = await this.redlock.acquire([lockKey], 1800 * 1000, { retryCount: 0 });
 
           const {
             instapayTransactionLogId,
@@ -296,7 +296,7 @@ export class InstapayService {
             'Successful transaction update for credit transfer processing.',
             'Queue Service - InstaPay Webhook'
           );
-          
+
           await this.redisClient.set(doneKey, 'true', 'EX', 86400); // 1 day retention
         } catch (err) {
           if (err instanceof ResourceLockedError) {

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { Queue } from "bull";
 import {
   INSTAPAY_WEBHOOK_PROCESSING,
@@ -224,6 +224,7 @@ export class TaskService {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
     });
+
     return '' + job.id || '';
   }
 
@@ -381,7 +382,7 @@ export class TaskService {
       throw error;
     }
   }
- 
+
   public async sendMemberList(params): Promise<string> {
     const job = await this.taskQueue.add(SEND_MEMBER_LIST, params, {
       timeout: 0,
@@ -390,7 +391,7 @@ export class TaskService {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
     });
-    return ''+job.id || '';
+    return '' + job.id || '';
   }
 
   public async sendTransactionList(params): Promise<string> {
@@ -401,7 +402,7 @@ export class TaskService {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
     });
-    return ''+job.id || '';
+    return '' + job.id || '';
   }
 
 
