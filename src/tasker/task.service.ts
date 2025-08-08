@@ -118,6 +118,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_TRANSACTIONS, params, {
       priority: 10,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -133,6 +134,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_GCASH_TRANSACTIONS, params, {
       priority: 10,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -178,6 +180,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(RUN_MONTHLY_ACCOUNTING_CYCLE, params, {
       priority: 10,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -197,6 +200,7 @@ export class TaskService {
     const job = await this.taskQueue.add(RUN_DAILY_ACCOUNTING_CHECKS, params, {
       jobId: jobId,
       priority: 10,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -284,6 +288,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(PROCESS_BULK_DISBURSEMENT, params, {
       priority: 0,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -299,6 +304,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_UNIONBANK_TRANSACTIONS, params, {
       priority: 10,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -314,6 +320,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, params, {
       priority: 1,
+      timeout: 0,
       removeOnComplete: {
         age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
       }
@@ -376,14 +383,24 @@ export class TaskService {
   }
  
   public async sendMemberList(params): Promise<string> {
-  
-    const job = await this.taskQueue.add(SEND_MEMBER_LIST, params);
+    const job = await this.taskQueue.add(SEND_MEMBER_LIST, params, {
+      timeout: 0,
+      priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
     return ''+job.id || '';
   }
 
   public async sendTransactionList(params): Promise<string> {
-  
-    const job = await this.taskQueue.add(SEND_TRANSACTION_HISTORY_LIST, params);
+    const job = await this.taskQueue.add(SEND_TRANSACTION_HISTORY_LIST, params, {
+      timeout: 0,
+      priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
+    });
     return ''+job.id || '';
   }
 
