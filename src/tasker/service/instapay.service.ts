@@ -23,6 +23,7 @@ import Redis from 'ioredis';
 import { REDIS_CLIENT } from "src/constants";
 import { HttpStatusCode } from "axios";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
+import Redlock, { Lock, ResourceLockedError } from 'redlock';
 
 @Injectable()
 export class InstapayService {
@@ -231,40 +232,95 @@ export class InstapayService {
         transactionReferenceNumber = await this.generateTransactionReferenceNumber(this.dataSource.manager, applicationId);
         let batchReferenceNumber = uuid();
         let creditToWalletId = account.walletId;
+        const transaction_details_id = params.transactionDetailsId;
 
-        const {
-          instapayTransactionLogId,
-          headerId,
-          transactionDetailsId
-        } = await this.doUpdateTransaction(
+        const redlock = new Redlock(
+          [this.redisClient],
           {
-            transactionReferenceNumber,
-            thirdPartyReferenceNumber,
-            batchReferenceNumber,
-            applicationId,
-            institutionId,
-            aggregatorId,
-            senderAccountNumber,
-            senderAccountName,
-            incomingReferenceLabel,
-            referenceLabelObj,
-            creditToWalletId,
-            transactionType
-          }, transactionFeeObject, params
+            retryCount: 0, /* fail immediately if can't acquire */
+            retryDelay: 0, /* no delay between retries */
+            retryJitter: 0,
+          }
         );
 
-        this.logger.debug(
-          {
-            ...params,
-            response: {
-              instapayTransactionLogId,
-              headerId,
-              transactionDetailsId
+        const lockKey = `ITP_TXN:${transaction_details_id}:in_progress`;
+        const doneKey = `ITP_TXN:${transaction_details_id}:done`;
+
+        const existing = await this.redisClient.exists(doneKey);
+        if (existing) {
+          this.logger.warn(
+            { transaction_details_id, params },
+            'Transaction already processed.',
+            'Queue Service - InstaPay Webhook'
+          );
+          throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transaction_details_id}`);
+        }
+
+        let redlockLock: Lock;
+
+        try {
+          /* if lock acquiring failed, update transaction won't happen */
+          /* acquire a lock for 1 hour, it will be released upon completion anyway */
+          redlockLock = await redlock.acquire([lockKey], 3600 * 1000);
+
+          const {
+            instapayTransactionLogId,
+            headerId,
+            transactionDetailsId
+          } = await this.doUpdateTransaction(
+            {
+              transactionReferenceNumber,
+              thirdPartyReferenceNumber,
+              batchReferenceNumber,
+              applicationId,
+              institutionId,
+              aggregatorId,
+              senderAccountNumber,
+              senderAccountName,
+              incomingReferenceLabel,
+              referenceLabelObj,
+              creditToWalletId,
+              transactionType
+            }, transactionFeeObject, params
+          );
+
+          this.logger.debug(
+            {
+              ...params,
+              response: {
+                instapayTransactionLogId,
+                headerId,
+                transactionDetailsId
+              }
+            },
+            'Successful transaction update for credit transfer processing.',
+            'Queue Service - InstaPay Webhook'
+          );
+          
+          await this.redisClient.set(doneKey, 'true', 'EX', 86400); // 1 day retention
+        } catch (err) {
+          if (err instanceof ResourceLockedError) {
+            this.logger.warn(
+              { transaction_details_id, params },
+              'Transaction is being processed or already done.',
+              'Queue Service - InstaPay Webhook'
+            );
+            throw new Error(`Transaction is currently being processed. Transaction ID: ${transaction_details_id}`);
+          }
+          throw err;
+        } finally {
+          if (redlockLock) {
+            try {
+              await redlockLock.release();
+            } catch (releaseErr) {
+              this.logger.error(
+                { transaction_details_id, releaseErr },
+                'Failed to release lock',
+                'Queue Service - InstaPay Webhook'
+              );
             }
-          },
-          'Successful transaction update for credit transfer processing.',
-          'Queue Service - InstaPay Webhook'
-        );
+          }
+        }
 
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
@@ -750,28 +806,6 @@ export class InstapayService {
       const creditToWallet = await walletRepo.findOne({ where: { id: creditToWalletId } });
       if (!creditToWallet) throw new Error('Wallet not found');
 
-      const lockKey = `ITP_TXN:${transactionDetailsId}:in_progress`;
-      const doneKey = `ITP_TXN:${transactionDetailsId}:done`;
-
-      if (await this.redisClient.exists(doneKey)) {
-        this.logger.warn(
-          { transactionDetailsId, context },
-          'Transaction already processed.',
-          'Queue Service - InstaPay Webhook'
-        );
-        throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transactionDetailsId}`);
-      }
-
-      const locked = await this.redisClient.set(lockKey, 'true', 'EX', 600, 'NX'); //lock for 5 minutes
-      if (!locked) {
-        this.logger.warn(
-          { transactionDetailsId, context },
-          'Transaction is being processed or already done.',
-          'Queue Service - InstaPay Webhook'
-        );
-        throw new Error(`Transaction is currently being processed. Transaction ID: ${transactionDetailsId}`);
-      }
-
       await transactionHeaderRepo.update({
         id: headerId
       }, {
@@ -804,15 +838,12 @@ export class InstapayService {
           creditToWallet,
           Math.round(transactionFeeObject.amount)
         );
-        await this.redisClient.set(doneKey, 'true', 'EX', 3600);
-        // await this.redisClient.del(lockKey); // release lock for cleanup
       } catch (err) {
         this.logger.error(
           { err, transactionDetailsId },
           'Ledger entry failed',
           'Queue Service - InstaPay Webhook'
         );
-        await this.redisClient.del(lockKey); // release lock to allow retry
         throw err;
       }
 
