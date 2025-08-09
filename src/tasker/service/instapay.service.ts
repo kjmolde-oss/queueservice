@@ -811,7 +811,7 @@ export class InstapayService {
         transactionAmount: Math.round(transactionFeeObject.totalAmount),
         transactionFee: Math.round(transactionFeeObject.feeAmount),
         creditToWalletId: creditToWalletId,
-        status: 1,
+        status: 0,
         dateTimeStatusUpdated: new Date()
       });
 

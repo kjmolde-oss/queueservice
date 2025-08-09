@@ -3,11 +3,12 @@ import { Injectable } from "@nestjs/common";
 import { CREDIT_TO_WALLET, WALLET_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
-import { DataSource } from "typeorm";
+import { DataSource, Transaction } from "typeorm";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
+import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 
 @Injectable()
 @Processor(WALLET_QUEUE)
@@ -86,6 +87,12 @@ export class WalletProcessor {
         .update(
           { id: instapayTransactionLogId },
           { status: 1, transactionId: transactionDetailsId }
+        );
+
+      await runner.manager.getRepository(TransactionDetails)
+        .update(
+          { id: transactionDetailsId },
+          { status: 1 }
         );
 
       await runner.commitTransaction();
