@@ -818,7 +818,7 @@ export class InstapayService {
       this.client.send({ cmd: 'credit-to-wallet' }, {
         instapayTransactionLogId: instapayTransactionLogId,
         transactionDetailsId: transactionDetailsId,
-        creditToWalletId: creditToWalletId,
+        walletId: creditToWalletId,
         amount: Math.round(transactionFeeObject.amount)
       }).subscribe({
         next: () => this.logger.debug(
