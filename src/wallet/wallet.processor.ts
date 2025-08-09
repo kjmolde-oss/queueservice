@@ -36,11 +36,11 @@ export class WalletProcessor {
   }
 
   @Process({ name: CREDIT_TO_WALLET, concurrency: 1 })
-  async handleCreditToWallet(job: Job<{ 
-    walletId: number, 
-    amount: number, 
-    transactionDetailsId: number, 
-    instapayTransactionLogId: number 
+  async handleCreditToWallet(job: Job<{
+    walletId: number,
+    amount: number,
+    transactionDetailsId: number,
+    instapayTransactionLogId: number
   }>) {
 
     const { instapayTransactionLogId, transactionDetailsId, walletId, amount } = job.data;
@@ -57,15 +57,20 @@ export class WalletProcessor {
         .update(Wallet)
         .set({ currentBalance: () => `"currentBalance" + :amount` })
         .where("id = :id", { id: walletId, amount: Math.round(credit_amount) })
-        .returning(['currentBalance'])
+        .output('INSERTED.currentBalance')
         .execute();
+
+      const newBalance = updateResult.raw?.[0]?.currentBalance;
+      if (newBalance === undefined || newBalance === null) {
+        throw new Error(`Failed to update wallet ${walletId} balance`);
+      }
 
       // create a running balance entry
       await runner.manager.getRepository(RunningBalance).insert({
         transactionId: transactionDetailsId,
         walletId: walletId,
         amount: Math.round(credit_amount),
-        ending: updateResult.raw[0].CurrentBalance,
+        ending: newBalance,
       });
 
       // create a ledger entry
@@ -79,7 +84,7 @@ export class WalletProcessor {
 
       await runner.manager.getRepository(InstaPayTransactionLogs)
         .update(
-          { id: instapayTransactionLogId }, 
+          { id: instapayTransactionLogId },
           { status: 1, transactionId: transactionDetailsId }
         );
 
@@ -90,6 +95,8 @@ export class WalletProcessor {
         `Successful Credit To Wallet processing. ${credit_amount} credited to wallet ${walletId}.`,
         'Queue Service - Wallet Queue - Credit To Wallet'
       );
+
+      return newBalance;
 
     } catch (error) {
       if (runner.isTransactionActive) {

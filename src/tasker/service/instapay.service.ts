@@ -812,7 +812,7 @@ export class InstapayService {
         transactionFee: Math.round(transactionFeeObject.feeAmount),
         creditToWalletId: creditToWalletId,
         status: 1,
-        dateTimeStatusUpdated: transactionDate
+        dateTimeStatusUpdated: new Date()
       });
 
       this.client.send({ cmd: 'credit-to-wallet' }, {

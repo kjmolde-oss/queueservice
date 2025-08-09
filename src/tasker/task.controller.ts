@@ -233,6 +233,7 @@ export class TaskController {
           batchReferenceId: headerId,
           status: 0,
           remarks: `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${referenceNumber}.`,
+          responsePayloadFromAggregator: JSON.stringify(params),
           dateTimeCreated: new Date(),
         }).then(result => {
           transactionDetailsId = result.raw[0].ID;
