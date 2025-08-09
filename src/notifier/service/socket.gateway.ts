@@ -163,6 +163,20 @@ export class SocketGateway
     }
   }
 
+  async sendNotificationToClient(params: any) {
+    const notification = await this.dataSource.getRepository(Notifications)
+      .findOneOrFail({
+        where: { id: params.notificationId },
+        select: ['id', 'applicationId', 'personCode', 'type', 'title', 'notification', 'attachment', 'data']
+      });
+    const clientSocket = this.clients.get(notification.personCode.toLowerCase());
+    if (clientSocket) {
+      clientSocket.emit('notify', notification.notification); 
+    } else {
+      this.logger.debug(`Client with ID ${notification.personCode.toLowerCase()} on socket not found.`); 
+    }
+  }
+
   async saveNotificationEntry(clientId: string, applicationId: number, message: any) {
     return await this.dataSource.getRepository(Notifications)
       .insert({

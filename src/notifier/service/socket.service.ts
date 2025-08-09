@@ -21,8 +21,8 @@ export class SocketService {
     return true;
   }
 
-  async sendMessageToClient(params: MessageToClientDto):Promise<any> {
-    this.socketGateway.sendMessageToClient(params.personCode, params.applicationId, params.message);
+  async sendMessageToClient(params: any):Promise<any> {
+    this.socketGateway.sendNotificationToClient(params);
     this.logger.debug({ ...params }, 'Message sent to client', 'Socket Service');
     return true;
   }

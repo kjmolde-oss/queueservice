@@ -45,9 +45,9 @@ export class NotificationService {
       'Processing of Private App Notification pushed to Queue.', 
       'Queue Service - Notifier'
     );
-    const to = params.personCode.toUpperCase();
+    const notifId = params.notificationId;
     const timestamp = microtime.now();
-    const jobId = `${to}:${timestamp}`;
+    const jobId = `${notifId}:${timestamp}`;
 
     const job = await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, params, {
       jobId: jobId,
