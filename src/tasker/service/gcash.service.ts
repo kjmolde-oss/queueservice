@@ -23,6 +23,7 @@ import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
+import { Notifications } from "src/database/entities/notifications.entity";
 
 @Injectable()
 export class GCashService {
@@ -199,7 +200,7 @@ export class GCashService {
           .execute();
 
         // create a running balance entry
-        await this.dataSource.getRepository(RunningBalance).insert({            
+        await this.dataSource.getRepository(RunningBalance).insert({
           transactionId: transaction.id,
           walletId: creditToWallet.id,
           amount: Math.round(creditAmount),
@@ -243,21 +244,25 @@ export class GCashService {
 
       if (person_object) {
         // inform recipient of the transaction update
-        this.client.send({ cmd: 'private-app-notification' }, {
-          personCode: person_object.personCode.toLowerCase(),
-          applicationId: batch_object?.applicationId || 1,
-          message: {
+        let notification_id;
+        await this.dataSource.getRepository(Notifications)
+          .insert({
+            applicationId: batch_object?.applicationId || 1,
+            personCode: person_object.personCode.toLowerCase(),
             type: 'message',
             title: 'Fund Transfer Notification',
-            text: `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-            data: {
+            notification: `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            data: JSON.stringify({
               transactionReferenceNumber: transaction.transactionReferenceNumber,
               aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
-            }
-          }
-        }).subscribe({
-          next: () => console.log('Message sent successfully for ' + transactionId),
-          error: (err) => console.error('Failed to send message', err),
+            }),
+            isRead: false,
+            dateTimeCreated: new Date()
+          }).then(result => {
+            notification_id = result.raw[0].ID;
+          });
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          notificationId: notification_id
         });
       }
       if (merchantDetails) {

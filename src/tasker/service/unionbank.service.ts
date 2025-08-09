@@ -26,6 +26,7 @@ import * as qs from "qs";
 import { HttpStatusCode } from "axios";
 import { Merchant } from "src/database/entities/merchant.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
+import { Notifications } from "src/database/entities/notifications.entity";
 
 @Injectable()
 export class UnionbankService {
@@ -253,13 +254,13 @@ export class UnionbankService {
       .execute();
 
     // create a running balance entry
-    await this.dataSource.getRepository(RunningBalance).insert({            
+    await this.dataSource.getRepository(RunningBalance).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
       amount: Math.round(totalCredit),
       ending: result.raw[0].CurrentBalance,
     });
-    
+
     // create a ledger entry
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
@@ -321,7 +322,7 @@ export class UnionbankService {
     }
 
     // create a running balance entry
-    await this.dataSource.getRepository(RunningBalance).insert({           
+    await this.dataSource.getRepository(RunningBalance).insert({
       transactionId: transactionDetailsId,
       walletId: debitFromWallet.id,
       amount: Math.round(total_debit),
@@ -347,7 +348,7 @@ export class UnionbankService {
       let transactionDetailsRepo =
         runner.manager.getRepository(TransactionDetails);
       let walletRepo = runner.manager.getRepository(Wallet);
-      const transaction = await transactionDetailsRepo.findOne({ 
+      const transaction = await transactionDetailsRepo.findOne({
         where: { aggregatorReferenceNumber: aggregatorReferenceNumber },
         relations: {
           batchReference: true,
@@ -359,7 +360,7 @@ export class UnionbankService {
         await transactionDetailsRepo.update(
           { id: transaction.id },
           { status: 1, dateTimeStatusUpdated: new Date() }
-        ); 
+        );
         // update ledger and wallet, this is not receiving, so only update if debitfromwalletid is present
         const debitFromWallet = await walletRepo.findOneBy({
           id: transaction.debitFromWalletId,
@@ -388,7 +389,7 @@ export class UnionbankService {
             }
           );
           // credit merchant share
-          if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+          if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])) {
             const merchant = await runner.manager.getRepository(Merchant).findOne({
               where: { id: transactionFee?.['merchantId'] },
               relations: {
@@ -397,7 +398,7 @@ export class UnionbankService {
                 },
               },
             });
-            if(merchant?.person?.wallets){
+            if (merchant?.person?.wallets) {
               await this.creditToWalletWithLedgerEntry(
                 runner.manager,
                 transaction.id,
@@ -441,17 +442,24 @@ export class UnionbankService {
             .findOneBy({ id: transaction.batchReferenceId });
 
           // inform recipient of the transaction via WebSockets
+          let notification_id;
+          await this.dataSource.getRepository(Notifications)
+            .insert({
+              applicationId: header.applicationId || 1,
+              personCode: account.personCode.toLowerCase(),
+              type: 'message',
+              title: "Fund Transfer Notification",
+              notification: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              isRead: false,
+              dateTimeCreated: new Date()
+            }).then(result => {
+              notification_id = result.raw[0].ID;
+            });
           this.client
             .send(
               { cmd: "private-app-notification" },
               {
-                personCode: account.personCode.toLowerCase(),
-                applicationId: header.applicationId || 1,
-                message: {
-                  type: "message",
-                  title: "Fund Transfer Notification",
-                  text: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-                },
+                notificationId: notification_id
               }
             )
             .subscribe({

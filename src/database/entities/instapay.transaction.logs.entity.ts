@@ -8,7 +8,7 @@ export class InstaPayTransactionLogs {
   id: number;
 
   @Column("bigint", { name: "TransactionID", nullable: true })
-  transactionId: string | null;
+  transactionId: number | null;
 
   @Column("text", { name: "TransactionDetails", nullable: true })
   transactionDetails: string | null;

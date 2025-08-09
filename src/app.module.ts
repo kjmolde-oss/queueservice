@@ -10,6 +10,7 @@ import { NotificationModule } from './notifier/notifier.module';
 import appConfig from './config/app.config';
 import { REDIS_CLIENT } from './constants';
 import Redis from 'ioredis';
+import { WalletModule } from './wallet/module';
 
 @Module({
   imports: [
@@ -30,7 +31,8 @@ import Redis from 'ioredis';
     MailModule,
     TaskModule,
     TextModule,
-    NotificationModule
+    NotificationModule,
+    WalletModule
   ],
   exports: [ REDIS_CLIENT ],
   controllers: [],

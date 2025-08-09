@@ -13,6 +13,9 @@ export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
 export const REDIS_CLIENT= 'REDIS_CLIENT'
 
+export const WALLET_QUEUE = 'WALLET_QUEUE';
+export const CREDIT_TO_WALLET = 'CREDIT_TO_WALLET';
+
 export const TASK_QUEUE = 'TASK_QUEUE';
 export const NOTIFICATION_QUEUE = 'NOTIFICATION_QUEUE';
 export const SEND_NOTIFICATION_TO_QUEUE = 'SendNotificationToQueue';

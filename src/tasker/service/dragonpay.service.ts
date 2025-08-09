@@ -18,10 +18,11 @@ import { Wallet } from "src/database/entities/wallet.entity";
 import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "src/utils/helper.functions";
 import { Person } from "src/database/entities/person.entity";
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
-import {TransactionFee } from "src/database/entities/transaction.fee.entity"
+import { TransactionFee } from "src/database/entities/transaction.fee.entity"
 import * as crypto from 'crypto';
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
+import { Notifications } from "src/database/entities/notifications.entity";
 
 @Injectable()
 export class DragonPayService {
@@ -148,7 +149,7 @@ export class DragonPayService {
       let merchantRepository = runner.manager.getRepository(Merchant);
 
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
-       
+
       if (!transaction) {
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
@@ -158,7 +159,7 @@ export class DragonPayService {
         });
       }
 
-      const transactionHeader =  await batchRepository.findOneBy({ id: transaction.batchReferenceId} );
+      const transactionHeader = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
 
       // sanity check 
       if (transaction.status === 1) {
@@ -183,7 +184,7 @@ export class DragonPayService {
         'Committing transaction - transaction found - ',
         'Queue Service - DragonPay'
       );
-      
+
       if (transaction.creditToWalletId) {
         creditToWallet = await walletRepository.findOneByOrFail({ id: transaction.creditToWalletId });
         await ledgerRepository.insert({
@@ -231,10 +232,10 @@ export class DragonPayService {
           merchantId: null,
         }
       );
-      
-      if(transactionFee){
+
+      if (transactionFee) {
         // credit merchant share
-        if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])){ 
+        if (transactionFee?.['merchantId'] && Number(transactionFee['merchantShare'])) {
           const merchant = await runner.manager.getRepository(Merchant).findOne({
             where: { id: transactionFee?.['merchantId'] },
             relations: {
@@ -243,7 +244,7 @@ export class DragonPayService {
               },
             },
           });
-          if(merchant?.person?.wallets){
+          if (merchant?.person?.wallets) {
             await this.creditToWalletWithLedgerEntry(
               runner.manager,
               transaction.id,
@@ -251,8 +252,8 @@ export class DragonPayService {
               Number(transactionFee['merchantShare'])
             );
           }
-        } 
-      } 
+        }
+      }
 
       // create ledger entries from breakdown of fees
       let fees = await feesBreakdownRepository.findBy({
@@ -297,7 +298,7 @@ export class DragonPayService {
               .execute();
 
             // create a running balance entry
-            await this.dataSource.getRepository(RunningBalance).insert({            
+            await this.dataSource.getRepository(RunningBalance).insert({
               transactionId: transaction.id,
               walletId: account.walletId,
               amount: Math.round(fee.feeValue),
@@ -314,9 +315,9 @@ export class DragonPayService {
           .where("id = :id", { id: transaction.creditToWalletId, amount: Math.round(creditAmount) })
           .returning(['currentBalance'])
           .execute();
-        
+
         // create a running balance entry
-        await this.dataSource.getRepository(RunningBalance).insert({            
+        await this.dataSource.getRepository(RunningBalance).insert({
           transactionId: transaction.id,
           walletId: transaction.creditToWalletId,
           amount: Math.round(creditAmount),
@@ -344,7 +345,7 @@ export class DragonPayService {
         }
 
         // create a running balance entry
-        await this.dataSource.getRepository(RunningBalance).insert({            
+        await this.dataSource.getRepository(RunningBalance).insert({
           transactionId: transaction.id,
           walletId: transaction.debitFromWalletId,
           amount: Math.round(debitAmount),
@@ -380,22 +381,26 @@ export class DragonPayService {
 
       if (person_object) {
         // inform recipient of the transaction update
-        this.client.send({ cmd: 'private-app-notification' }, {
-          personCode: person_object.personCode.toLowerCase(),
-          applicationId: batch_object?.applicationId || 1,
-          message: {
+        let notification_id;
+        await this.dataSource.getRepository(Notifications)
+          .insert({
+            applicationId: batch_object?.applicationId || 1,
+            personCode: person_object.personCode.toLowerCase(),
             type: 'message',
             title: 'Fund Transfer Notification',
-            text: `You have ${type == 'CASH_IN' ? 'received' : 'sent'} PHP ${cr_amount} ${type == 'CASH_IN' ? 'from' : 'to'} DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-            data: {
+            notification: `You have ${type == 'CASH_IN' ? 'received' : 'sent'} PHP ${cr_amount} ${type == 'CASH_IN' ? 'from' : 'to'} DragonPay on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            data: JSON.stringify({
               transactionReferenceNumber: transaction.transactionReferenceNumber,
               aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
-            }
-          }
-        }).subscribe({
-          next: () => console.log('Message sent successfully for ' + transactionId),
-          error: (err) => console.error('Failed to send message', err),
-        });
+            }),
+            isRead: false,
+            dateTimeCreated: new Date()
+          }).then(result => {
+            notification_id = result.raw[0].ID;
+          });
+        this.client.emit({ cmd: 'private-app-notification' }, {
+          notificationId: notification_id
+        })
       }
 
     } catch (error) {
@@ -417,7 +422,7 @@ export class DragonPayService {
       await runner.release();
     }
   }
-  
+
   async creditToWalletWithLedgerEntry(
     manager: EntityManager,
     transactionDetailsId: number,
@@ -442,13 +447,13 @@ export class DragonPayService {
         .execute();
 
       // create a running balance entry
-      await this.dataSource.getRepository(RunningBalance).insert({            
+      await this.dataSource.getRepository(RunningBalance).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
         amount: Math.round(credit_amount),
         ending: updateResult.raw[0].CurrentBalance,
       });
-      
+
       // create a ledger entry
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
@@ -471,7 +476,7 @@ export class DragonPayService {
       });
     }
   }
-   
+
   async updateTransactionStatus(transactionId, params) {
     // simply update the transaction as failed
     this.logger.debug(

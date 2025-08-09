@@ -34,6 +34,7 @@ import { PersonContact } from "src/database/entities/person.contact.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import * as fs from 'fs';
 import * as path from 'path';
+import { Notifications } from "src/database/entities/notifications.entity";
 
 const promiseLimit = require('promise-limit');
 
@@ -219,7 +220,7 @@ export class TransactionService {
           },
         });
 
-      if (instapayTransaction && transaction.id != null && instapayTransaction.transactionId !== transaction.id.toString()) {
+      if (instapayTransaction && transaction.id != null && instapayTransaction.transactionId !== transaction.id) {
         const referenceDetails = await transactionHeaderRepository.findOne({
           where: {
             id: transaction.batchReferenceId,
@@ -1011,24 +1012,28 @@ export class TransactionService {
       }
     );
 
-    this.client.send({ cmd: 'private-app-notification' }, {
-      personCode: sender.personCode.toLowerCase(),
-      applicationId: bd.applicationId,
-      message: {
+    let notification_id;
+    await this.dataSource.getRepository(Notifications)
+      .insert({
+        applicationId: bd.applicationId,
+        personCode: sender.personCode.toLowerCase(),
         type: 'success',
-        text: `Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`,
-        data: {
+        title: 'Bulk Disbursement Notification',
+        notification: `Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`,
+        data: JSON.stringify({
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
           accountNumber: bd.accountNumber,
           fileUrl: bd.fileUrl,
-        }
-      }
-    }).subscribe({
-      next: () => console.log('Message sent successfully for batch ' + batchReferenceNumber),
-      error: (err) => console.error('Failed to send message', err),
+        }),
+        isRead: false,
+        dateTimeCreated: new Date()
+      }).then(result => {
+        notification_id = result.raw[0].ID;
+      });
+    this.client.emit({ cmd: 'private-app-notification' }, {
+      notificationId: notification_id
     });
-
   }
 
   async processInterbankDisbursements(bd: BulkDisbursement) {
@@ -1246,24 +1251,28 @@ export class TransactionService {
       }
     );
 
-    this.client.send({ cmd: 'private-app-notification' }, {
-      personCode: sender.personCode.toLowerCase(),
-      applicationId: bd.applicationId,
-      message: {
+    let notification_id;
+    await this.dataSource.getRepository(Notifications)
+      .insert({
+        applicationId: bd.applicationId,
+        personCode: sender.personCode.toLowerCase(),
         type: 'success',
-        text: `Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`,
-        data: {
+        title: 'Bulk Disbursement Notification',
+        notification: `Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`,
+        data: JSON.stringify({
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
           accountNumber: bd.accountNumber,
           fileUrl: bd.fileUrl,
-        }
-      }
-    }).subscribe({
-      next: () => console.log('Message sent successfully for batch ' + batchReferenceNumber),
-      error: (err) => console.error('Failed to send message', err),
+        }),
+        isRead: false,
+        dateTimeCreated: new Date()
+      }).then(result => {
+        notification_id = result.raw[0].ID;
+      });
+    this.client.emit({ cmd: 'private-app-notification' }, {
+      notificationId: notification_id
     });
-
   }
 
   async processSingleInterbankFundTransfer(row_number, row_item, bd_object, sender_account, transaction_code, header_id): Promise<any> {
