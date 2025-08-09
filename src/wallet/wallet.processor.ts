@@ -92,7 +92,7 @@ export class WalletProcessor {
       await runner.manager.getRepository(TransactionDetails)
         .update(
           { id: transactionDetailsId },
-          { status: 1 }
+          { status: 1, dateTimeStatusUpdated: new Date() }
         );
 
       await runner.commitTransaction();

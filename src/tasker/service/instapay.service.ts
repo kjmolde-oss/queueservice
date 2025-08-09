@@ -835,7 +835,6 @@ export class InstapayService {
           throw new Error('Error crediting to wallet. ' + err.message);
         }
       });
-
       /*
       try {
         await this.creditToWalletWithLedgerEntry(
@@ -853,7 +852,6 @@ export class InstapayService {
         throw err;
       }
       */
-
       if (referenceLabelObj) {
         if (Number(referenceLabelObj.mode) !== 3) {
           await this.dataSource.manager.getRepository(QrphReferenceLabel)
