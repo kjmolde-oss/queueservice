@@ -13,7 +13,7 @@ export class SMSService {
     private readonly logger: Logger
     ) {}
 
-  public async sendOTP(sendOtpDto: SendOtpDto): Promise<void> {
+  public async sendOTP(sendOtpDto: SendOtpDto) {
     this.logger.debug(
       sendOtpDto,
       'Processing of OTP SMS pushed to Queue.', 
@@ -34,9 +34,10 @@ export class SMSService {
       );
       throw error;
     }
+    return true;
   }
 
-  public async sendSMS(sendSmsDto: SendSmsDto): Promise<void> {
+  public async sendSMS(sendSmsDto: SendSmsDto) {
     this.logger.debug(
       sendSmsDto,
       'Processing of SMS pushed to Queue.', 
@@ -57,5 +58,6 @@ export class SMSService {
       );
       throw error;
     }
+    return true;
   }
 }

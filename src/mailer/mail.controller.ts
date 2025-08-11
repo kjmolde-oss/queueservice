@@ -12,7 +12,7 @@ export class MailController {
   ) {}
 
   @MessagePattern({ cmd: 'send-otp-email' })
-  async sendOTP(sendEmailDto: SendEmailDto): Promise<void> {
+  async sendOTP(sendEmailDto: SendEmailDto) {
     this.logger.debug(
       sendEmailDto, 
       'Received request to send OTP via EMAIL.', 
@@ -23,7 +23,7 @@ export class MailController {
   }
 
   @MessagePattern({ cmd: 'send-email' })
-  async sendEmail(sendEmailDto: SendEmailDto): Promise<void> {
+  async sendEmail(sendEmailDto: SendEmailDto) {
     this.logger.debug(
       sendEmailDto, 
       'Received request to send EMAIL.', 
@@ -39,7 +39,7 @@ export class MailController {
   async sendConfirmationEmail(
     emailAddress: string,
     confirmUrl: string,
-  ): Promise<void> {
+  ) {
     return this.mailService.sendConfirmationEmail(emailAddress, confirmUrl);
   }
   */

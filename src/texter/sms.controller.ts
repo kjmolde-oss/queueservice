@@ -12,7 +12,7 @@ export class SMSController {
   ) {}
 
   @MessagePattern({ cmd: 'send-otp-sms' })
-  async sendOTP(sendOtpDto: SendOtpDto): Promise<void> {
+  async sendOTP(sendOtpDto: SendOtpDto) {
     this.logger.debug(
       sendOtpDto, 
       'Received request to send OTP via SMS.', 
@@ -22,7 +22,7 @@ export class SMSController {
   }
 
   @MessagePattern({ cmd: 'send-sms-message' })
-  async sendSMSMessage(sendSmsDto: SendSmsDto): Promise<void> {
+  async sendSMSMessage(sendSmsDto: SendSmsDto) {
     this.logger.debug(
       sendSmsDto, 
       'Received request to send Message via SMS.', 
