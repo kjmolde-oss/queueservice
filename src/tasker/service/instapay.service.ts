@@ -102,6 +102,27 @@ export class InstapayService {
     /*
     Params already contains instapay transaction logs id, transaction header id, and transaction details id
     */
+    if (params.transactionDetailsId) {
+      // check if this is already processed, status 1
+      const queryRunner = this.dataSource.createQueryRunner('master');
+      await queryRunner.connect();
+      const existing = await this.dataSource.getRepository(TransactionDetails)
+        .findOne({
+          where: {
+            id: params.transactionDetailsId,
+            status: 1
+          }
+        });
+      await queryRunner.release();
+      if (existing) {
+        this.logger.debug(
+          { transactionDetailsId: params.transactionDetailsId, params },
+          'Transaction already processed.',
+          'Queue Service - InstaPay Webhook'
+        );
+        return true;
+      }
+    }
     if (params['isReceiving']) {
       return await this.processCreditTransfer(params);
     } else {
