@@ -2104,27 +2104,45 @@ export class TransactionService {
     try {
       this.logger.debug({ day_old, params }, 'Querying pending transactions', 'Queue Service - Transaction Service');
       const cutoffDate = new Date(Date.now() - day_old * 24 * 60 * 60 * 1000);
-      await transactionRepository
-        .createQueryBuilder()
-        .update()
-        .set({
-          status: -1,
-          dateTimeStatusUpdated: () => 'CURRENT_TIMESTAMP', // Use DB time for consistency
-        })
-        .where("status = :status", { status: 0 })
-        .andWhere("dateTimeCreated < :cutoffDate", { cutoffDate })
-        .execute();
 
-      /*
-      return await transactionRepository.update({
-        status: 0,
-        dateTimeCreated: LessThan(cutoffDate)
-      }, {
-        status: -1,
-        dateTimeStatusUpdated: new Date(),
-      });
-      */
+      // Fetch in batches
+      const batchSize = 100;
+      let offset = 0;
+      let hasMore = true;
+
+      while (hasMore) {
+        const transactions = await transactionRepository
+          .createQueryBuilder('t')
+          .select('t.id')
+          .where("t.status = :status", { status: 0 })
+          .andWhere("t.dateTimeCreated < :cutoffDate", { cutoffDate })
+          .orderBy("t.id", "ASC")
+          .offset(offset)
+          .limit(batchSize)
+          .getMany();
+
+        if (transactions.length === 0) {
+          hasMore = false;
+          break;
+        }
+
+        for (const tx of transactions) {
+          await transactionRepository
+            .createQueryBuilder()
+            .update()
+            .set({
+              status: -1,
+              dateTimeStatusUpdated: () => 'CURRENT_TIMESTAMP',
+            })
+            .where("id = :id", { id: tx.id })
+            .execute();
+        }
+
+        offset += transactions.length;
+      }
+
       return true;
+      
     } catch (error) {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);
