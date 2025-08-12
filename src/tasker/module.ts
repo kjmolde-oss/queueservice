@@ -23,7 +23,6 @@ import { MailModule } from "src/mailer/module";
       name: TASK_QUEUE,
       defaultJobOptions: {
         attempts: 1,
-        timeout: 30000, // 30 second timeout
         removeOnComplete: true,
         removeOnFail: false,
       },
