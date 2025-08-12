@@ -46,14 +46,13 @@ export class WalletProcessor {
 
     const { instapayTransactionLogId, transactionDetailsId, walletId, amount } = job.data;
 
-    const runner = this.dataSource.createQueryRunner();
-    await runner.connect();
-    await runner.startTransaction();
+    const ledgerRepository = this.dataSource.getRepository(Ledger);
+    const runningBalanceRepository = this.dataSource.getRepository(RunningBalance);
 
     try {
       const credit_amount = Math.round(amount);
       // use atomic updates
-      const updateResult = await runner.manager
+      const updateResult = await this.dataSource.manager
         .createQueryBuilder()
         .update(Wallet)
         .set({ currentBalance: () => `"currentBalance" + :amount` })
@@ -63,39 +62,94 @@ export class WalletProcessor {
 
       const newBalance = updateResult.raw?.[0]?.currentBalance;
       if (newBalance === undefined || newBalance === null) {
-        throw new Error(`Failed to update wallet ${walletId} balance`);
+        throw new Error(`Failed to update wallet ${walletId} current balance`);
       }
 
-      // create a running balance entry
-      await runner.manager.getRepository(RunningBalance).insert({
-        transactionId: transactionDetailsId,
-        walletId: walletId,
-        amount: Math.round(credit_amount),
-        ending: newBalance,
-      });
+      try {
+        // create a ledger entry
+        await this.dataSource.manager.getRepository(Ledger).insert({
+          transactionId: transactionDetailsId,
+          walletId: walletId,
+          amount: Math.round(credit_amount),
+          creditDebit: 'cr',
+          dateTimeCreated: new Date()
+        });
+      } catch (err) {
+        // Rollback wallet update
+        await this.dataSource.manager
+          .createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :id", { id: walletId, amount: Math.round(credit_amount) })
+          .execute();
+        throw new Error(`Ledger insert failed, wallet rolled back: ${err.message}`);
+      }
 
-      // create a ledger entry
-      await runner.manager.getRepository(Ledger).insert({
-        transactionId: transactionDetailsId,
-        walletId: walletId,
-        amount: Math.round(credit_amount),
-        creditDebit: 'cr',
-        dateTimeCreated: new Date()
-      });
+      try {
+        // create a running balance entry
+        await this.dataSource.manager.getRepository(RunningBalance).insert({
+          transactionId: transactionDetailsId,
+          walletId: walletId,
+          amount: Math.round(credit_amount),
+          ending: newBalance,
+        });
+      } catch (err) {
+        // Rollback wallet & delete ledger
+        await this.dataSource.manager
+          .createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :walletId", { walletId, amount })
+          .execute();
 
-      await runner.manager.getRepository(InstaPayTransactionLogs)
-        .update(
-          { id: instapayTransactionLogId },
-          { status: 1, transactionId: transactionDetailsId }
-        );
+        await this.dataSource.getRepository(Ledger).delete({ transactionId: transactionDetailsId });
+        throw new Error(`Running balance insert failed, previous steps rolled back: ${err.message}`);
+      }
 
-      await runner.manager.getRepository(TransactionDetails)
-        .update(
-          { id: transactionDetailsId },
-          { status: 1, dateTimeStatusUpdated: new Date() }
-        );
+      try {
+        await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
+          .update(
+            { id: instapayTransactionLogId },
+            { status: 1, transactionId: transactionDetailsId }
+          );
+      } catch (err) {
+        // Rollback wallet & delete ledger and running balance
+        await this.dataSource.manager
+          .createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :walletId", { walletId, amount })
+          .execute();
 
-      await runner.commitTransaction();
+        await ledgerRepository.delete({ transactionId: transactionDetailsId });
+        await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        throw new Error(`InstaPayTransactionLogs update failed, previous steps rolled back: ${err.message}`);
+      }
+
+      try {
+        await this.dataSource.manager.getRepository(TransactionDetails)
+          .update(
+            { id: transactionDetailsId },
+            { status: 1, dateTimeStatusUpdated: new Date() }
+          );
+      } catch (err) {
+        // Rollback wallet & delete ledger, running balance and instapay transaction log
+        await this.dataSource.manager
+          .createQueryBuilder()
+          .update(Wallet)
+          .set({ currentBalance: () => `"currentBalance" - :amount` })
+          .where("id = :walletId", { walletId, amount })
+          .execute();
+
+        await ledgerRepository.delete({ transactionId: transactionDetailsId });
+        await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
+          .update(
+            { id: instapayTransactionLogId },
+            { status: 0, transactionId: transactionDetailsId }
+          );
+        throw new Error(`TransactionDetails update failed, previous steps rolled back: ${err.message}`);
+      }
 
       this.logger.debug(
         { transactionDetailsId, walletId, credit_amount },
@@ -106,16 +160,12 @@ export class WalletProcessor {
       return newBalance;
 
     } catch (error) {
-      if (runner.isTransactionActive) {
-        await runner.rollbackTransaction();
-      }
       this.logger.error(
         { transactionDetailsId, walletId, amount },
         `An error occurred while processing Credit To Wallet. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - Wallet Queue - Credit To Wallet'
       );
-    } finally {
-      await runner.release();
+      throw new Error(`Error processing Credit To Wallet: ${error.message}`);
     }
   }
 }

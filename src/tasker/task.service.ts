@@ -350,8 +350,9 @@ export class TaskService {
       'Processing of transaction deduplication.',
       'Queue Service - Deduplication'
     );
-    const runDate = params.runDate;
-    const jobId = `TRX_DEDUPLICATION_${runDate}`;
+    
+    const timestamp = microtime.now();
+    const jobId = `TRX_DEDUPLICATION_${timestamp}`;
 
     const job = await this.taskQueue.add(TRANSACTION_DEDUPLICATION, params, {
       jobId: jobId,

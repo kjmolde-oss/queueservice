@@ -73,7 +73,7 @@ export class InstapayService {
   }
 
   private redlock = new Redlock(
-    [this.redisClient],
+    [ this.redisClient ],
     {
       retryCount: 0, /* fail immediately if can't acquire */
       retryDelay: 0, /* no delay between retries */
@@ -257,7 +257,7 @@ export class InstapayService {
 
         let redlockLock: Lock;
 
-        try {
+        try { 
           /* if lock acquiring failed, update transaction won't happen */
           /* acquire a lock for 1 minute, it will be released upon completion anyway */
           redlockLock = await this.redlock.acquire([lockKey], 60000, { retryCount: 0 });
@@ -296,12 +296,11 @@ export class InstapayService {
             'Queue Service - InstaPay Webhook'
           );
 
-          await this.redisClient.set(doneKey, 'true', 'EX', 86400); // 1 day retention
         } catch (err) {
           if (err instanceof ResourceLockedError) {
             this.logger.warn(
               { transaction_details_id, params },
-              'Transaction is being processed or already done.',
+              'Transaction is currently being processed.',
               'Queue Service - InstaPay Webhook'
             );
             throw new Error(`Transaction is currently being processed. Transaction ID: ${transaction_details_id}`);
@@ -811,8 +810,7 @@ export class InstapayService {
         transactionAmount: Math.round(transactionFeeObject.totalAmount),
         transactionFee: Math.round(transactionFeeObject.feeAmount),
         creditToWalletId: creditToWalletId,
-        status: 0,
-        dateTimeStatusUpdated: new Date()
+        status: 0
       });
 
       this.client.send({ cmd: 'credit-to-wallet' }, {
@@ -832,7 +830,7 @@ export class InstapayService {
             'Credit to wallet posting failed.',
             'Queue Service - InstaPay Webhook'
           );
-          throw new Error('Error crediting to wallet. ' + err.message);
+          throw new Error('Error crediting to wallet, post to queue. ' + err.message);
         }
       });
       /*
@@ -870,6 +868,9 @@ export class InstapayService {
       }
 
       await runner.commitTransaction();
+
+      /* set the donekey after transaction is committed */
+      await this.redisClient.set(`ITP_TXN:${transactionDetailsId}:done`, 'true', 'EX', 180000); // expire in 3 minutes
 
     } catch (error) {
       if (runner.isTransactionActive) {

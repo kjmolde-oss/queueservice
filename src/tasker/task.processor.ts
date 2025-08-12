@@ -49,11 +49,10 @@ export class TaskProcessor {
     private readonly logger: Logger,
   ) { }
 
-  private redlock = new Redlock([this.redisClient], {
-    driftFactor: 0.01,
+  private redlock = new Redlock([ this.redisClient ], {
     retryCount: 0,
-    retryDelay: 200,
-    retryJitter: 50,
+    retryDelay: 0,
+    retryJitter: 0,
   });
 
   @OnQueueActive()
@@ -367,7 +366,7 @@ export class TaskProcessor {
 
     try {
       redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
-      return this.instaPayService.instaPayWebhookProcessing(params);
+      await this.instaPayService.instaPayWebhookProcessing(params);
     } catch (err) {
       if (err instanceof ResourceLockedError) {
         this.logger.warn(
@@ -375,7 +374,7 @@ export class TaskProcessor {
           'Duplicating InstaPay Webhook Detected — skipping enqueue.',
           'Queue Service - InstaPay Webhook'
         );
-        return '';
+        return false;
       }
       this.logger.error(
         job,
@@ -396,7 +395,7 @@ export class TaskProcessor {
         }
       }
     }
-    return false;
+    return true;
   }
 
   @Process({ name: TRANSACTION_DEDUPLICATION, concurrency: 1 })

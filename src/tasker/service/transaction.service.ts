@@ -161,7 +161,7 @@ export class TransactionService {
           'Queue Service - Deduplication'
         );
       }
-      return `Processed ${item}`;
+      return `Processed: ${item}`;
     };
 
     const references = params?.references ?? [];
@@ -171,7 +171,7 @@ export class TransactionService {
       'Queue Service - Deduplication'
     );
 
-    const chunks = chunkArray(references, 5); // per fives
+    const chunks = chunkArray(references, 50); // per fives
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
       this.logger.debug(
