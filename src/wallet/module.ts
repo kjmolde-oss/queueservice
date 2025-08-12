@@ -8,6 +8,7 @@ import { WalletProcessor } from "./wallet.processor";
 import { WalletController } from "./wallet.controller";
 import { WalletService } from "./wallet.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { TaskModule } from "src/tasker/module";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
     }),
     TypeOrmModule.forFeature([]),
     HttpModule,
+    TaskModule
   ],
   providers: [
     WalletProcessor,
