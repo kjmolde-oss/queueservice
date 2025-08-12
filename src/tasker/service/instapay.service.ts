@@ -247,11 +247,12 @@ export class InstapayService {
 
         const existing = await this.redisClient.exists(doneKey);
         if (existing) {
-          this.logger.warn(
+          this.logger.error(
             { transaction_details_id, params },
             'Transaction already processed.',
             'Queue Service - InstaPay Webhook'
           );
+          // return false;
           throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transaction_details_id}`);
         }
 
@@ -303,6 +304,7 @@ export class InstapayService {
               'Transaction is currently being processed.',
               'Queue Service - InstaPay Webhook'
             );
+            // return false;
             throw new Error(`Transaction is currently being processed. Transaction ID: ${transaction_details_id}`);
           }
           throw err;

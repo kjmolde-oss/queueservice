@@ -34,6 +34,7 @@ import { TransactionService } from "./service/transaction.service";
 import { UnionbankService } from "./service/unionbank.service";
 import Redlock, { Lock, ResourceLockedError } from 'redlock';
 import Redis from 'ioredis';
+import * as moment from 'moment';
 
 @Injectable()
 @Processor({ name: TASK_QUEUE, scope: Scope.REQUEST })
@@ -514,14 +515,43 @@ export class TaskProcessor {
       'Query and Processing of Unprocessed InstaPay Webhooks',
       'Queue Service - InstaPay Webhooks'
     );
+
+    const datetime = params['datetime'];
+    const ts = moment(datetime, 'YYYY-MM-DD HH:mm:ss').unix();
+    const lockKey = `LOCK:UNPROCESSED_INSTAPAY_WEBHOOKS:${ts}`;
+
+    let redlockLock: Lock;
+
     try {
+      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
       return this.instaPayService.queryUnprocessedInstapayWebhooks(params);
-    } catch (error) {
+    } catch (err) {
+      if (err instanceof ResourceLockedError) {
+        this.logger.warn(
+          { ts, params },
+          'Duplicating InstaPay Webhook Detected — skipping enqueue.',
+          'Queue Service - InstaPay Webhook'
+        );
+        return false;
+      }
       this.logger.error(
         job,
-        "Something went wrong with querying and processing of unprocessed instapay webhooks: " + error.message,
+        "Something went wrong with querying and processing of unprocessed instapay webhooks: " + err.message,
         'Queue Service - InstaPay Webhooks'
       );
+    } finally {
+      /* Release the lock only if acquired */
+      if (redlockLock) {
+        try {
+          await redlockLock.release();
+        } catch (releaseErr) {
+          this.logger.error(
+            releaseErr,
+            `Failed to release lock for ${lockKey}`,
+            'Queue Service - InstaPay Webhook'
+          );
+        }
+      }
     }
     return true;
   }
