@@ -14,7 +14,7 @@ export class MailService {
   ) { }
 
 
-  public async sendOTP(sendEmailDto: SendEmailDto): Promise<void> {
+  public async sendOTP(sendEmailDto: SendEmailDto) {
     this.logger.debug(
       sendEmailDto,
       'Processing of OTP EMAIL pushed to Queue.',
@@ -35,9 +35,10 @@ export class MailService {
       );
       throw error;
     }
+    return true;
   }
 
-  public async sendEmail(sendEmailDto: SendEmailDto): Promise<void> {
+  public async sendEmail(sendEmailDto: SendEmailDto) {
     this.logger.debug(
       sendEmailDto,
       'Processing of EMAIL pushed to Queue.',
@@ -58,9 +59,10 @@ export class MailService {
       );
       throw error;
     }
+    return true;
   }
 
-  public async sendEmailAttachment(sendEmailDto: SendEmailDto): Promise<void> {
+  public async sendEmailAttachment(sendEmailDto: SendEmailDto) {
     this.logger.debug(
       sendEmailDto,
       'Processing of EMAIL pushed to Queue.',
@@ -81,13 +83,14 @@ export class MailService {
       );
       throw error;
     }
+    return true;
   }
 
   /*
   public async sendConfirmationEmail(
     emailAddress: string,
     confirmUrl: string,
-  ): Promise<void> {
+  ) {
     try {
       await this.mailQueue.add(CONFIRM_REGISTRATION, {
         emailAddress,
