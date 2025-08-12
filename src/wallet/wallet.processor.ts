@@ -1,22 +1,32 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
-import { Injectable } from "@nestjs/common";
-import { CREDIT_TO_WALLET, WALLET_QUEUE } from "../constants";
+import { Inject, Injectable } from "@nestjs/common";
+import { CREDIT_TO_WALLET, REDIS_CLIENT, WALLET_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
-import { DataSource, Transaction } from "typeorm";
+import { DataSource } from "typeorm";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
+import Redlock, { Lock, ResourceLockedError } from 'redlock';
+import Redis from "ioredis";
 
 @Injectable()
 @Processor(WALLET_QUEUE)
 export class WalletProcessor {
   constructor(
+    @Inject(REDIS_CLIENT)
+    private readonly redisClient: Redis,
     private readonly dataSource: DataSource,
     private readonly logger: Logger
   ) { }
+
+  private redlock = new Redlock([this.redisClient], {
+    retryCount: 0,
+    retryDelay: 0,
+    retryJitter: 0,
+  });
 
   @OnQueueActive()
   public onActive(job: Job) {
@@ -49,7 +59,12 @@ export class WalletProcessor {
     const ledgerRepository = this.dataSource.getRepository(Ledger);
     const runningBalanceRepository = this.dataSource.getRepository(RunningBalance);
 
+    const lockKey = `LOCK:WALLET_CREDIT:${transactionDetailsId}`;
+    let redlockLock: Lock;
+
     try {
+      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
+
       const credit_amount = Math.round(amount);
       // use atomic updates
       const updateResult = await this.dataSource.manager
@@ -186,12 +201,33 @@ export class WalletProcessor {
       return newBalance;
 
     } catch (error) {
+      if (error instanceof ResourceLockedError) {
+        this.logger.warn(
+          { instapayTransactionLogId, transactionDetailsId, walletId, amount },
+          'Duplicating Wallet Crediting Detected — skipping.',
+          'Queue Service - InstaPay Webhook'
+        );
+        return false;
+      }
       this.logger.error(
         { transactionDetailsId, walletId, amount },
         `An error occurred while processing Credit To Wallet. ${error.message}. ${JSON.stringify(error)} `,
         'Queue Service - Wallet Queue - Credit To Wallet'
       );
       throw new Error(`Error processing Credit To Wallet: ${error.message}`);
+    } finally {
+      /* Release the lock only if acquired */
+      if (redlockLock) {
+        try {
+          await redlockLock.release();
+        } catch (releaseErr) {
+          this.logger.error(
+            releaseErr,
+            `Failed to release lock for ${lockKey}`,
+            'Queue Service - InstaPay Webhook'
+          );
+        }
+      }
     }
   }
 }
