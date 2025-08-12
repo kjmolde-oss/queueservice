@@ -65,15 +65,19 @@ export class WalletProcessor {
         throw new Error(`Failed to update wallet ${walletId} current balance`);
       }
 
+      let ledgerInsertId: number | null = null;
+      let runningBalanceInsertId: number | null = null;
+
       try {
         // create a ledger entry
-        await this.dataSource.manager.getRepository(Ledger).insert({
+        const ledgerInsert = await this.dataSource.manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: walletId,
           amount: Math.round(credit_amount),
           creditDebit: 'cr',
           dateTimeCreated: new Date()
         });
+        ledgerInsertId = (ledgerInsert.identifiers?.[0]?.id) ?? null;
       } catch (err) {
         // Rollback wallet update
         await this.dataSource.manager
@@ -87,12 +91,14 @@ export class WalletProcessor {
 
       try {
         // create a running balance entry
-        await this.dataSource.manager.getRepository(RunningBalance).insert({
+        const runningBalanceInsert = await this.dataSource.manager.getRepository(RunningBalance).insert({
           transactionId: transactionDetailsId,
           walletId: walletId,
           amount: Math.round(credit_amount),
           ending: newBalance,
         });
+
+        runningBalanceInsertId = (runningBalanceInsert.identifiers?.[0]?.id) ?? null;
       } catch (err) {
         // Rollback wallet & delete ledger
         await this.dataSource.manager
@@ -102,7 +108,11 @@ export class WalletProcessor {
           .where("id = :walletId", { walletId, amount })
           .execute();
 
-        await this.dataSource.getRepository(Ledger).delete({ transactionId: transactionDetailsId });
+        if (ledgerInsertId != null) {
+          await ledgerRepository.delete({ id: ledgerInsertId });
+        } else {
+          await ledgerRepository.delete({ transactionId: transactionDetailsId });
+        }
         throw new Error(`Running balance insert failed, previous steps rolled back: ${err.message}`);
       }
 
@@ -121,8 +131,16 @@ export class WalletProcessor {
           .where("id = :walletId", { walletId, amount })
           .execute();
 
-        await ledgerRepository.delete({ transactionId: transactionDetailsId });
-        await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        if (ledgerInsertId != null) {
+          await ledgerRepository.delete({ id: ledgerInsertId });
+        } else {
+          await ledgerRepository.delete({ transactionId: transactionDetailsId });
+        }
+        if (runningBalanceInsertId != null) {
+          await runningBalanceRepository.delete({ id: runningBalanceInsertId });
+        } else {
+          await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        }
         throw new Error(`InstaPayTransactionLogs update failed, previous steps rolled back: ${err.message}`);
       }
 
@@ -141,8 +159,16 @@ export class WalletProcessor {
           .where("id = :walletId", { walletId, amount })
           .execute();
 
-        await ledgerRepository.delete({ transactionId: transactionDetailsId });
-        await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        if (ledgerInsertId != null) {
+          await ledgerRepository.delete({ id: ledgerInsertId });
+        } else {
+          await ledgerRepository.delete({ transactionId: transactionDetailsId });
+        }
+        if (runningBalanceInsertId != null) {
+          await runningBalanceRepository.delete({ id: runningBalanceInsertId });
+        } else {
+          await runningBalanceRepository.delete({ transactionId: transactionDetailsId });
+        }
         await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
           .update(
             { id: instapayTransactionLogId },
