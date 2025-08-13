@@ -32,7 +32,6 @@ import { DragonPayService } from "./service/dragonpay.service";
 import { InstapayService } from "./service/instapay.service";
 import { TransactionService } from "./service/transaction.service";
 import { UnionbankService } from "./service/unionbank.service";
-import Redlock, { Lock, ResourceLockedError } from 'redlock';
 import Redis from 'ioredis';
 import * as moment from 'moment';
 
@@ -49,12 +48,6 @@ export class TaskProcessor {
     private readonly unionbankService: UnionbankService,
     private readonly logger: Logger,
   ) { }
-
-  private redlock = new Redlock([ this.redisClient ], {
-    retryCount: 0,
-    retryDelay: 0,
-    retryJitter: 0,
-  });
 
   @OnQueueActive()
   public onActive(job: Job) {
@@ -113,7 +106,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 10 })
+  @Process({ name: PROCESS_GCASH_NOTIFICATION, concurrency: 1 })
   public async processGCashNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -143,7 +136,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 10 })
+  @Process({ name: PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, concurrency: 1 })
   public async processDragonPayCashInNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -173,7 +166,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 10 })
+  @Process({ name: PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, concurrency: 1 })
   public async processDragonPayCashOutNotification(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -203,7 +196,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: RETRIGGER_TRANSACTION_CALLBACK, concurrency: 5 })
+  @Process({ name: RETRIGGER_TRANSACTION_CALLBACK, concurrency: 1 })
   public async retriggerTransactionCallback(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -308,7 +301,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process(RUN_MONTHLY_ACCOUNTING_CYCLE)
+  @Process({ name: RUN_MONTHLY_ACCOUNTING_CYCLE, concurrency: 1 })
   public async runMonthlyAccountingCycle(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -329,7 +322,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process(RUN_DAILY_ACCOUNTING_CHECKS)
+  @Process({ name: RUN_DAILY_ACCOUNTING_CHECKS, concurrency: 1 })
   public async runDailyAccountingCycle(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -350,7 +343,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 10 })
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 2 })
   public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -362,39 +355,29 @@ export class TaskProcessor {
 
     const referenceNumber = params['referenceNumber'];
     const lockKey = `LOCK:INSTAPAY_WEBHOOK:${referenceNumber}`;
-
-    let redlockLock: Lock;
+    const lockValue = `${Date.now()}-${Math.random()}`;
 
     try {
-      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
+      const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+      if (!lockAcquired) {
+        throw new Error(`Unable to acquire lock for ${lockKey} in instapay webhook processing`);
+      }
       await this.instaPayService.instaPayWebhookProcessing(params);
     } catch (err) {
-      if (err instanceof ResourceLockedError) {
-        this.logger.warn(
-          { referenceNumber, params },
-          'Duplicating InstaPay Webhook Detected — skipping enqueue.',
-          'Queue Service - InstaPay Webhook'
-        );
-        return false;
-      }
       this.logger.error(
         job,
         "Something went wrong with processing of InstaPay Webhook: " + err.message,
         'Queue Service - InstaPay Webhook'
       );
-    } finally {
-      /* Release the lock only if acquired */
-      if (redlockLock) {
-        try {
-          await redlockLock.release();
-        } catch (releaseErr) {
-          this.logger.error(
-            releaseErr,
-            `Failed to release lock for ${lockKey}`,
-            'Queue Service - InstaPay Webhook'
-          );
-        }
-      }
+    }  finally {
+      const unlockScript = `
+        if redis.call("get", KEYS[1]) == ARGV[1] then
+          return redis.call("del", KEYS[1])
+        else
+          return 0
+        end
+      `;
+      await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
     }
     return true;
   }
@@ -464,7 +447,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 5 })
+  @Process({ name: PROCESS_BULK_DISBURSEMENT, concurrency: 1 })
   public async processBulkDisbursement(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -519,39 +502,29 @@ export class TaskProcessor {
     const datetime = params['datetime'];
     const ts = moment(datetime, 'YYYY-MM-DD HH:mm:ss').unix();
     const lockKey = `LOCK:UNPROCESSED_INSTAPAY_WEBHOOKS:${ts}`;
-
-    let redlockLock: Lock;
+    const lockValue = `${Date.now()}-${Math.random()}`;
 
     try {
-      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
+      const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+      if (!lockAcquired) {
+        throw new Error(`Unable to acquire lock for ${lockKey} in querying unprocessed webhooks.`);
+      }
       return this.instaPayService.queryUnprocessedInstapayWebhooks(params);
     } catch (err) {
-      if (err instanceof ResourceLockedError) {
-        this.logger.warn(
-          { ts, params },
-          'Duplicating InstaPay Webhook Detected — skipping enqueue.',
-          'Queue Service - InstaPay Webhook'
-        );
-        return false;
-      }
       this.logger.error(
         job,
         "Something went wrong with querying and processing of unprocessed instapay webhooks: " + err.message,
         'Queue Service - InstaPay Webhooks'
       );
     } finally {
-      /* Release the lock only if acquired */
-      if (redlockLock) {
-        try {
-          await redlockLock.release();
-        } catch (releaseErr) {
-          this.logger.error(
-            releaseErr,
-            `Failed to release lock for ${lockKey}`,
-            'Queue Service - InstaPay Webhook'
-          );
-        }
-      }
+      const unlockScript = `
+        if redis.call("get", KEYS[1]) == ARGV[1] then
+          return redis.call("del", KEYS[1])
+        else
+          return 0
+        end
+      `;
+      await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
     }
     return true;
   }
@@ -579,7 +552,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process(SEND_MEMBER_LIST)
+  @Process({ name: SEND_MEMBER_LIST, concurrency: 1 })
   public async sendMemberList(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -600,7 +573,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process(SEND_TRANSACTION_HISTORY_LIST)
+  @Process({ name: SEND_TRANSACTION_HISTORY_LIST, concurrency: 1 })
   public async sendTransactionList(job: Job<{ params: any }>) {
     let params = job.data;
 

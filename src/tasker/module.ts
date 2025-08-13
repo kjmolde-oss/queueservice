@@ -1,6 +1,6 @@
 import { BullModule } from "@nestjs/bull";
 import { Module } from "@nestjs/common";
-import { TASK_QUEUE } from "src/constants";
+import { TASK_QUEUE, WALLET_QUEUE } from "src/constants";
 import { TaskProcessor } from "./task.processor";
 import { TaskService } from "./task.service";
 import { TaskController } from "./task.controller";
@@ -16,6 +16,9 @@ import { RedisProvider } from "src/provider/redis.provider";
 import { ExcelService } from "./service/excel.service";
 import { MailService } from "src/mailer/mail.service";
 import { MailModule } from "src/mailer/module";
+import { WalletModule } from "src/wallet/module";
+import { SharedModule } from "src/shared/module";
+import { NotificationModule } from "src/notifier/notifier.module";
 
 @Module({
   imports: [
@@ -42,7 +45,9 @@ import { MailModule } from "src/mailer/module";
     ]),
     TypeOrmModule.forFeature([]),
     HttpModule,
-    MailModule
+    MailModule,
+    WalletModule,
+    NotificationModule
   ],
   providers: [
     TaskProcessor,

@@ -9,7 +9,6 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
-import Redlock, { Lock, ResourceLockedError } from 'redlock';
 import Redis from "ioredis";
 
 @Injectable()
@@ -21,12 +20,6 @@ export class WalletProcessor {
     private readonly dataSource: DataSource,
     private readonly logger: Logger
   ) { }
-
-  private redlock = new Redlock([this.redisClient], {
-    retryCount: 0,
-    retryDelay: 0,
-    retryJitter: 0,
-  });
 
   @OnQueueActive()
   public onActive(job: Job) {
@@ -60,10 +53,13 @@ export class WalletProcessor {
     const runningBalanceRepository = this.dataSource.getRepository(RunningBalance);
 
     const lockKey = `LOCK:WALLET_CREDIT:${transactionDetailsId}`;
-    let redlockLock: Lock;
+    const lockValue = `${Date.now()}-${Math.random()}`;
 
     try {
-      redlockLock = await this.redlock.acquire([lockKey], 3000, { retryCount: 0 });
+      const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+      if (!lockAcquired) {
+        throw new Error(`Unable to acquire lock for ${lockKey} in wallet credit processor.`);
+      }
 
       const credit_amount = Math.round(amount);
       // use atomic updates
@@ -201,14 +197,6 @@ export class WalletProcessor {
       return newBalance;
 
     } catch (error) {
-      if (error instanceof ResourceLockedError) {
-        this.logger.warn(
-          { instapayTransactionLogId, transactionDetailsId, walletId, amount },
-          'Duplicating Wallet Crediting Detected — skipping.',
-          'Queue Service - InstaPay Webhook'
-        );
-        return false;
-      }
       this.logger.error(
         { transactionDetailsId, walletId, amount },
         `An error occurred while processing Credit To Wallet. ${error.message}. ${JSON.stringify(error)} `,
@@ -216,18 +204,14 @@ export class WalletProcessor {
       );
       throw new Error(`Error processing Credit To Wallet: ${error.message}`);
     } finally {
-      /* Release the lock only if acquired */
-      if (redlockLock) {
-        try {
-          await redlockLock.release();
-        } catch (releaseErr) {
-          this.logger.error(
-            releaseErr,
-            `Failed to release lock for ${lockKey}`,
-            'Queue Service - InstaPay Webhook'
-          );
-        }
-      }
+      const unlockScript = `
+        if redis.call("get", KEYS[1]) == ARGV[1] then
+          return redis.call("del", KEYS[1])
+        else
+          return 0
+        end
+      `;
+      await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
     }
   }
 }

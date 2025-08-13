@@ -54,7 +54,7 @@ export class MailProcessor {
     }
   }
 
-  @Process(SEND_EMAIL)
+  @Process({ name: SEND_EMAIL, concurrency: 1 })
   public async sendEmail(
     job: Job<any>,
   ) {
@@ -74,7 +74,7 @@ export class MailProcessor {
     }
   }
 
-  @Process(SEND_EMAIL_ATTACHMENT)
+  @Process({ name: SEND_EMAIL_ATTACHMENT, concurrency: 1 })
   public async sendEmailAttachment(
     job: Job<any>,
   ) {

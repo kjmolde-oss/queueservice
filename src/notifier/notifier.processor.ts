@@ -13,9 +13,8 @@ import { SocketService } from "./service/socket.service";
 import { catchError, delay, firstValueFrom, mergeMap, retry, retryWhen, scan, throwError, timer } from "rxjs";
 import { HttpService } from "@nestjs/axios";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, Transaction } from "typeorm";
+import { DataSource } from "typeorm";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
-import { callbackify } from "util";
 import { CallbackTracking } from "src/database/entities/callback.tracking.entity";
 
 @Injectable()
@@ -236,7 +235,7 @@ export class NotificationProcessor {
   // Process for sending InstaPay POST to Queue
   // This is used for sending the POST request to the InstaPay API
   // This may update the transaction details table once the POST request is successful
-  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 10 })
+  @Process({ name: SEND_INSTAPAY_POST_TO_QUEUE, concurrency: 1 })
   public async sendInstapayPostToQueue(job: Job<any>) {
     let params = job.data;
     /* params url, data, headers, transactionId */

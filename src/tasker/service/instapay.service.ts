@@ -20,11 +20,12 @@ import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import Redis from 'ioredis';
-import { REDIS_CLIENT } from "src/constants";
+import { CREDIT_TO_WALLET, NOTIFICATION_QUEUE, REDIS_CLIENT, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, WALLET_QUEUE } from "src/constants";
 import { HttpStatusCode } from "axios";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
-import Redlock, { Lock, ResourceLockedError } from 'redlock';
 import { Notifications } from "src/database/entities/notifications.entity";
+import { Queue } from "bull";
+import { InjectQueue } from "@nestjs/bull";
 
 @Injectable()
 export class InstapayService {
@@ -54,6 +55,10 @@ export class InstapayService {
     private readonly client: ClientProxy,
     @Inject(REDIS_CLIENT)
     private readonly redisClient: Redis,
+    @InjectQueue(WALLET_QUEUE)
+    private readonly walletQueue: Queue,
+    @InjectQueue(NOTIFICATION_QUEUE)
+    private readonly notificationQueue: Queue,
     private readonly logger: Logger
   ) {
     this.INSTAPAY_FEE = parseFloat(process.env.INSTAPAY_FEE);
@@ -71,15 +76,6 @@ export class InstapayService {
     this.MAX_RETRIES = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_MAX_RETRIES || '2', 10);
     this.RETRY_DELAY = parseInt(process.env.RECEIVE_INSTAPAY_WEBHOOK_RETRY_DELAY || '500', 10);
   }
-
-  private redlock = new Redlock(
-    [ this.redisClient ],
-    {
-      retryCount: 0, /* fail immediately if can't acquire */
-      retryDelay: 0, /* no delay between retries */
-      retryJitter: 0,
-    }
-  );
 
   async retry<T>(
     fn: () => Promise<T>,
@@ -277,13 +273,12 @@ export class InstapayService {
           throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transaction_details_id}`);
         }
 
-        let redlockLock: Lock;
-
-        try { 
-          /* if lock acquiring failed, update transaction won't happen */
-          /* acquire a lock for 1 minute, it will be released upon completion anyway */
-          redlockLock = await this.redlock.acquire([lockKey], 60000, { retryCount: 0 });
-
+        const lockValue = `${Date.now()}-${Math.random()}`;
+        try {
+          const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+          if (!lockAcquired) {
+            throw new Error(`Unable to acquire lock for ${lockKey} in processing credit transfer.`);
+          }
           const {
             instapayTransactionLogId,
             headerId,
@@ -319,33 +314,43 @@ export class InstapayService {
           );
 
         } catch (err) {
-          if (err instanceof ResourceLockedError) {
-            this.logger.warn(
-              { transaction_details_id, params },
-              'Transaction is currently being processed.',
-              'Queue Service - InstaPay Webhook'
-            );
-            // return false;
-            throw new Error(`Transaction is currently being processed. Transaction ID: ${transaction_details_id}`);
-          }
           throw err;
         } finally {
-          if (redlockLock) {
-            try {
-              await redlockLock.release();
-            } catch (releaseErr) {
-              this.logger.error(
-                { transaction_details_id, releaseErr },
-                'Failed to release lock',
-                'Queue Service - InstaPay Webhook'
-              );
-            }
-          }
+          const unlockScript = `
+            if redis.call("get", KEYS[1]) == ARGV[1] then
+              return redis.call("del", KEYS[1])
+            else
+              return 0
+            end
+          `;
+          await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
         }
 
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
+            const to = 'WEBHOOK_' + transactionReferenceNumber;
+            const jobId = `${to}`;
+            await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, {
+              webhookUrl: merchantDetails?.cashInWebhookURL,
+              merchantId: merchantDetails?.id,
+              type: 'cashin',
+              payload: {
+                transactionReferenceNumber: transactionReferenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel || '',
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
+            }, {
+              jobId: jobId,
+              priority: 1,
+              removeOnComplete: {
+                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+              }
+            });
+            /*
             this.client.emit(
               { cmd: 'notify-webhook-recipient' },
               {
@@ -373,6 +378,7 @@ export class InstapayService {
                 'Queue Service - Credit Transfer'
               ),
             });
+            */
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -489,7 +495,7 @@ export class InstapayService {
           status: 0, //IsNull(),
           datetimeRecorded: LessThanOrEqual(params.datetime)
         },
-        order: { datetimeRecorded: 'ASC' },
+        order: { datetimeRecorded: 'DESC' },
         skip: 0,
         take: 100 // only take 100 at a time
       });
@@ -836,6 +842,23 @@ export class InstapayService {
         status: 0
       });
 
+      const jobId = `WALLET_${creditToWalletId}:${transactionDetailsId}`;
+      await this.walletQueue.add(
+        CREDIT_TO_WALLET,
+        {
+          instapayTransactionLogId: instapayTransactionLogId,
+          transactionDetailsId: transactionDetailsId,
+          walletId: creditToWalletId,
+          amount: Math.round(transactionFeeObject.amount)
+        },
+        {
+          jobId: jobId,
+          removeOnComplete: true,
+          attempts: 1,
+          backoff: { type: 'fixed', delay: 500 }
+        }
+      );
+      /*
       this.client.send({ cmd: 'credit-to-wallet' }, {
         instapayTransactionLogId: instapayTransactionLogId,
         transactionDetailsId: transactionDetailsId,
@@ -856,7 +879,6 @@ export class InstapayService {
           throw new Error('Error crediting to wallet, post to queue. ' + err.message);
         }
       });
-      /*
       try {
         await this.creditToWalletWithLedgerEntry(
           runner.manager,
@@ -1186,6 +1208,28 @@ export class InstapayService {
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
+            const to = 'WEBHOOK_' + transactionReferenceNumber;
+            const jobId = `${to}`;
+            await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, {
+              webhookUrl: merchantDetails?.cashInWebhookURL,
+              merchantId: merchantDetails?.id,
+              type: 'cashin',
+              payload: {
+                transactionReferenceNumber: transactionReferenceNumber,
+                aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                qrReferenceLabel: incomingReferenceLabel || '',
+                status: 1,
+                errorCode: params?.errorCode ?? '',
+                amount: parseFloat(params['amount'])
+              }
+            }, {
+              jobId: jobId,
+              priority: 1,
+              removeOnComplete: {
+                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+              }
+            });
+            /*
             this.client.emit(
               { cmd: 'notify-webhook-recipient' },
               {
@@ -1213,6 +1257,7 @@ export class InstapayService {
                 'Queue Service - Credit Transfer'
               ),
             });
+            */
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -1440,6 +1485,28 @@ export class InstapayService {
             await transactionDetailsRepo.update({ id: transaction.id }, { status: -1, dateTimeStatusUpdated: new Date() });
             if (merchantDetails) {
               // inform recipient of the transaction via webhook URL
+              const to = 'WEBHOOK_' + transaction.transactionReferenceNumber;
+              const jobId = `${to}`;
+              await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, {
+                webhookUrl: merchantDetails?.cashOutWebhookURL,
+                merchantId: merchantDetails?.id,
+                type: 'cashout',
+                payload: {
+                  transactionReferenceNumber: transaction.transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel,
+                  status: -1,
+                  errorCode: params?.errorCode ?? '',
+                  amount: parseFloat(params['amount']),
+                }
+              }, {
+                jobId: jobId,
+                priority: 1,
+                removeOnComplete: {
+                  age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+                }
+              });
+              /*
               this.client.emit(
                 { cmd: 'notify-webhook-recipient' },
                 {
@@ -1467,6 +1534,7 @@ export class InstapayService {
                   'Queue Service - Update Transaction'
                 ),
               });
+              */
             }
           }
         } else {
@@ -1553,6 +1621,28 @@ export class InstapayService {
         }
         if (merchantDetails) {
           // inform recipient of the transaction via webhook URL
+          const to = 'WEBHOOK_' + transaction.transactionReferenceNumber;
+          const jobId = `${to}`;
+          await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, {
+            webhookUrl: merchantDetails?.cashOutWebhookURL,
+            merchantId: merchantDetails?.id,
+            type: 'cashout',
+            payload: {
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+              status: 1,
+              errorCode: params?.errorCode ?? '',
+              amount: parseFloat(params['amount'])
+            }
+          }, {
+            jobId: jobId,
+            priority: 1,
+            removeOnComplete: {
+              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+            }
+          });
+          /*
           this.client.emit(
             { cmd: 'notify-webhook-recipient' },
             {
@@ -1580,6 +1670,7 @@ export class InstapayService {
               'Queue Service - Update Transaction'
             ),
           });
+          */
         }
       }
 

@@ -28,7 +28,8 @@ import { JwtModule } from "@nestjs/jwt";
   exports: [
     NotificationService,
     SocketService,
-    SocketGateway
+    SocketGateway,
+    BullModule
   ],
   controllers: [
     NotificationController

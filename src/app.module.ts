@@ -31,8 +31,8 @@ import { WalletModule } from './wallet/module';
     MailModule,
     TaskModule,
     TextModule,
-    NotificationModule,
-    WalletModule
+    WalletModule,
+    NotificationModule
   ],
   exports: [ REDIS_CLIENT ],
   controllers: [],

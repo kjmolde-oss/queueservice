@@ -41,7 +41,7 @@ export class SMSProcessor {
     );
   }
 
-  @Process(SEND_SMS_MESSAGE)
+  @Process({ name: SEND_SMS_MESSAGE, concurrency: 1 })
   public async sendSMSMessage(
     job: Job<any>,
   ) {
@@ -61,7 +61,7 @@ export class SMSProcessor {
     }
   }
 
-  @Process(SEND_OTP_SMS)
+  @Process({ name: SEND_OTP_SMS, concurrency: 1 })
   public async sendOTP(
     job: Job<any>,
   ) {

@@ -9,6 +9,8 @@ import { WalletController } from "./wallet.controller";
 import { WalletService } from "./wallet.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { TaskModule } from "src/tasker/module";
+import { RedisProvider } from "src/provider/redis.provider";
+import { SharedModule } from "src/shared/module";
 
 @Module({
   imports: [
@@ -17,14 +19,16 @@ import { TaskModule } from "src/tasker/module";
     }),
     TypeOrmModule.forFeature([]),
     HttpModule,
-    TaskModule
+    SharedModule
   ],
   providers: [
     WalletProcessor,
-    WalletService
+    WalletService,
+    RedisProvider
   ],
   exports: [
-    WalletService
+    WalletService,
+    BullModule
   ],
   controllers: [
     WalletController

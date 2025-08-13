@@ -32,7 +32,7 @@ export class WalletService {
       {
         jobId: jobId,
         removeOnComplete: true,
-        attempts: 3,
+        attempts: 1,
         backoff: { type: 'fixed', delay: 500 }
       }
     );
