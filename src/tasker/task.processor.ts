@@ -343,7 +343,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 2 })
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: parseInt(process.env.INSTAPAY_CONCURRENCY || "5", 10) })
   public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
     let params = job.data;
 
