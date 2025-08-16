@@ -26,6 +26,7 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
 import { Queue } from "bull";
 import { InjectQueue } from "@nestjs/bull";
+import { NotEquals } from "class-validator";
 
 @Injectable()
 export class InstapayService {
@@ -275,7 +276,7 @@ export class InstapayService {
 
         const lockValue = `${Date.now()}-${Math.random()}`;
         try {
-          const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+          const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 30000, 'NX');
           if (!lockAcquired) {
             throw new Error(`Unable to acquire lock for ${lockKey} in processing credit transfer.`);
           }
@@ -312,7 +313,6 @@ export class InstapayService {
             'Successful transaction update for credit transfer processing.',
             'Queue Service - InstaPay Webhook'
           );
-
         } catch (err) {
           throw err;
         } finally {
@@ -495,9 +495,9 @@ export class InstapayService {
           status: 0, //IsNull(),
           datetimeRecorded: LessThanOrEqual(params.datetime)
         },
-        order: { datetimeRecorded: 'DESC' },
+        order: { id: 'ASC' },
         skip: 0,
-        take: 100 // only take 100 at a time
+        take: 300 // only take 300 at a time
       });
     this.logger.debug(
       params,
@@ -843,7 +843,7 @@ export class InstapayService {
       });
 
       const jobId = `WALLET_${creditToWalletId}:${transactionDetailsId}`;
-      await this.walletQueue.add(
+      this.walletQueue.add(
         CREDIT_TO_WALLET,
         {
           instapayTransactionLogId: instapayTransactionLogId,

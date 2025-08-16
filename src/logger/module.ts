@@ -32,7 +32,7 @@ const defaultOpts = {
                     tableName: "ApplicationLogs",
                     connection: {
                       host: process.env.LOG_DATABASE_HOST,
-                      port: process.env.LOG_DATABASE_PORT,
+                      port: parseInt(process.env.LOG_DATABASE_PORT),
                       user: process.env.LOG_DATABASE_USER,
                       password: process.env.LOG_DATABASE_PASSWORD,
                       database: process.env.LOG_DATABASE_NAME,
@@ -56,7 +56,7 @@ const defaultOpts = {
                   },
                 },
                 {
-                  target: 'pino-pretty', // console
+                  target: 'pino-pretty',
                   options: {
                     colorize: true,
                     singleLine: true,

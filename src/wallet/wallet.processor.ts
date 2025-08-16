@@ -39,7 +39,7 @@ export class WalletProcessor {
     );
   }
 
-  @Process({ name: CREDIT_TO_WALLET, concurrency: 1 })
+  @Process({ name: CREDIT_TO_WALLET, concurrency: 15 })
   async handleCreditToWallet(job: Job<{
     walletId: number,
     amount: number,

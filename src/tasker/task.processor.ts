@@ -23,6 +23,7 @@ import {
   TEST_QUEUE,
   TRANSACTION_DEDUPLICATION,
   TRIGGER_INSTAPAY_WEBHOOK,
+  UNLOCK_REDIS_SCRIPT,
   WALLET_BALANCE_UPDATED
 } from "../constants";
 import { Logger } from "nestjs-pino";
@@ -343,7 +344,7 @@ export class TaskProcessor {
     return true;
   }
 
-  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: parseInt(process.env.INSTAPAY_CONCURRENCY || "5", 10) })
+  @Process({ name: INSTAPAY_WEBHOOK_PROCESSING, concurrency: 15 })
   public async instaPayWebhookProcessing(job: Job<{ params: any }>) {
     let params = job.data;
 
@@ -354,11 +355,11 @@ export class TaskProcessor {
     );
 
     const referenceNumber = params['referenceNumber'];
-    const lockKey = `LOCK:INSTAPAY_WEBHOOK:${referenceNumber}`;
-    const lockValue = `${Date.now()}-${Math.random()}`;
+    const lockKey = `LOCK:${referenceNumber}`;
+    const lockValue = `${Date.now()}-${referenceNumber}`;
 
     try {
-      const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
+      const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 60000, 'NX');
       if (!lockAcquired) {
         throw new Error(`Unable to acquire lock for ${lockKey} in instapay webhook processing`);
       }
@@ -370,14 +371,7 @@ export class TaskProcessor {
         'Queue Service - InstaPay Webhook'
       );
     }  finally {
-      const unlockScript = `
-        if redis.call("get", KEYS[1]) == ARGV[1] then
-          return redis.call("del", KEYS[1])
-        else
-          return 0
-        end
-      `;
-      await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
+      await this.redisClient.eval(UNLOCK_REDIS_SCRIPT, 1, lockKey, lockValue);
     }
     return true;
   }
@@ -501,7 +495,7 @@ export class TaskProcessor {
 
     const datetime = params['datetime'];
     const ts = moment(datetime, 'YYYY-MM-DD HH:mm:ss').unix();
-    const lockKey = `LOCK:UNPROCESSED_INSTAPAY_WEBHOOKS:${ts}`;
+    const lockKey = `LOCK:UNPROCESSED:${ts}`;
     const lockValue = `${Date.now()}-${Math.random()}`;
 
     try {

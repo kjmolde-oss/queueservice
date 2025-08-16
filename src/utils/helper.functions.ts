@@ -128,7 +128,7 @@ export function getInstaPayAuthToken() {
   } catch (error) {
     console.log("=========", error);
   }
-  //console.log("---------------------",token, process.env.INSTAPAY_PRIVATE_KEY_PATH)
+  
   return token.toString('base64');
 }
 

@@ -1,11 +1,13 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
-import { Injectable, Scope } from "@nestjs/common";
+import { Inject, Injectable, Scope } from "@nestjs/common";
 import {
   NOTIFICATION_QUEUE,
+  REDIS_CLIENT,
   SEND_INSTAPAY_POST_TO_QUEUE,
   SEND_NOTIFICATION_TO_QUEUE,
   SEND_PRIVATE_NOTIFICATION_TO_QUEUE,
-  SEND_WEBHOOK_NOTIFICATION_TO_QUEUE
+  SEND_WEBHOOK_NOTIFICATION_TO_QUEUE,
+  UNLOCK_REDIS_SCRIPT
 } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
@@ -16,11 +18,14 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { CallbackTracking } from "src/database/entities/callback.tracking.entity";
+import Redis from 'ioredis';
 
 @Injectable()
 @Processor({ name: NOTIFICATION_QUEUE, scope: Scope.REQUEST })
 export class NotificationProcessor {
   constructor(
+    @Inject(REDIS_CLIENT)
+    private readonly redisClient: Redis,
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly socketService: SocketService,
@@ -85,7 +90,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 10 }) 
+  @Process({ name: SEND_PRIVATE_NOTIFICATION_TO_QUEUE, concurrency: 10 })
   public async sendPrivateNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -112,7 +117,7 @@ export class NotificationProcessor {
     return true;
   }
 
-  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 10 })
+  @Process({ name: SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, concurrency: 20 })
   public async sendWebhookNotificationToQueue(job: Job<any>) {
     let params = job.data;
 
@@ -163,7 +168,7 @@ export class NotificationProcessor {
           const MAX_RETRIES = parseInt(process.env.BACKOFF_MAX_RETRIES || '3', 10);
           const POWER_DELAY = parseInt(process.env.BACKOFF_POWER_DELAY || '4', 10);
           const INITIAL_DELAY = parseInt(process.env.BACKOFF_INITIAL_DELAY || '60000', 10);
-          
+
           // exponential backoff retry of 1 minute, 4 minutes and 16 minutes
           const thirdPartyResponse = await firstValueFrom(
             this.httpService.post(params.webhookUrl, JSON.stringify(params.payload), {
@@ -252,17 +257,23 @@ export class NotificationProcessor {
         'Queue Service - InstaPost'
       );
       if (params.url) {
+        const lockKey = `LOCK:${params.transactionReferenceNumber}`;
+        const lockValue = `${Date.now()}-${params.transactionReferenceNumber}`;
         try {
           this.logger.debug(
             { ...params.data },
             `POST call to ${params.url}`,
             'Queue Service - InstaPost'
           );
+          const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 60000, 'NX');
+          if (!lockAcquired) {
+            throw new Error(`Unable to acquire lock for ${lockKey} in instapay webhook processing`);
+          }
 
           const MAX_RETRIES = parseInt(process.env.INSTAPOST_BACKOFF_MAX_RETRIES || '1', 10);
           const POWER_DELAY = parseInt(process.env.INSTAPOST_BACKOFF_POWER_DELAY || '1', 10);
           const INITIAL_DELAY = parseInt(process.env.INSTAPOST_BACKOFF_INITIAL_DELAY || '5000', 10);
-          
+
           // exponential backoff retry of 1 minute
           const instaResponse = await firstValueFrom(
             this.httpService.post(params.url, params.data, {
@@ -318,12 +329,14 @@ export class NotificationProcessor {
             );
           }
           return false;
+        } finally {
+          await this.redisClient.eval(UNLOCK_REDIS_SCRIPT, 1, lockKey, lockValue);
         }
       } else {
         this.logger.debug(
           { ...params },
           'URL was not provided.',
-            'Queue Service - InstaPost'
+          'Queue Service - InstaPost'
         );
       }
       return false;

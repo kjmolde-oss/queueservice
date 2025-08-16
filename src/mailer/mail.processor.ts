@@ -2,17 +2,14 @@ import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } fr
 import { Injectable } from "@nestjs/common";
 import { MAIL_QUEUE, SEND_EMAIL, SEND_EMAIL_ATTACHMENT, SEND_OTP_EMAIL } from "../constants";
 import { Logger } from "nestjs-pino";
-import { ConfigService } from "@nestjs/config";
 import { Job } from "bull";
 import { SendgridService } from "./service/sendgrid.service";
-import { SendEmailDto } from "./dto/send-email.dto";
 
 @Injectable()
 @Processor(MAIL_QUEUE)
 export class MailProcessor {
   constructor(
     private readonly mailerService: SendgridService,
-    private readonly configService: ConfigService,
     private readonly logger: Logger
   ) {}
 

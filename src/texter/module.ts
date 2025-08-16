@@ -12,13 +12,22 @@ import { SMSController } from "./sms.controller";
 import { TwilioSMSService } from "./service/twilio.service";
 import { TwilioModule, TwilioService } from "nestjs-twilio";
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { OrmModule } from "src/database/orm.module";
 
 @Module({
   imports: [
     BullModule.registerQueue({
       name: SMS_QUEUE,
+      defaultJobOptions: {
+        attempts: 1,
+        removeOnComplete: true,
+        removeOnFail: false,
+      },
+      settings: {
+        lockDuration: 15000,
+      },
     }),
-    TypeOrmModule.forFeature([]),
+    OrmModule,
     HttpModule,
     TwilioModule.forRootAsync({
       imports: [ConfigModule],

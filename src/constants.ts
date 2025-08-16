@@ -11,7 +11,7 @@ export const SMS_QUEUE = 'SMS_QUEUE';
 export const SEND_OTP_SMS = 'SEND_OTP_SMS';
 export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
-export const REDIS_CLIENT= 'REDIS_CLIENT'
+export const REDIS_CLIENT = 'REDIS_CLIENT'
 
 export const WALLET_QUEUE = 'WALLET_QUEUE';
 export const CREDIT_TO_WALLET = 'CREDIT_TO_WALLET';
@@ -44,3 +44,10 @@ export const RETRIGGER_TRANSACTION_CALLBACK = 'RetriggerTransactionCallback';
 export const TEST_QUEUE = 'TestQueue';
 export const SEND_MEMBER_LIST = 'SEND_MEMBER_LIST';
 export const SEND_TRANSACTION_HISTORY_LIST = 'SEND_TRANSACTION_HISTORY_LIST';
+export const UNLOCK_REDIS_SCRIPT = `
+        if redis.call("get", KEYS[1]) == ARGV[1] then
+          return redis.call("del", KEYS[1])
+        else
+          return 0
+        end
+      `;

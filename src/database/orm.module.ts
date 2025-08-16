@@ -44,7 +44,7 @@ import { DataSource } from 'typeorm';
         logging: false,
         logger: 'file',
         synchronize: false,
-        maxQueryExecutionTime: 30000, //10 seconds threshold for long running execution
+        maxQueryExecutionTime: 30000, //30 seconds threshold for long running execution
         entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
         pool: {
           max: parseInt(process.env.MAX_CONNECTION_POOL || '500', 10),
@@ -57,7 +57,9 @@ import { DataSource } from 'typeorm';
       },
     }),
   ],
-  exports: [],
+  exports: [
+    TypeOrmModule
+  ],
   providers: []
 })
 export class OrmModule {}

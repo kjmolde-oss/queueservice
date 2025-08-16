@@ -132,7 +132,7 @@ export class SocketGateway
         { secret: this.configService.get<string>('app.accessToken.secret') }
       );
       let user = JSON.parse(aesDecrypt(decoded.user, decoded.random));
-      (client as any).user = decoded;
+      (client as any).user = user;
 
       let now = new Date().getTime() / 1000;
       if (now > decoded.exp) {

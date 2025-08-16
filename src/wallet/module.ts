@@ -11,13 +11,22 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
 import { TaskModule } from "src/tasker/module";
 import { RedisProvider } from "src/provider/redis.provider";
 import { SharedModule } from "src/shared/module";
+import { OrmModule } from "src/database/orm.module";
 
 @Module({
   imports: [
     BullModule.registerQueue({
       name: WALLET_QUEUE,
+      defaultJobOptions: {
+        attempts: 1,
+        removeOnComplete: true,
+        removeOnFail: false,
+      },
+      settings: {
+        lockDuration: 15000,
+      },
     }),
-    TypeOrmModule.forFeature([]),
+    OrmModule,
     HttpModule,
     SharedModule
   ],

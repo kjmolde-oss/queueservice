@@ -19,6 +19,7 @@ import { MailModule } from "src/mailer/module";
 import { WalletModule } from "src/wallet/module";
 import { SharedModule } from "src/shared/module";
 import { NotificationModule } from "src/notifier/notifier.module";
+import { OrmModule } from "src/database/orm.module";
 
 @Module({
   imports: [
@@ -30,7 +31,7 @@ import { NotificationModule } from "src/notifier/notifier.module";
         removeOnFail: false,
       },
       settings: {
-        lockDuration: 15000, // 60 seconds lock
+        lockDuration: 15000,
       },
     },),
     ClientsModule.register([
@@ -43,7 +44,7 @@ import { NotificationModule } from "src/notifier/notifier.module";
         },
       },
     ]),
-    TypeOrmModule.forFeature([]),
+    OrmModule,
     HttpModule,
     MailModule,
     WalletModule,

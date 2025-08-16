@@ -1,5 +1,5 @@
 import { Controller } from "@nestjs/common";
-import { EventPattern, MessagePattern } from "@nestjs/microservices";
+import { MessagePattern } from "@nestjs/microservices";
 import { Logger } from "nestjs-pino";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";

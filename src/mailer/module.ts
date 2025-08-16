@@ -11,6 +11,14 @@ import { SendgridService } from "./service/sendgrid.service";
   imports: [
     BullModule.registerQueue({
       name: MAIL_QUEUE,
+      defaultJobOptions: {
+        attempts: 1,
+        removeOnComplete: true,
+        removeOnFail: false,
+      },
+      settings: {
+        lockDuration: 15000,
+      },
     }),
     TypeOrmModule.forFeature([]),
   ],

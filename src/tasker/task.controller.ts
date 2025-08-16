@@ -349,7 +349,6 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'send-member-list' })
   async sendMemberList(params): Promise<string> {
-    console.log("================ sendMemberList -- ", params)
     this.logger.debug(
       params,
       'Received request to process Member List.',
@@ -361,7 +360,6 @@ export class TaskController {
 
   @MessagePattern({ cmd: 'send-transaction-history' })
   async sendTransactionList(params): Promise<string> {
-    console.log("================ sendTransactionList -- ", params)
     this.logger.debug(
       params,
       'Received request to process Transaction History List.',
@@ -370,4 +368,5 @@ export class TaskController {
     const jobId = await this.taskService.sendTransactionList(params);
     return jobId;
   }
+
 }
