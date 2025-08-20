@@ -289,9 +289,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     
       if (query) break;
     }
-
-    console.log({ ...params }, 'Transaction fee details fetched.', 'Helper Function');
-
+    //console.log({ ...params }, 'Transaction fee details fetched.', 'Helper Function');
     if (!query) {
       throw new Error('Fee is unassignable based on the given parameters. Please check your inputs.');
     }

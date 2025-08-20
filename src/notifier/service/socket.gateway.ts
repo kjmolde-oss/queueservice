@@ -169,9 +169,10 @@ export class SocketGateway
         where: { id: params.notificationId },
         select: ['id', 'applicationId', 'personCode', 'type', 'title', 'notification', 'attachment', 'data']
       });
+    notification.data = JSON.parse(notification.data);
     const clientSocket = this.clients.get(notification.personCode.toLowerCase());
     if (clientSocket) {
-      clientSocket.emit('notify', notification.notification); 
+      clientSocket.emit('notify', notification);
     } else {
       this.logger.debug(`Client with ID ${notification.personCode.toLowerCase()} on socket not found.`); 
     }
