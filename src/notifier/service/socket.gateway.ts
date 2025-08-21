@@ -24,10 +24,10 @@ import { aesDecrypt } from 'src/utils/helper.functions';
     origin: [ 
       'http://localhost:3030', 
       'http://traxionpay.local', 
-      'https://merchant-uat.traxionpay.com', 
-      'https://psslai-uat.traxionpay.com', 
-      'https://app-uat.traxionpay.com', 
-      'https://ctm-api-uat.traxionpay.com'
+      'https://merchant.traxionpay.com', 
+      'https://psslai.traxionpay.com', 
+      'https://app.traxionpay.com', 
+      'https://ctm-api.traxionpay.com'
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['authorization'],
