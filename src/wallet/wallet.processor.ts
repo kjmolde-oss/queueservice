@@ -55,6 +55,8 @@ export class WalletProcessor {
     const lockKey = `LOCK:WALLET_CREDIT:${transactionDetailsId}`;
     const lockValue = `${Date.now()}-${Math.random()}`;
 
+    console.log('lock acquired: ' + lockKey);
+
     try {
       const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');
       if (!lockAcquired) {
@@ -115,7 +117,7 @@ export class WalletProcessor {
           `INSERT INTO RunningBalance 
           (TransactionID, WalletID, Amount, Ending) 
           OUTPUT INSERTED."ID"
-          VALUES (@0, @1, @2, @3, @4)`,
+          VALUES (@0, @1, @2, @3)`,
           [ transactionDetailsId, walletId, Math.round(credit_amount), newBalance ]
         );
         /*
@@ -211,6 +213,10 @@ export class WalletProcessor {
         'Queue Service - Wallet Queue - Credit To Wallet'
       );
 
+      /* set the donekey after transaction is committed */
+      await this.redisClient.set(`ITP_TXN:${transactionDetailsId}:done`, 'true', 'EX', 180000); // expire in 3 minutes
+
+      console.log('New Balance: ' + newBalance);
       return newBalance;
 
     } catch (error) {

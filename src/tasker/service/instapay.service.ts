@@ -26,6 +26,7 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
 import { Queue } from "bull";
 import { InjectQueue } from "@nestjs/bull";
+import { retry } from "src/helper/functions";
 import { NotEquals } from "class-validator";
 
 @Injectable()
@@ -270,7 +271,8 @@ export class InstapayService {
             'Transaction already processed.',
             'Queue Service - InstaPay Webhook'
           );
-          // return false;
+          // remove done key;
+          await retry(() => this.redisClient.del(doneKey));
           throw new Error(`Transaction is already done. Check why this is being retried. Transaction ID: ${transaction_details_id}`);
         }
 
@@ -866,7 +868,7 @@ export class InstapayService {
         status: 0
       });
 
-      const jobId = `WALLET_${creditToWalletId}:${transactionDetailsId}`;
+      const jobId = `WALLET_${creditToWalletId}:${transactionDetailsId}:${Date.now()}`;
       this.walletQueue.add(
         CREDIT_TO_WALLET,
         {
@@ -937,9 +939,6 @@ export class InstapayService {
       }
 
       await runner.commitTransaction();
-
-      /* set the donekey after transaction is committed */
-      await this.redisClient.set(`ITP_TXN:${transactionDetailsId}:done`, 'true', 'EX', 180000); // expire in 3 minutes
 
     } catch (error) {
       if (runner.isTransactionActive) {

@@ -35,6 +35,9 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import * as fs from 'fs';
 import * as path from 'path';
 import { Notifications } from "src/database/entities/notifications.entity";
+import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
+import { InjectQueue } from "@nestjs/bull";
+import { Queue } from "bull";
 
 const promiseLimit = require('promise-limit');
 
@@ -48,6 +51,8 @@ export class TransactionService {
     private readonly dataSource: DataSource,
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
+    @InjectQueue(NOTIFICATION_QUEUE)
+    private readonly notificationQueue: Queue,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
     private readonly excelService: ExcelService,
@@ -872,12 +877,12 @@ export class TransactionService {
           OUTPUT INSERTED."ID"
           VALUES (@0, @1, @2, @3, @4, @5, @6, @7)`,
       [
-        batchReferenceNumber, 
-        transactionCode.id, 
-        1, 
+        batchReferenceNumber,
+        transactionCode.id,
+        1,
         bd.applicationId,
         new Date(),
-        sender.userId, 
+        sender.userId,
         `Wallet Bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
         new Date()
       ]
@@ -1050,8 +1055,16 @@ export class TransactionService {
       }).then(result => {
         notification_id = result.raw[0].ID;
       });
-    this.client.emit({ cmd: 'private-app-notification' }, {
+    const timestamp = microtime.now();
+    const jobId = `${notification_id}:${timestamp}`;
+    await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
       notificationId: notification_id
+    }, {
+      jobId: jobId,
+      priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
     });
   }
 
@@ -1140,12 +1153,12 @@ export class TransactionService {
           OUTPUT INSERTED."ID"
           VALUES (@0, @1, @2, @3, @4, @5, @6, @7)`,
       [
-        batchReferenceNumber, 
-        transactionCode.id, 
-        1, 
+        batchReferenceNumber,
+        transactionCode.id,
+        1,
         bd.applicationId,
         new Date(),
-        sender.userId, 
+        sender.userId,
         `Interbank bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
         new Date()
       ]
@@ -1473,12 +1486,12 @@ export class TransactionService {
         OUTPUT INSERTED."ID"
         VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13)`,
         [
-          header_id, 
-          referenceNumber, 
-          usedInstitution.id, 
+          header_id,
+          referenceNumber,
+          usedInstitution.id,
           transaction_code.aggregatorId,
           row_item.MerchantReferenceNumber || integratorReferenceNumber,
-          aggregatorReferenceNumber, 
+          aggregatorReferenceNumber,
           totalAmount,
           debitFromWallet.id,
           feeAmount,
@@ -1784,12 +1797,12 @@ export class TransactionService {
         OUTPUT INSERTED."ID"
         VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15)`,
         [
-          header_id, 
-          referenceNumber, 
-          InstitutionsList.TRAXION_TRANSFER, 
+          header_id,
+          referenceNumber,
+          InstitutionsList.TRAXION_TRANSFER,
           transaction_code.aggregatorId,
           row_item.MerchantReferenceNumber || integratorReferenceNumber,
-          aggregatorReferenceNumber, 
+          aggregatorReferenceNumber,
           totalAmount,
           creditToWallet.id,
           debitFromWallet.id,
