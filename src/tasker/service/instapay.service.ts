@@ -651,6 +651,13 @@ export class InstapayService {
       });
 
       // create a ledger entry
+      await this.dataSource.query(
+        `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+        [transactionDetailsId, creditToWallet.id, Math.round(credit_amount), 'cr', new Date()]
+      );
+      /*
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
@@ -658,6 +665,7 @@ export class InstapayService {
         creditDebit: 'cr',
         dateTimeCreated: new Date()
       });
+      */
 
     } catch (error) {
       this.logger.error(
@@ -693,6 +701,13 @@ export class InstapayService {
             'TraxionPay Service'
           );
           // create a ledger entry
+          await this.dataSource.query(
+            `INSERT INTO Ledger 
+              (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+              VALUES (@0, @1, @2, @3, @4)`,
+            [transactionDetailsId, debitFromWallet.id, Math.round(totalTransactionFee), 'dr', new Date()]
+          );
+          /*
           await manager.getRepository(Ledger).insert({
             transactionId: transactionDetailsId,
             walletId: debitFromWallet.id,
@@ -700,6 +715,7 @@ export class InstapayService {
             creditDebit: 'dr',
             dateTimeCreated: new Date()
           });
+          */
         }
       }
       if (currentBalance >= total_debit) {
@@ -736,6 +752,13 @@ export class InstapayService {
         });
 
         // create a ledger entry
+        await this.dataSource.query(
+          `INSERT INTO Ledger 
+            (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+            VALUES (@0, @1, @2, @3, @4)`,
+          [transactionDetailsId, debitFromWallet.id, Math.round(debitAmount), 'dr', new Date()]
+        );
+        /*
         await manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: debitFromWallet.id,
@@ -743,6 +766,7 @@ export class InstapayService {
           creditDebit: 'dr',
           dateTimeCreated: new Date()
         });
+        */
       }
     } catch (error) {
       this.logger.error(

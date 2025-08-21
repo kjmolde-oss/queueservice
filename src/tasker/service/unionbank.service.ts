@@ -233,6 +233,13 @@ export class UnionbankService {
     if (totalTransactionFee) {
       totalCredit += Number(totalTransactionFee);
       // create a ledger entry
+      await this.dataSource.query(
+        `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+        [transactionDetailsId, creditToWallet.id, Math.round(totalTransactionFee), 'cr', new Date()]
+      );
+      /*
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
@@ -240,6 +247,7 @@ export class UnionbankService {
         creditDebit: "cr",
         dateTimeCreated: new Date(),
       });
+      */
     }
     this.logger.debug(
       { currentBalance, creditAmount },
@@ -262,6 +270,13 @@ export class UnionbankService {
     });
 
     // create a ledger entry
+    await this.dataSource.query(
+      `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+      [transactionDetailsId, creditToWallet.id, Math.round(creditAmount), 'cr', new Date()]
+    );
+    /*
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: creditToWallet.id,
@@ -269,6 +284,7 @@ export class UnionbankService {
       creditDebit: "cr",
       dateTimeCreated: new Date(),
     });
+    */
   }
 
   async debitFromWalletWithLedgerEntry(
@@ -283,6 +299,13 @@ export class UnionbankService {
     if (totalTransactionFee) {
       total_debit += Number(totalTransactionFee);
       // create a ledger entry
+      await this.dataSource.query(
+        `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+        [transactionDetailsId, debitFromWallet.id, Math.round(totalTransactionFee), 'dr', new Date()]
+      );
+      /*
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: debitFromWallet.id,
@@ -290,6 +313,7 @@ export class UnionbankService {
         creditDebit: "dr",
         dateTimeCreated: new Date(),
       });
+      */
     }
     if (currentBalance < total_debit) {
       this.logger.debug(
@@ -330,6 +354,13 @@ export class UnionbankService {
     });
 
     // create a ledger entry
+    await this.dataSource.query(
+      `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+      [transactionDetailsId, debitFromWallet.id, Math.round(debitAmount), 'dr', new Date()]
+    );
+    /*
     await manager.getRepository(Ledger).insert({
       transactionId: transactionDetailsId,
       walletId: debitFromWallet.id,
@@ -337,6 +368,7 @@ export class UnionbankService {
       creditDebit: "dr",
       dateTimeCreated: new Date(),
     });
+    */
   }
 
   async successfulTransaction(aggregatorReferenceNumber: string) {

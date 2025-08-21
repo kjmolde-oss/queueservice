@@ -42,6 +42,12 @@ export class TaskController {
       'Queue Service - GCash'
     );
     const jobId = await this.taskService.processGCashNotification(params);
+    await this.dataSource.query(
+      `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
+      VALUES (@0, @1, @2, @3)`,
+      [ jobId, params['request']['body']['merchantTransId'], JSON.stringify(params), 0, new Date() ]
+    );
+    /*
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
         jobId: jobId,
@@ -50,6 +56,7 @@ export class TaskController {
         status: 0,
         dateTimeCreated: new Date()
       });
+    */
     return jobId;
   }
 
@@ -61,6 +68,12 @@ export class TaskController {
       'Queue Service - DragonPay'
     );
     const jobId = await this.taskService.processDragonPayCashInNotification(params);
+    await this.dataSource.query(
+      `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
+      VALUES (@0, @1, @2, @3)`,
+      [ jobId, params.txnid, JSON.stringify(params), 0, new Date() ]
+    );
+    /*
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
         jobId: jobId,
@@ -69,6 +82,7 @@ export class TaskController {
         status: 0,
         dateTimeCreated: new Date()
       });
+    */
     return jobId;
   }
 
@@ -80,6 +94,12 @@ export class TaskController {
       'Queue Service - DragonPay'
     );
     const jobId = await this.taskService.processDragonPayCashOutNotification(params);
+    await this.dataSource.query(
+      `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
+      VALUES (@0, @1, @2, @3)`,
+      [ jobId, params.merchantTxnId, JSON.stringify(params), 0, new Date() ]
+    );
+    /*
     await this.dataSource.getRepository(ServiceQueueTasks)
       .insert({
         jobId: jobId,
@@ -88,6 +108,7 @@ export class TaskController {
         status: 0,
         dateTimeCreated: new Date()
       });
+    */
     return jobId;
   }
 
@@ -222,13 +243,38 @@ export class TaskController {
 
       if (params['isReceiving']) {
         // insert into transaction headers
+        const headerInsert = await this.dataSource.query(
+          `INSERT INTO TransactionHeader 
+            (TenderID, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1)`,
+          [2, new Date()]
+        );
+        headerId = headerInsert[0]?.ID;
+        /*
         await transactionHeaderRepo.insert({
           tenderId: 2,
           dateTimeCreated: new Date()
         }).then(result => {
           headerId = result.raw[0].ID;
         });
+        */
         // insert into transaction details
+        const transactionDetailsInsert = await this.dataSource.query(
+          `INSERT INTO TransactionDetails 
+            (BatchReferenceID, Status, Remarks, ResponsePayloadFromAggregator, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4)`,
+          [
+            headerId, 
+            0,
+            `Received credit transfer from InstaPay; SenderAccountNumber: ${senderAccountNumber}, SenderAccountName: ${senderAccountName}. Ref: ${referenceNumber}.`,
+            JSON.stringify(params),
+            new Date()
+          ]
+        );
+        transactionDetailsId = transactionDetailsInsert[0]?.ID;
+        /*
         await transactionDetailsRepo.insert({
           batchReferenceId: headerId,
           status: 0,
@@ -238,6 +284,7 @@ export class TaskController {
         }).then(result => {
           transactionDetailsId = result.raw[0].ID;
         });
+        */
       }
 
       await runner.manager.getRepository(InstaPayTransactionLogs).update({

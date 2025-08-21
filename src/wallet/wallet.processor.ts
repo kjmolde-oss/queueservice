@@ -81,14 +81,23 @@ export class WalletProcessor {
 
       try {
         // create a ledger entry
+        const ledgerInsert = await this.dataSource.query(
+          `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4)`,
+          [ transactionDetailsId, walletId, Math.round(credit_amount), 'cr', new Date() ]
+        );
+        /*
         const ledgerInsert = await this.dataSource.manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: walletId,
           amount: Math.round(credit_amount),
           creditDebit: 'cr',
           dateTimeCreated: new Date()
-        });
-        ledgerInsertId = (ledgerInsert.identifiers?.[0]?.id) ?? null;
+        });k
+        */
+        ledgerInsertId = (ledgerInsert[0]?.ID) ?? null;
       } catch (err) {
         // Rollback wallet update
         await this.dataSource.manager
@@ -102,14 +111,22 @@ export class WalletProcessor {
 
       try {
         // create a running balance entry
+        const runningBalanceInsert = await this.dataSource.query(
+          `INSERT INTO RunningBalance 
+          (TransactionID, WalletID, Amount, Ending) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4)`,
+          [ transactionDetailsId, walletId, Math.round(credit_amount), newBalance ]
+        );
+        /*
         const runningBalanceInsert = await this.dataSource.manager.getRepository(RunningBalance).insert({
           transactionId: transactionDetailsId,
           walletId: walletId,
           amount: Math.round(credit_amount),
           ending: newBalance,
         });
-
-        runningBalanceInsertId = (runningBalanceInsert.identifiers?.[0]?.id) ?? null;
+        */
+        runningBalanceInsertId = (runningBalanceInsert[0]?.ID) ?? null;
       } catch (err) {
         // Rollback wallet & delete ledger
         await this.dataSource.manager

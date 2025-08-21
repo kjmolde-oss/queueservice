@@ -455,6 +455,13 @@ export class DragonPayService {
       });
 
       // create a ledger entry
+      await this.dataSource.query(
+        `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+        [transactionDetailsId, creditToWallet.id, Math.round(credit_amount), 'cr', new Date()]
+      );
+      /*
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
@@ -462,6 +469,7 @@ export class DragonPayService {
         creditDebit: 'cr',
         dateTimeCreated: new Date()
       });
+      */
     } catch (error) {
       this.logger.error(
         { transactionDetailsId, creditToWallet, creditAmount, error },

@@ -865,6 +865,25 @@ export class TransactionService {
     let batchReferenceNumber = uuid();
     let header_id;
 
+
+    const headerInsert = await this.dataSource.query(
+      `INSERT INTO TransactionHeader 
+          (BatchReferenceNumber, TransactionCodeID, TenderID, ApplicationID, TransactionDate, CreatedByUserID, Remarks, DateTimeCreated) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4, @5, @6, @7)`,
+      [
+        batchReferenceNumber, 
+        transactionCode.id, 
+        1, 
+        bd.applicationId,
+        new Date(),
+        sender.userId, 
+        `Wallet Bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
+        new Date()
+      ]
+    );
+    header_id = headerInsert[0]?.ID;
+    /*
     await transactionHeaderRepo.insert({
       batchReferenceNumber: batchReferenceNumber,
       transactionCodeId: transactionCode.id,
@@ -877,7 +896,7 @@ export class TransactionService {
     }).then(result => {
       header_id = result.raw[0].ID;
     });
-
+    */
     let responses = [];
     let setFail = true;
 
@@ -926,8 +945,8 @@ export class TransactionService {
         'Wallet disbursement processing encountered an error. Total amount exceeds wallet balance.',
         'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
       );
-      const formattedTotalAmount = moneyFormatter(totalAmount/100);
-      const formattedSenderBalance = moneyFormatter(senderBalance/100);
+      const formattedTotalAmount = moneyFormatter(totalAmount / 100);
+      const formattedSenderBalance = moneyFormatter(senderBalance / 100);
       validations.push(`Total amount '${formattedTotalAmount}' exceeds sender wallet balance '${formattedSenderBalance}'.`);
     } else {
       this.logger.debug(
@@ -1115,6 +1134,24 @@ export class TransactionService {
     let transactionHeaderRepo = await this.dataSource.getRepository(TransactionHeader);
     let batchReferenceNumber = uuid();
     let header_id;
+    const headerInsert = await this.dataSource.query(
+      `INSERT INTO TransactionHeader 
+          (BatchReferenceNumber, TransactionCodeID, TenderID, ApplicationID, TransactionDate, CreatedByUserID, Remarks, DateTimeCreated) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4, @5, @6, @7)`,
+      [
+        batchReferenceNumber, 
+        transactionCode.id, 
+        1, 
+        bd.applicationId,
+        new Date(),
+        sender.userId, 
+        `Interbank bulk disbursement transaction batch identifier: ${batchReferenceNumber}`,
+        new Date()
+      ]
+    );
+    header_id = headerInsert[0]?.ID;
+    /*
     await transactionHeaderRepo.insert({
       batchReferenceNumber: batchReferenceNumber,
       transactionCodeId: transactionCode.id,
@@ -1127,7 +1164,7 @@ export class TransactionService {
     }).then(result => {
       header_id = result.raw[0].ID;
     });
-
+    */
     const senderWallet = await this.dataSource.getRepository(Wallet).findOne({
       where: { accountNumber: sender.accountNumber },
       select: {
@@ -1135,7 +1172,6 @@ export class TransactionService {
         currentBalance: true
       }
     });
-
     const dataSourceManager = this.dataSource.manager;
     const amountsWithFees = await Promise.all(
       file['InterbankTransfers'].map(async (item) => {
@@ -1161,8 +1197,8 @@ export class TransactionService {
         'Interbank bulk disbursement processing encountered an error. Total amount exceeds wallet balance.',
         'Queue Service - Transaction Service (Interbank Bulk Disbursement)'
       );
-      const formattedTotalAmount = moneyFormatter(totalAmount/100);
-      const formattedSenderBalance = moneyFormatter(senderBalance/100);
+      const formattedTotalAmount = moneyFormatter(totalAmount / 100);
+      const formattedSenderBalance = moneyFormatter(senderBalance / 100);
       validations.push(`Total amount '${formattedTotalAmount}' exceeds sender wallet balance '${formattedSenderBalance}'.`);
     } else {
       this.logger.debug(
@@ -1429,8 +1465,32 @@ export class TransactionService {
       let integratorReferenceNumber = await this.generateMerchantReferenceNumber(bd_object.merchantId);
       let aggregatorReferenceNumber = date.toString() + TPAY_BIC + 'B01' + seconds;
 
-
       let transaction_details_id;
+      const detailsInsert = await this.dataSource.query(
+        `INSERT INTO TransactionDetails 
+        (BatchReferenceID, TransactionReferenceNumber, InstitutionID, AggregatorID, IntegratorReferenceNumber, AggregatorReferenceNumber, TransactionAmount,
+        DebitFromWalletID, TransactionFee, MessageToRecipient, Status, Remarks, RequestPayloadToAggregator, DateTimeCreated) 
+        OUTPUT INSERTED."ID"
+        VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13)`,
+        [
+          header_id, 
+          referenceNumber, 
+          usedInstitution.id, 
+          transaction_code.aggregatorId,
+          row_item.MerchantReferenceNumber || integratorReferenceNumber,
+          aggregatorReferenceNumber, 
+          totalAmount,
+          debitFromWallet.id,
+          feeAmount,
+          row_item.Purpose,
+          0,
+          `${recipient_account_number} ${recipient_account_name} ${referenceNumber}`,
+          JSON.stringify(row_item),
+          transactionDate
+        ]
+      );
+      transaction_details_id = detailsInsert[0]?.ID;
+      /*
       const transactionDetails = await transactionDetailsRepo.insert({
         batchReferenceId: header_id,
         transactionReferenceNumber: referenceNumber,
@@ -1449,6 +1509,7 @@ export class TransactionService {
       }).then(result => {
         transaction_details_id = result.raw[0].ID;
       });
+      */
 
       let url = this.INSTAPAY_URL + 'credit-transfer';
 
@@ -1716,6 +1777,33 @@ export class TransactionService {
       const transactionDate = new Date();
 
       let transaction_details_id;
+      const detailsInsert = await this.dataSource.query(
+        `INSERT INTO TransactionDetails 
+        (BatchReferenceID, TransactionReferenceNumber, InstitutionID, AggregatorID, IntegratorReferenceNumber, AggregatorReferenceNumber, TransactionAmount, CreditToWalletID,
+        DebitFromWalletID, TransactionFee, MessageToRecipient, Status, Remarks, RequestPayloadToAggregator, DateTimeCreated, DateTimeStatusUpdated) 
+        OUTPUT INSERTED."ID"
+        VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8, @9, @10, @11, @12, @13, @14, @15)`,
+        [
+          header_id, 
+          referenceNumber, 
+          InstitutionsList.TRAXION_TRANSFER, 
+          transaction_code.aggregatorId,
+          row_item.MerchantReferenceNumber || integratorReferenceNumber,
+          aggregatorReferenceNumber, 
+          totalAmount,
+          creditToWallet.id,
+          debitFromWallet.id,
+          feeAmount,
+          row_item.Purpose,
+          1,
+          `${recipient_account} ${referenceNumber}`,
+          JSON.stringify(row_item),
+          transactionDate,
+          new Date()
+        ]
+      );
+      transaction_details_id = detailsInsert[0]?.ID;
+      /*
       const transactionDetails = await transactionDetailsRepo.insert({
         batchReferenceId: header_id,
         transactionReferenceNumber: referenceNumber,
@@ -1736,7 +1824,7 @@ export class TransactionService {
       }).then(result => {
         transaction_details_id = result.raw[0].ID;
       });
-
+      */
       // debit and credit
       // update wallet now since this is a direct txn and is presumed successful
       if (creditToWallet) {
@@ -1838,6 +1926,13 @@ export class TransactionService {
         ending: result.raw[0].CurrentBalance,
       });
 
+      await this.dataSource.query(
+        `INSERT INTO Ledger 
+          (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3, @4)`,
+        [transactionDetailsId, creditToWallet.id, Math.round(creditAmount), 'cr', new Date()]
+      );
+      /*
       await manager.getRepository(Ledger).insert({
         transactionId: transactionDetailsId,
         walletId: creditToWallet.id,
@@ -1845,6 +1940,7 @@ export class TransactionService {
         creditDebit: 'cr',
         dateTimeCreated: new Date()
       });
+      */
     } catch (error) {
       this.logger.error(
         { error, creditToWallet, transactionDetailsId, creditAmount },
@@ -1879,6 +1975,13 @@ export class TransactionService {
             'TraxionPay Service'
           );
           // create a ledger entry
+          await this.dataSource.query(
+            `INSERT INTO Ledger 
+              (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+              VALUES (@0, @1, @2, @3, @4)`,
+            [transactionDetailsId, debitFromWallet.id, Math.round(totalTransactionFee), 'dr', new Date()]
+          );
+          /*
           await manager.getRepository(Ledger).insert({
             transactionId: transactionDetailsId,
             walletId: debitFromWallet.id,
@@ -1886,6 +1989,7 @@ export class TransactionService {
             creditDebit: 'dr',
             dateTimeCreated: new Date()
           });
+          */
         }
       }
       if (currentBalance >= total_debit) {
@@ -1922,6 +2026,13 @@ export class TransactionService {
         });
 
         // create a ledger entry
+        await this.dataSource.query(
+          `INSERT INTO Ledger 
+            (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
+            VALUES (@0, @1, @2, @3, @4)`,
+          [transactionDetailsId, debitFromWallet.id, Math.round(debitAmount), 'dr', new Date()]
+        );
+        /*
         await manager.getRepository(Ledger).insert({
           transactionId: transactionDetailsId,
           walletId: debitFromWallet.id,
@@ -1929,6 +2040,7 @@ export class TransactionService {
           creditDebit: 'dr',
           dateTimeCreated: new Date()
         });
+        */
       }
     } catch (error) {
       this.logger.error(
@@ -2142,7 +2254,7 @@ export class TransactionService {
       }
 
       return true;
-      
+
     } catch (error) {
       this.logger.error(error, 'Error querying pending transactions', 'Queue Service - Transaction Service');
       throw new Error('Error querying pending transactions.' + error.message);

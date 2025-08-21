@@ -531,6 +531,12 @@ export class GCashService {
         true : this.verify(responseData.signature, responseData.response);
 
       if (verify) {
+        await this.dataSource.query(
+          `INSERT INTO ServiceQueueTasks (TransactionID, Payload, Status, DateTimeCreated) 
+          VALUES (@0, @1, @2, @3)`,
+          [ transactionReferenceNumber, JSON.stringify(responseData), 1, new Date() ]
+        );
+        /*
         await this.dataSource.getRepository(ServiceQueueTasks)
           .insert({
             transactionId: transactionReferenceNumber,
@@ -538,6 +544,7 @@ export class GCashService {
             status: 1,
             dateTimeCreated: new Date()
           });
+        */
         let responseBody = responseData.response.body;
         if (responseBody?.statusDetail?.acquirementStatus === 'SUCCESS') {
           await this.successfulTransaction(
