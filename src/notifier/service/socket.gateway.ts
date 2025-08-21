@@ -179,18 +179,23 @@ export class SocketGateway
   }
 
   async saveNotificationEntry(clientId: string, applicationId: number, message: any) {
-    return await this.dataSource.getRepository(Notifications)
-      .insert({
-        applicationId: applicationId,
-        personCode: clientId,
-        type: message.type ?? 'message',
-        title: message.title ?? 'Notification',
-        notification: message.text,
-        attachment: message.attachment ?? null,
-        data: message.data ? JSON.stringify(message.data) : null,
-        isRead: false,
-        dateTimeCreated: new Date()
-      });
+    return await this.dataSource.query(
+      `INSERT INTO Notifications 
+          (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+      [
+        applicationId,
+        clientId,
+        message.type ?? 'message',
+        message.title ?? 'Notification',
+        message.text,
+        message.attachment ?? null,
+        message.data ? JSON.stringify(message.data) : null,
+        false,
+        new Date()
+      ]
+    );
   }
 
 }

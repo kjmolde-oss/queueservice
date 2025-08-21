@@ -20,7 +20,7 @@ import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import Redis from 'ioredis';
-import { CREDIT_TO_WALLET, NOTIFICATION_QUEUE, REDIS_CLIENT, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, WALLET_QUEUE } from "src/constants";
+import { CREDIT_TO_WALLET, NOTIFICATION_QUEUE, REDIS_CLIENT, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, WALLET_QUEUE } from "src/constants";
 import { HttpStatusCode } from "axios";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
@@ -389,42 +389,63 @@ export class InstapayService {
 
           // inform recipient of the transaction via WebSockets
           let notification_id;
-          await this.dataSource.getRepository(Notifications)
-            .insert({
-              applicationId: applicationId,
-              personCode: account.personCode.toLowerCase(),
-              type: 'message',
-              title: 'Fund Transfer Notification',
-              notification: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-              isRead: false,
-              dateTimeCreated: new Date()
-            }).then(result => {
-              notification_id = result.raw[0].ID;
-            });
-          this.client.emit({ cmd: 'private-app-notification' }, {
+          const notificationInsert = await this.dataSource.query(
+            `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+            [
+              applicationId,
+              account.personCode.toLowerCase(),
+              'message',
+              'Fund Transfer Notification',
+              `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              null,
+              null,
+              false,
+              new Date()
+            ]
+          );
+          notification_id = notificationInsert[0]?.ID;
+          const jobId = `${notification_id}:${microtime.now()}`;
+          await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
             notificationId: notification_id
-          })
+          }, {
+            jobId: jobId,
+            priority: 10,
+            removeOnComplete: {
+              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+            }
+          });
           if (referenceLabelObj) {
-            let notification_id;
-            await this.dataSource.getRepository(Notifications)
-              .insert({
-                applicationId: applicationId,
-                personCode: account.personCode.toLowerCase(),
-                type: 'success',
-                title: 'QRPH Payment Notification',
-                notification: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
-                data: JSON.stringify({
-                  transactionReferenceNumber: transactionReferenceNumber,
-                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                  qrReferenceLabel: incomingReferenceLabel
-                }),
-                isRead: false,
-                dateTimeCreated: new Date()
-              }).then(result => {
-                notification_id = result.raw[0].ID;
-              });
-            this.client.emit({ cmd: 'private-app-notification' }, {
-              notificationId: notification_id
+            let notification_id2;
+            const notificationInsert = await this.dataSource.query(
+              `INSERT INTO Notifications 
+              (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+              OUTPUT INSERTED."ID"
+              VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+              [
+                applicationId,
+                account.personCode.toLowerCase(),
+                'message',
+                'QRPH Payment Notification',
+                `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+                null,
+                null,
+                false,
+                new Date()
+              ]
+            );
+            notification_id2 = notificationInsert[0]?.ID;
+            const jobId = `${notification_id2}:${microtime.now()}`;
+            await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+              notificationId: notification_id2
+            }, {
+              jobId: jobId,
+              priority: 10,
+              removeOnComplete: {
+                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+              }
             });
           }
         }
@@ -1289,38 +1310,64 @@ export class InstapayService {
 
           // inform recipient of the transaction via WebSockets
           let notification_id;
-          await this.dataSource.getRepository(Notifications)
-            .insert({
-              applicationId: applicationId,
-              personCode: account.personCode.toLowerCase(),
-              type: 'message',
-              title: 'Fund Transfer Notification',
-              notification: `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-              isRead: false,
-              dateTimeCreated: new Date()
-            }).then(result => {
-              notification_id = result.raw[0].ID;
-            });
-          this.client.emit({ cmd: 'private-app-notification' }, {
+          const notificationInsert = await this.dataSource.query(
+            `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+            [
+              applicationId,
+              account.personCode.toLowerCase(),
+              'message',
+              'Fund Transfer Notification',
+              `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              null,
+              null,
+              false,
+              new Date()
+            ]
+          );
+          notification_id = notificationInsert[0]?.ID;
+          const jobId = `${notification_id}:${microtime.now()}`;
+          await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
             notificationId: notification_id
-          })
+          }, {
+            jobId: jobId,
+            priority: 10,
+            removeOnComplete: {
+              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+            }
+          });
           if (referenceLabelObj) {
-            let notification_id;
-            await this.dataSource.getRepository(Notifications)
-              .insert({
-                applicationId: applicationId,
-                personCode: account.personCode.toLowerCase(),
-                type: 'success',
-                title: 'QRPH Payment Notification',
-                notification: `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
-                isRead: false,
-                dateTimeCreated: new Date()
-              }).then(result => {
-                notification_id = result.raw[0].ID;
-              });
-            this.client.emit({ cmd: 'private-app-notification' }, {
-              notificationId: notification_id
-            })
+            let notification_id2;
+            const notificationInsert = await this.dataSource.query(
+              `INSERT INTO Notifications 
+              (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+              OUTPUT INSERTED."ID"
+              VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+              [
+                applicationId,
+                account.personCode.toLowerCase(),
+                'message',
+                'QRPH Payment Notification',
+                `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+                null,
+                null,
+                false,
+                new Date()
+              ]
+            );
+            notification_id2 = notificationInsert[0]?.ID;
+            const jobId2 = `${notification_id2}:${microtime.now()}`;
+            await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+              notificationId: notification_id2
+            }, {
+              jobId: jobId2,
+              priority: 10,
+              removeOnComplete: {
+                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+              }
+            });
           }
         }
 
@@ -1594,21 +1641,34 @@ export class InstapayService {
 
         // inform recipient of the transaction via WebSockets
         let notification_id;
-        await this.dataSource.getRepository(Notifications)
-          .insert({
-            applicationId: applicationId,
-            personCode: account.personCode.toLowerCase(),
-            type: 'message',
-            title: 'Fund Transfer Notification',
-            notification: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-            isRead: false,
-            dateTimeCreated: new Date()
-          }).then(result => {
-            notification_id = result.raw[0].ID;
-          });
-        this.client.emit({ cmd: 'private-app-notification' }, {
+        const notificationInsert = await this.dataSource.query(
+          `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+          [
+            applicationId,
+            account.personCode.toLowerCase(),
+            'message',
+            'Fund Transfer Notification',
+            `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            null,
+            null,
+            false,
+            new Date()
+          ]
+        );
+        notification_id = notificationInsert[0]?.ID;
+        const jobId = `${notification_id}:${microtime.now()}`;
+        await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
           notificationId: notification_id
-        })
+        }, {
+          jobId: jobId,
+          priority: 10,
+          removeOnComplete: {
+            age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+          }
+        });
 
         if (incomingReferenceLabel) {
           let referenceLabel = await this.dataSource.getRepository(QrphReferenceLabel)
@@ -1620,26 +1680,38 @@ export class InstapayService {
                 referenceLabel: incomingReferenceLabel
               }
             });
-          let notification_id;
-          await this.dataSource.getRepository(Notifications)
-            .insert({
-              applicationId: referenceLabel?.applicationId || 1,
-              personCode: account.personCode.toLowerCase(),
-              type: 'success',
-              title: 'QRPH Payment Notification',
-              notification: `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
-              data: JSON.stringify({
+          let notification_id2;
+          const notificationInsert = await this.dataSource.query(
+            `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+            [
+              referenceLabel?.applicationId || 1,
+              account.personCode.toLowerCase(),
+              'message',
+              'QRPH Payment Notification',
+              `You have sent a payment of PHP ${peso_amount} last ${transfer_date} with TRX. NO.: ${transaction.transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+              null,
+              JSON.stringify({
                 transactionReferenceNumber: transaction.transactionReferenceNumber,
                 aggregatorReferenceNumber: thirdPartyReferenceNumber,
                 qrReferenceLabel: incomingReferenceLabel
               }),
-              isRead: false,
-              dateTimeCreated: new Date()
-            }).then(result => {
-              notification_id = result.raw[0].ID;
-            });
-          this.client.emit({ cmd: 'private-app-notification' }, {
-            notificationId: notification_id
+              false,
+              new Date()
+            ]
+          );
+          notification_id2 = notificationInsert[0]?.ID;
+          const jobId2 = `${notification_id2}:${microtime.now()}`;
+          await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+            notificationId: notification_id2
+          }, {
+            jobId: jobId2,
+            priority: 10,
+            removeOnComplete: {
+              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+            }
           });
         }
         if (merchantDetails) {

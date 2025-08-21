@@ -27,6 +27,9 @@ import { HttpStatusCode } from "axios";
 import { Merchant } from "src/database/entities/merchant.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
+import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
+import { InjectQueue } from "@nestjs/bull";
+import { Queue } from "bull";
 
 @Injectable()
 export class UnionbankService {
@@ -46,6 +49,8 @@ export class UnionbankService {
     private readonly httpService: HttpService,
     @Inject("INTERNAL_SERVICE")
     private readonly client: ClientProxy,
+    @InjectQueue(NOTIFICATION_QUEUE)
+    private readonly notificationQueue: Queue,
     private readonly logger: Logger
   ) {
     this.UB_URL = process.env.UB_URL;
@@ -475,33 +480,34 @@ export class UnionbankService {
 
           // inform recipient of the transaction via WebSockets
           let notification_id;
-          await this.dataSource.getRepository(Notifications)
-            .insert({
-              applicationId: header.applicationId || 1,
-              personCode: account.personCode.toLowerCase(),
-              type: 'message',
-              title: "Fund Transfer Notification",
-              notification: `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-              isRead: false,
-              dateTimeCreated: new Date()
-            }).then(result => {
-              notification_id = result.raw[0].ID;
-            });
-          this.client
-            .send(
-              { cmd: "private-app-notification" },
-              {
-                notificationId: notification_id
-              }
-            )
-            .subscribe({
-              next: () =>
-                console.log(
-                  "Message sent successfully for " +
-                  transaction.transactionReferenceNumber
-                ),
-              error: (err) => console.error("Failed to send message", err),
-            });
+          const notificationInsert = await this.dataSource.query(
+            `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+            [
+              header.applicationId || 1,
+              account.personCode.toLowerCase(),
+              'message',
+              "Fund Transfer Notification",
+              `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+              null,
+              null,
+              false,
+              new Date()
+            ]
+          );
+          notification_id = notificationInsert[0]?.ID;
+          const jobId = `${notification_id}:${microtime.now()}`;
+          await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+            notificationId: notification_id
+          }, {
+            jobId: jobId,
+            priority: 10,
+            removeOnComplete: {
+              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+            }
+          });
         }
       }
 

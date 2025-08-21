@@ -24,6 +24,10 @@ import { TransactionHeader } from "src/database/entities/transaction.header.enti
 import { Merchant } from "src/database/entities/merchant.entity";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
+import * as microtime from "microtime";
+import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
+import { InjectQueue } from "@nestjs/bull";
+import { Queue } from "bull";
 
 @Injectable()
 export class GCashService {
@@ -46,6 +50,8 @@ export class GCashService {
     private readonly dataSource: DataSource,
     @Inject('INTERNAL_SERVICE')
     private readonly client: ClientProxy,
+    @InjectQueue(NOTIFICATION_QUEUE)
+    private readonly notificationQueue: Queue,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
   ) {
@@ -245,24 +251,36 @@ export class GCashService {
       if (person_object) {
         // inform recipient of the transaction update
         let notification_id;
-        await this.dataSource.getRepository(Notifications)
-          .insert({
-            applicationId: batch_object?.applicationId || 1,
-            personCode: person_object.personCode.toLowerCase(),
-            type: 'message',
-            title: 'Fund Transfer Notification',
-            notification: `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
-            data: JSON.stringify({
+        const notificationInsert = await this.dataSource.query(
+          `INSERT INTO Notifications 
+          (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+          OUTPUT INSERTED."ID"
+          VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+          [
+            batch_object?.applicationId || 1,
+            person_object.personCode.toLowerCase(),
+            'message',
+            'Fund Transfer Notification',
+            `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            null,
+            JSON.stringify({
               transactionReferenceNumber: transaction.transactionReferenceNumber,
               aggregatorReferenceNumber: transaction.aggregatorReferenceNumber
             }),
-            isRead: false,
-            dateTimeCreated: new Date()
-          }).then(result => {
-            notification_id = result.raw[0].ID;
-          });
-        this.client.emit({ cmd: 'private-app-notification' }, {
+            false,
+            new Date()
+          ]
+        );
+        notification_id = notificationInsert[0]?.ID;
+        const jobId = `${notification_id}:${microtime.now()}`;
+        await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
           notificationId: notification_id
+        }, {
+          jobId: jobId,
+          priority: 10,
+          removeOnComplete: {
+            age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+          }
         });
       }
       if (merchantDetails) {
@@ -534,7 +552,7 @@ export class GCashService {
         await this.dataSource.query(
           `INSERT INTO ServiceQueueTasks (TransactionID, Payload, Status, DateTimeCreated) 
           VALUES (@0, @1, @2, @3)`,
-          [ transactionReferenceNumber, JSON.stringify(responseData), 1, new Date() ]
+          [transactionReferenceNumber, JSON.stringify(responseData), 1, new Date()]
         );
         /*
         await this.dataSource.getRepository(ServiceQueueTasks)

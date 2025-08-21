@@ -1037,26 +1037,30 @@ export class TransactionService {
     );
 
     let notification_id;
-    await this.dataSource.getRepository(Notifications)
-      .insert({
-        applicationId: bd.applicationId,
-        personCode: sender.personCode.toLowerCase(),
-        type: 'success',
-        title: 'Bulk Disbursement Notification',
-        notification: `Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`,
-        data: JSON.stringify({
+    const notificationInsert = await this.dataSource.query(
+      `INSERT INTO Notifications 
+      (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+      OUTPUT INSERTED."ID"
+      VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+      [
+        bd.applicationId,
+        sender.personCode.toLowerCase(),
+        'success',
+        'Bulk Disbursement Notification',
+        `Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`,
+        null,
+        JSON.stringify({
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
           accountNumber: bd.accountNumber,
           fileUrl: bd.fileUrl,
         }),
-        isRead: false,
-        dateTimeCreated: new Date()
-      }).then(result => {
-        notification_id = result.raw[0].ID;
-      });
-    const timestamp = microtime.now();
-    const jobId = `${notification_id}:${timestamp}`;
+        false,
+        new Date()
+      ]
+    );
+    notification_id = notificationInsert[0]?.ID;
+    const jobId = `${notification_id}:${microtime.now()}`;
     await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
       notificationId: notification_id
     }, {
@@ -1301,26 +1305,38 @@ export class TransactionService {
     );
 
     let notification_id;
-    await this.dataSource.getRepository(Notifications)
-      .insert({
-        applicationId: bd.applicationId,
-        personCode: sender.personCode.toLowerCase(),
-        type: 'success',
-        title: 'Bulk Disbursement Notification',
-        notification: `Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`,
-        data: JSON.stringify({
+    const notificationInsert = await this.dataSource.query(
+      `INSERT INTO Notifications 
+      (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+      OUTPUT INSERTED."ID"
+      VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+      [
+        bd.applicationId,
+        sender.personCode.toLowerCase(),
+        'success',
+        'Bulk Disbursement Notification',
+        `Interbank bulk disbursement processing completed for ${batchReferenceNumber}.`,
+        null,
+        JSON.stringify({
           transaction: "Bulk Disbursement Processing",
           requestId: bd.id,
           accountNumber: bd.accountNumber,
           fileUrl: bd.fileUrl,
         }),
-        isRead: false,
-        dateTimeCreated: new Date()
-      }).then(result => {
-        notification_id = result.raw[0].ID;
-      });
-    this.client.emit({ cmd: 'private-app-notification' }, {
+        false,
+        new Date()
+      ]
+    );
+    notification_id = notificationInsert[0]?.ID;
+    const jobId = `${notification_id}:${microtime.now()}`;
+    await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
       notificationId: notification_id
+    }, {
+      jobId: jobId,
+      priority: 10,
+      removeOnComplete: {
+        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
+      }
     });
   }
 
