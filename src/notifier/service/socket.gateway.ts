@@ -17,6 +17,7 @@ import { Notifications } from 'src/database/entities/notifications.entity';
 import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from '@nestjs/config';
 import { aesDecrypt } from 'src/utils/helper.functions';
+import { NtpService } from 'src/shared/service/ntp.service';
 
 @Injectable()
 @WebSocketGateway(5030, { 
@@ -48,10 +49,11 @@ export class SocketGateway
     private readonly dataSource: DataSource,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly ntpService: NtpService,
     private readonly logger: Logger
   ) {}
 
-  afterInit(server: Server) {
+  async afterInit(server: Server) {
     /*
     this.server = server;
     const origins = this.configService.get<string>('app.corsOrigins')?.split(',')
@@ -65,6 +67,8 @@ export class SocketGateway
     };
     */
     console.log('After INIT');
+    const currentTime = await this.ntpService.getNetworkTime();
+    console.log(currentTime);
   }
 
   /* send by websocket api */
