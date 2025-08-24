@@ -234,10 +234,12 @@ export class TaskController {
 
       const instapayTransactionLogId = result.raw[0]?.ID;
 
+      /*
       if (params.accountNumber && params.referenceLabel) {
         const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
         await retry(() => this.redisClient.del(cacheKey));
       }
+      */
 
       let headerId, transactionDetailsId;
 
