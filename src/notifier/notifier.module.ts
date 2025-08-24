@@ -18,7 +18,7 @@ import { SharedModule } from "src/shared/module";
       defaultJobOptions: {
         attempts: 1,
         removeOnComplete: true,
-        removeOnFail: false,
+        removeOnFail: 100000,
       },
       settings: {
         lockDuration: 15000,
