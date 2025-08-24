@@ -21,7 +21,7 @@ import { OrmModule } from "src/database/orm.module";
       defaultJobOptions: {
         attempts: 1,
         removeOnComplete: true,
-        removeOnFail: false,
+        removeOnFail: 1000,
       },
       settings: {
         lockDuration: 15000,

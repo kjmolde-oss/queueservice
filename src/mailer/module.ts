@@ -14,7 +14,7 @@ import { SendgridService } from "./service/sendgrid.service";
       defaultJobOptions: {
         attempts: 1,
         removeOnComplete: true,
-        removeOnFail: false,
+        removeOnFail: 100,
       },
       settings: {
         lockDuration: 15000,

@@ -137,7 +137,7 @@ export class NotificationProcessor {
       if (cbt.cashInCallbackInactive && params.payload.type === 'cashin') {
         this.logger.warn(
           { ...params },
-          `Cash Out Callback is deactivated for Merchant: ${cbt.merchantId}.`,
+          `Cash In Callback is deactivated for Merchant: ${cbt.merchantId}.`,
           'Queue Service - Notifier'
         );
         return false;
