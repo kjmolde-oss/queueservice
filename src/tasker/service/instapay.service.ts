@@ -491,10 +491,12 @@ export class InstapayService {
 
       const instapayTransactionLogId = result.raw[0]?.ID;
 
+      /*
       if (params.accountNumber && params.referenceLabel) {
         const cacheKey = 'VRL:' + params.accountNumber + ':' + params.referenceLabel;
         await this.retry(() => this.redisClient.del(cacheKey));
       }
+      */
 
       if (params['isReceiving']) {
         return await this.receiveCreditTransfer(params, instapayTransactionLogId);
