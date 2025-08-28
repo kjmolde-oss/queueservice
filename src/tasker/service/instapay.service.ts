@@ -431,7 +431,11 @@ export class InstapayService {
                 'QRPH Payment Notification',
                 `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                 null,
-                null,
+                JSON.stringify({
+                  transactionReferenceNumber: transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel || '',
+                }),
                 false,
                 new Date()
               ]
@@ -1354,7 +1358,11 @@ export class InstapayService {
                 'QRPH Payment Notification',
                 `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                 null,
-                null,
+                JSON.stringify({
+                  transactionReferenceNumber: transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel || '',
+                }),
                 false,
                 new Date()
               ]
