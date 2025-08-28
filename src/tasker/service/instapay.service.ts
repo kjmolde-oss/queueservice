@@ -1663,7 +1663,11 @@ export class InstapayService {
             'Fund Transfer Notification',
             `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             null,
-            null,
+            JSON.stringify({
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+            }),
             false,
             new Date()
           ]
