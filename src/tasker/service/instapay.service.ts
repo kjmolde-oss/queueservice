@@ -348,9 +348,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 1,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
             /*
             this.client.emit(
@@ -413,9 +411,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           if (referenceLabelObj) {
             let notification_id2;
@@ -431,7 +427,11 @@ export class InstapayService {
                 'QRPH Payment Notification',
                 `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                 null,
-                null,
+                JSON.stringify({
+                  transactionReferenceNumber: transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel || '',
+                }),
                 false,
                 new Date()
               ]
@@ -443,9 +443,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 10,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
           }
         }
@@ -1271,9 +1269,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 1,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
             /*
             this.client.emit(
@@ -1336,9 +1332,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           if (referenceLabelObj) {
             let notification_id2;
@@ -1354,7 +1348,11 @@ export class InstapayService {
                 'QRPH Payment Notification',
                 `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
                 null,
-                null,
+                JSON.stringify({
+                  transactionReferenceNumber: transactionReferenceNumber,
+                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
+                  qrReferenceLabel: incomingReferenceLabel || '',
+                }),
                 false,
                 new Date()
               ]
@@ -1366,9 +1364,7 @@ export class InstapayService {
             }, {
               jobId: jobId2,
               priority: 10,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
           }
         }
@@ -1574,9 +1570,7 @@ export class InstapayService {
               }, {
                 jobId: jobId,
                 priority: 1,
-                removeOnComplete: {
-                  age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-                }
+                removeOnComplete: true
               });
               /*
               this.client.emit(
@@ -1655,7 +1649,11 @@ export class InstapayService {
             'Fund Transfer Notification',
             `You have sent PHP ${peso_amount} last ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             null,
-            null,
+            JSON.stringify({
+              transactionReferenceNumber: transaction.transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel,
+            }),
             false,
             new Date()
           ]
@@ -1667,9 +1665,7 @@ export class InstapayService {
         }, {
           jobId: jobId,
           priority: 10,
-          removeOnComplete: {
-            age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-          }
+          removeOnComplete: true
         });
 
         if (incomingReferenceLabel) {
@@ -1711,9 +1707,7 @@ export class InstapayService {
           }, {
             jobId: jobId2,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
         }
         if (merchantDetails) {
@@ -1735,9 +1729,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 1,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           /*
           this.client.emit(

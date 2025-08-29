@@ -23,9 +23,7 @@ export class MailService {
     try {
       await this.mailQueue.add(SEND_OTP_EMAIL, sendEmailDto, {
         priority: 5,
-        removeOnComplete: {
-          age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-        }
+        removeOnComplete: true
       });
     } catch (error) {
       this.logger.error(
@@ -47,9 +45,7 @@ export class MailService {
     try {
       await this.mailQueue.add(SEND_EMAIL, sendEmailDto, {
         priority: 5,
-        removeOnComplete: {
-          age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-        }
+        removeOnComplete: true
       });
     } catch (error) {
       this.logger.error(
@@ -71,9 +67,7 @@ export class MailService {
     try {
       await this.mailQueue.add(SEND_EMAIL_ATTACHMENT, sendEmailDto, {
         priority: 5,
-        removeOnComplete: {
-          age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-        }
+        removeOnComplete: true
       });
     } catch (error) {
       this.logger.error(

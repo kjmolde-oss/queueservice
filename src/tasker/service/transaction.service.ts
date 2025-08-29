@@ -1066,9 +1066,7 @@ export class TransactionService {
     }, {
       jobId: jobId,
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
   }
 
@@ -1334,9 +1332,7 @@ export class TransactionService {
     }, {
       jobId: jobId,
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
   }
 
