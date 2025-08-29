@@ -32,9 +32,7 @@ export class NotificationService {
     const job = await this.notificationQueue.add(SEND_NOTIFICATION_TO_QUEUE, params, {
       jobId: jobId,
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return ''+job.id || '';
   }
@@ -52,9 +50,7 @@ export class NotificationService {
     const job = await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, params, {
       jobId: jobId,
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return ''+job.id || '';
   }
@@ -72,9 +68,7 @@ export class NotificationService {
     const job = await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, params, {
       jobId: jobId,
       priority: 1,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return ''+job.id || ''; 
   }
@@ -92,9 +86,7 @@ export class NotificationService {
     const job = await this.notificationQueue.add(SEND_INSTAPAY_POST_TO_QUEUE, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return ''+job.id || ''; 
   }

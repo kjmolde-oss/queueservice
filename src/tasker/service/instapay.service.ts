@@ -348,9 +348,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 1,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
             /*
             this.client.emit(
@@ -413,9 +411,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           if (referenceLabelObj) {
             let notification_id2;
@@ -447,9 +443,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 10,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
           }
         }
@@ -1275,9 +1269,7 @@ export class InstapayService {
             }, {
               jobId: jobId,
               priority: 1,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
             /*
             this.client.emit(
@@ -1340,9 +1332,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           if (referenceLabelObj) {
             let notification_id2;
@@ -1374,9 +1364,7 @@ export class InstapayService {
             }, {
               jobId: jobId2,
               priority: 10,
-              removeOnComplete: {
-                age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-              }
+              removeOnComplete: true
             });
           }
         }
@@ -1582,9 +1570,7 @@ export class InstapayService {
               }, {
                 jobId: jobId,
                 priority: 1,
-                removeOnComplete: {
-                  age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-                }
+                removeOnComplete: true
               });
               /*
               this.client.emit(
@@ -1679,9 +1665,7 @@ export class InstapayService {
         }, {
           jobId: jobId,
           priority: 10,
-          removeOnComplete: {
-            age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-          }
+          removeOnComplete: true
         });
 
         if (incomingReferenceLabel) {
@@ -1723,9 +1707,7 @@ export class InstapayService {
           }, {
             jobId: jobId2,
             priority: 10,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
         }
         if (merchantDetails) {
@@ -1747,9 +1729,7 @@ export class InstapayService {
           }, {
             jobId: jobId,
             priority: 1,
-            removeOnComplete: {
-              age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-            }
+            removeOnComplete: true
           });
           /*
           this.client.emit(
