@@ -174,6 +174,7 @@ export class SocketGateway
         select: ['id', 'applicationId', 'personCode', 'type', 'title', 'notification', 'attachment', 'data']
       });
     notification.data = JSON.parse(notification.data);
+    notification['text'] = notification.notification;
     const clientSocket = this.clients.get(notification.personCode.toLowerCase());
     if (clientSocket) {
       clientSocket.emit('notify', notification);

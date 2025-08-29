@@ -46,9 +46,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(WALLET_BALANCE_UPDATED, params, {
       priority: 1,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -65,9 +63,7 @@ export class TaskService {
     const job = await this.taskQueue.add(PROCESS_GCASH_NOTIFICATION, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -84,9 +80,7 @@ export class TaskService {
     const job = await this.taskQueue.add(PROCESS_DRAGONPAY_CASHIN_NOTIFICATION, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -103,9 +97,7 @@ export class TaskService {
     const job = await this.taskQueue.add(PROCESS_DRAGONPAY_CASHOUT_NOTIFICATION, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -118,9 +110,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_TRANSACTIONS, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -133,9 +123,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_GCASH_TRANSACTIONS, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -148,9 +136,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(PROCESS_GCASH_SUCCESS_CALLBACK, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -163,9 +149,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(PROCESS_GCASH_ERROR_CALLBACK, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -178,9 +162,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(RUN_MONTHLY_ACCOUNTING_CYCLE, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -197,9 +179,7 @@ export class TaskService {
     const job = await this.taskQueue.add(RUN_DAILY_ACCOUNTING_CHECKS, params, {
       jobId: jobId,
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -216,9 +196,7 @@ export class TaskService {
     const job = await this.taskQueue.add(INSTAPAY_WEBHOOK_PROCESSING, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
 
     return '' + job.id || '';
@@ -236,9 +214,7 @@ export class TaskService {
     const job = await this.taskQueue.add(PROCESS_INSTAPAY_WEBHOOK, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -255,9 +231,7 @@ export class TaskService {
     const job = await this.taskQueue.add(INSTAPAY_WEBHOOK_PROCESSING, params, {
       jobId: jobId,
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -270,9 +244,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(TRIGGER_INSTAPAY_WEBHOOK, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -285,9 +257,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(PROCESS_BULK_DISBURSEMENT, params, {
       priority: 0,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -300,9 +270,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_PENDING_UNIONBANK_TRANSACTIONS, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -315,9 +283,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(QUERY_UNPROCESSED_INSTAPAY_WEBHOOKS, params, {
       priority: 1,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -330,9 +296,7 @@ export class TaskService {
     );
     const job = await this.taskQueue.add(RETRIGGER_TRANSACTION_CALLBACK, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -350,9 +314,7 @@ export class TaskService {
     const job = await this.taskQueue.add(TRANSACTION_DEDUPLICATION, params, {
       jobId: jobId,
       priority: 1,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -379,9 +341,7 @@ export class TaskService {
   public async sendMemberList(params): Promise<string> {
     const job = await this.taskQueue.add(SEND_MEMBER_LIST, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
@@ -389,9 +349,7 @@ export class TaskService {
   public async sendTransactionList(params): Promise<string> {
     const job = await this.taskQueue.add(SEND_TRANSACTION_HISTORY_LIST, params, {
       priority: 10,
-      removeOnComplete: {
-        age: parseInt(process.env.MQ_JOB_RETENTION || '86400', 10),
-      }
+      removeOnComplete: true
     });
     return '' + job.id || '';
   }
