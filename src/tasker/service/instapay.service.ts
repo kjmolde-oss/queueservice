@@ -251,7 +251,7 @@ export class InstapayService {
           institutionId: institutionId,
           transactionCodeId: (transactionType == 'QP2M' ? 14 : 10),
           transactionCode: null,
-          applicationId: null,
+          applicationId: applicationId,
           userId: null,
           merchantId: merchantDetails?.id || null
         });
@@ -350,35 +350,6 @@ export class InstapayService {
               priority: 1,
               removeOnComplete: true
             });
-            /*
-            this.client.emit(
-              { cmd: 'notify-webhook-recipient' },
-              {
-                webhookUrl: merchantDetails?.cashInWebhookURL,
-                merchantId: merchantDetails?.id,
-                type: 'cashin',
-                payload: {
-                  transactionReferenceNumber: transactionReferenceNumber,
-                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                  qrReferenceLabel: incomingReferenceLabel || '',
-                  status: 1,
-                  errorCode: params?.errorCode ?? '',
-                  amount: parseFloat(params['amount'])
-                }
-              }
-            ).subscribe({
-              next: () => this.logger.debug(
-                { params },
-                `Callback sent successfully for transaction ${transactionReferenceNumber}.`,
-                'Queue Service - Credit Transfer'
-              ),
-              error: (err) => this.logger.error(
-                { params, err },
-                `Callback failed to send for transaction ${transactionReferenceNumber}.`,
-                'Queue Service - Credit Transfer'
-              ),
-            });
-            */
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
