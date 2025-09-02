@@ -224,6 +224,12 @@ export class InstapayService {
             'Account cannot be verified.',
             'Queue Service - InstaPay Webhook'
           );
+          await this.dataSource.getRepository(TransactionDetails).update({
+            id: params.transactionDetailsId
+          }, { status: -1 });
+          await this.dataSource.getRepository(InstaPayTransactionLogs).update({
+            id: params.instapayTransactionLogId
+          }, { status: -1 });
           return false;
         }
         if (account.kycStatus != 3) {
@@ -1162,8 +1168,12 @@ export class InstapayService {
             'Account cannot be verified.',
             'Queue Service - InstaPay Webhook'
           );
+          await this.dataSource.getRepository(InstaPayTransactionLogs).update({
+            id: instapayTransactionLogId
+          }, { status: -1 });
           return false;
         }
+        
         if (account.kycStatus != 3) {
           this.logger.warn(
             { transactionId: thirdPartyReferenceNumber, ...params },
