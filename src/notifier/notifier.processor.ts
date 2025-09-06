@@ -184,8 +184,8 @@ export class NotificationProcessor {
                 count: MAX_RETRIES,
                 delay: (error, retryCount) => {
                   const delayTime = INITIAL_DELAY * Math.pow(POWER_DELAY, retryCount);
-                  this.logger.warn(
-                    { ...params, ...error },
+                  this.logger.error(
+                    { merchantId: params.merchantId, url: params.webhookUrl, data: params.payload },
                     `Retrying webhook call... Attempt ${retryCount + 1} after ${delayTime}ms`,
                     'Queue Service - InstaPay Webhook'
                   );
@@ -202,7 +202,7 @@ export class NotificationProcessor {
           return true;
         } catch (error) {
           this.logger.error(
-            { payload: params.payload },
+            { merchantId: params.merchantId, url: params.webhookUrl, data: params.payload },
             '3rd Party webhook call issue: ' + error.message,
             'Queue Service - InstaPay Webhook'
           );
