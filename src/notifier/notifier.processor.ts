@@ -218,15 +218,16 @@ export class NotificationProcessor {
             cashInCallbackDateDeactivated: isCashIn && failedCallback >= 2 ? new Date() : null,
             cashOutCallbackDateDeactivated: !isCashIn && failedCallback >= 2 ? new Date() : null,
           });
+          throw new Error('3rd Party webhook call issue: ' + error.message);
         }
       } else {
         this.logger.debug(
           { ...params.payload },
-          'User does not have a cash in call back URL.',
+          'User does not have a call back URL.',
           'Queue Service - InstaPay Webhook'
         );
       }
-      return false;
+      throw new Error('User does not have a call back URL.');
     } catch (error) {
       this.logger.error(
         job,
@@ -234,7 +235,7 @@ export class NotificationProcessor {
         "Queue Service - Notifier"
       );
     }
-    return false;
+    throw new Error("Something went wrong with Webhook Notification Processing.");
   }
 
   // Process for sending InstaPay POST to Queue
@@ -261,7 +262,7 @@ export class NotificationProcessor {
         const lockValue = `${Date.now()}-${params.transactionReferenceNumber}`;
         try {
           this.logger.debug(
-            { ...params.data },
+            { data: params.data },
             `POST call to ${params.url}`,
             'Queue Service - InstaPost'
           );
