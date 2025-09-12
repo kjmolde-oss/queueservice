@@ -24,7 +24,7 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
 import * as microtime from "microtime";
-import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
+import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
 
@@ -125,13 +125,13 @@ export class DragonPayService {
   }
 
   async successfulTransaction(transactionId: string, params, type = 'CASH_IN') {
-
-    // TODO: check the digest if they match
     this.logger.debug(
       { transactionId: transactionId, ...params },
       'Successful transaction received',
       'Queue Service - DragonPay'
     );
+
+    let merchantDetails, account;
 
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -154,7 +154,7 @@ export class DragonPayService {
       let transactionFeeRepository = runner.manager.getRepository(TransactionFee);
       let merchantRepository = runner.manager.getRepository(Merchant);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
+      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params?.refno });
 
       if (!transaction) {
         throw new RpcException({
@@ -282,13 +282,13 @@ export class DragonPayService {
           }
 
           qb.select([
-            'w.id as walletId'
+            'w.id as walletId',
+            'p.id as personId'
           ]);
 
-          let account = await qb.getRawOne();
+          account = await qb.getRawOne();
 
           if (account) {
-
             await ledgerRepository.insert({
               transactionId: transaction.id,
               walletId: account.walletId,
@@ -309,6 +309,21 @@ export class DragonPayService {
               walletId: account.walletId,
               amount: Math.round(fee.feeValue),
               ending: result.raw[0].CurrentBalance,
+            });
+
+            // fetch merchant details
+            merchantDetails = await this.dataSource.manager
+            .getRepository(Merchant)
+            .findOne({
+              where: {
+                personId: account.personId,
+              },
+              select: {
+                id: true,
+                cashInWebhookURL: true,
+                cashOutWebhookURL: true,
+                personId: true,
+              },
             });
           }
         }
@@ -379,6 +394,35 @@ export class DragonPayService {
       );
 
       await runner.commitTransaction();
+
+      // send webhook if merchant details is present
+      if (merchantDetails) {
+        // inform recipient of the transaction via webhook URL, after committing the transaction
+        const to = "WEBHOOK_" + transactionId;
+        const jobId = `${to}`;
+        let transactionAmount = type == 'CASH_IN' ? Math.round(creditAmount) : Math.round(debitAmount);
+        await this.notificationQueue.add(
+          SEND_WEBHOOK_NOTIFICATION_TO_QUEUE,
+          {
+            webhookUrl: type == 'CASH_IN' ? merchantDetails?.cashInWebhookURL : merchantDetails?.cashOutWebhookURL,
+            merchantId: merchantDetails?.id,
+            type: type == 'CASH_IN' ? "cashin" : "cashout",
+            payload: {
+              transactionReferenceNumber: transactionId,
+              aggregatorReferenceNumber: params?.refno,
+              qrReferenceLabel: "",
+              status: 1,
+              errorCode: "",
+              amount: transactionAmount,
+            },
+          },
+          {
+            jobId: jobId,
+            priority: 1,
+            removeOnComplete: true,
+          }
+        );
+      }
 
       const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, ownerWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
