@@ -400,7 +400,7 @@ export class DragonPayService {
         // inform recipient of the transaction via webhook URL, after committing the transaction
         const to = "WEBHOOK_" + transactionId;
         const jobId = `${to}`;
-        let transactionAmount = type == 'CASH_IN' ? Math.round(creditAmount) : Math.round(debitAmount);
+        let transactionAmount = type == 'CASH_IN' ? creditAmount : debitAmount;
         await this.notificationQueue.add(
           SEND_WEBHOOK_NOTIFICATION_TO_QUEUE,
           {
@@ -413,7 +413,7 @@ export class DragonPayService {
               qrReferenceLabel: "",
               status: 1,
               errorCode: "",
-              amount: transactionAmount,
+              amount: Math.round(transactionAmount) / 100, // show as decimal
             },
           },
           {
