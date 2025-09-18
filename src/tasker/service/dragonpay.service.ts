@@ -102,16 +102,18 @@ export class DragonPayService {
   }
 
   async verifySignature(params) {
-    const { transactionId, refno, status, message, merchantSecret, digest } =
+    // utilize both refno (cashin) and refNo (cashout)
+    const { transactionId, refno, refNo, status, message, merchantSecret, digest } =
       params;
 
     // check digest
-    let toHash = `${transactionId}:${refno}:${status}:${message}:${merchantSecret}`;
+    let toHash = `${transactionId}:${refno ?? refNo}:${status}:${message}:${merchantSecret}`;
     let secureHash = crypto.createHash("sha1").update(toHash).digest("hex");
 
     if (secureHash !== digest) {
+      delete params?.merchantSecret; // do not log secret key
       throw new RpcException({
-        data: { ...params, digest, secureHash },
+        data: { ...params, secureHash },
         statusCode: HttpStatusCode.BadRequest,
         code: 4090,
         message:
@@ -397,6 +399,12 @@ export class DragonPayService {
 
       // send webhook if merchant details is present
       if (merchantDetails) {
+        this.logger.debug(
+          { transactionId: transactionId, ...merchantDetails },
+          'Sending Merchant Callback',
+          'Queue Service - DragonPay'
+        );
+
         // inform recipient of the transaction via webhook URL, after committing the transaction
         const to = "WEBHOOK_" + transactionId;
         const jobId = `${to}`;
@@ -421,6 +429,12 @@ export class DragonPayService {
             priority: 1,
             removeOnComplete: true,
           }
+        );
+      } else {
+        this.logger.debug(
+          { transactionId: transactionId },
+          'No merchant callback details found',
+          'Queue Service - DragonPay'
         );
       }
 
