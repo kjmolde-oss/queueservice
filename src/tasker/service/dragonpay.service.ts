@@ -399,6 +399,12 @@ export class DragonPayService {
 
       // send webhook if merchant details is present
       if (merchantDetails) {
+        this.logger.debug(
+          { transactionId: transactionId, ...merchantDetails },
+          'Sending Merchant Callback',
+          'Queue Service - DragonPay'
+        );
+
         // inform recipient of the transaction via webhook URL, after committing the transaction
         const to = "WEBHOOK_" + transactionId;
         const jobId = `${to}`;
@@ -423,6 +429,12 @@ export class DragonPayService {
             priority: 1,
             removeOnComplete: true,
           }
+        );
+      } else {
+        this.logger.debug(
+          { transactionId: transactionId },
+          'No merchant callback details found',
+          'Queue Service - DragonPay'
         );
       }
 
