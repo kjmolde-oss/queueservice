@@ -310,21 +310,6 @@ export class DragonPayService {
               amount: Math.round(fee.feeValue),
               ending: result.raw[0].CurrentBalance,
             });
-
-            // fetch merchant details
-            merchantDetails = await this.dataSource.manager
-            .getRepository(Merchant)
-            .findOne({
-              where: {
-                personId: account.personId,
-              },
-              select: {
-                id: true,
-                cashInWebhookURL: true,
-                cashOutWebhookURL: true,
-                personId: true,
-              },
-            });
           }
         }
       }
@@ -378,6 +363,21 @@ export class DragonPayService {
       const ownerWallet = type == 'CASH_IN' ? creditToWallet : debitFromWallet
       const person_object = await personRepository.findOneBy({ id: ownerWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
+
+      // fetch merchant details
+      merchantDetails = await this.dataSource.manager
+      .getRepository(Merchant)
+      .findOne({
+        where: {
+          personId: ownerWallet.personId,
+        },
+        select: {
+          id: true,
+          cashInWebhookURL: true,
+          cashOutWebhookURL: true,
+          personId: true,
+        },
+      });
 
       await runner.manager.getRepository(ServiceQueueTasks)
         .update({ transactionId: transactionId }, { status: 1 });
