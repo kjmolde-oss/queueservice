@@ -44,7 +44,7 @@ export class TaskController {
     const jobId = await this.taskService.processGCashNotification(params);
     await this.dataSource.query(
       `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
-      VALUES (@0, @1, @2, @3)`,
+      VALUES (@0, @1, @2, @3, @4)`,
       [ jobId, params['request']['body']['merchantTransId'], JSON.stringify(params), 0, new Date() ]
     );
     /*
@@ -70,7 +70,7 @@ export class TaskController {
     const jobId = await this.taskService.processDragonPayCashInNotification(params);
     await this.dataSource.query(
       `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
-      VALUES (@0, @1, @2, @3)`,
+      VALUES (@0, @1, @2, @3, @4)`,
       [ jobId, params.txnid, JSON.stringify(params), 0, new Date() ]
     );
     /*
@@ -96,7 +96,7 @@ export class TaskController {
     const jobId = await this.taskService.processDragonPayCashOutNotification(params);
     await this.dataSource.query(
       `INSERT INTO ServiceQueueTasks (JobID, TransactionID, Payload, Status, DateTimeCreated) 
-      VALUES (@0, @1, @2, @3)`,
+      VALUES (@0, @1, @2, @3, @4)`,
       [ jobId, params.merchantTxnId, JSON.stringify(params), 0, new Date() ]
     );
     /*

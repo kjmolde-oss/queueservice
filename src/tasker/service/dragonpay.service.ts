@@ -24,7 +24,7 @@ import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
 import * as microtime from "microtime";
-import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
+import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
 
@@ -102,16 +102,18 @@ export class DragonPayService {
   }
 
   async verifySignature(params) {
-    const { transactionId, refno, status, message, merchantSecret, digest } =
+    // utilize both refno (cashin) and refNo (cashout)
+    const { transactionId, refno, refNo, status, message, merchantSecret, digest } =
       params;
 
     // check digest
-    let toHash = `${transactionId}:${refno}:${status}:${message}:${merchantSecret}`;
+    let toHash = `${transactionId}:${refno ?? refNo}:${status}:${message}:${merchantSecret}`;
     let secureHash = crypto.createHash("sha1").update(toHash).digest("hex");
 
     if (secureHash !== digest) {
+      delete params?.merchantSecret; // do not log secret key
       throw new RpcException({
-        data: { ...params, digest, secureHash },
+        data: { ...params, secureHash },
         statusCode: HttpStatusCode.BadRequest,
         code: 4090,
         message:
@@ -125,13 +127,13 @@ export class DragonPayService {
   }
 
   async successfulTransaction(transactionId: string, params, type = 'CASH_IN') {
-
-    // TODO: check the digest if they match
     this.logger.debug(
       { transactionId: transactionId, ...params },
       'Successful transaction received',
       'Queue Service - DragonPay'
     );
+
+    let merchantDetails, account;
 
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -154,7 +156,7 @@ export class DragonPayService {
       let transactionFeeRepository = runner.manager.getRepository(TransactionFee);
       let merchantRepository = runner.manager.getRepository(Merchant);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params.refno });
+      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId, aggregatorReferenceNumber: params?.refno });
 
       if (!transaction) {
         throw new RpcException({
@@ -282,13 +284,13 @@ export class DragonPayService {
           }
 
           qb.select([
-            'w.id as walletId'
+            'w.id as walletId',
+            'p.id as personId'
           ]);
 
-          let account = await qb.getRawOne();
+          account = await qb.getRawOne();
 
           if (account) {
-
             await ledgerRepository.insert({
               transactionId: transaction.id,
               walletId: account.walletId,
@@ -364,6 +366,21 @@ export class DragonPayService {
       const person_object = await personRepository.findOneBy({ id: ownerWallet.personId });
       const batch_object = await batchRepository.findOneBy({ id: transaction.batchReferenceId });
 
+      // fetch merchant details
+      merchantDetails = await this.dataSource.manager
+      .getRepository(Merchant)
+      .findOne({
+        where: {
+          personId: ownerWallet.personId,
+        },
+        select: {
+          id: true,
+          cashInWebhookURL: true,
+          cashOutWebhookURL: true,
+          personId: true,
+        },
+      });
+
       await runner.manager.getRepository(ServiceQueueTasks)
         .update({ transactionId: transactionId }, { status: 1 });
 
@@ -379,6 +396,48 @@ export class DragonPayService {
       );
 
       await runner.commitTransaction();
+
+      // send webhook if merchant details is present
+      if (merchantDetails) {
+        this.logger.debug(
+          { transactionId: transactionId, ...merchantDetails },
+          'Sending Merchant Callback',
+          'Queue Service - DragonPay'
+        );
+
+        // inform recipient of the transaction via webhook URL, after committing the transaction
+        const to = "WEBHOOK_" + transactionId;
+        const jobId = `${to}`;
+        // fetch amount from dragonpay callback if present, if not then use full transaction amount
+        let transactionAmount = params?.['amount'] ?? (Number(transaction.transactionAmount) / 100);
+        await this.notificationQueue.add(
+          SEND_WEBHOOK_NOTIFICATION_TO_QUEUE,
+          {
+            webhookUrl: type == 'CASH_IN' ? merchantDetails?.cashInWebhookURL : merchantDetails?.cashOutWebhookURL,
+            merchantId: merchantDetails?.id,
+            type: type == 'CASH_IN' ? "cashin" : "cashout",
+            payload: {
+              transactionReferenceNumber: transactionId,
+              aggregatorReferenceNumber: params?.refno,
+              qrReferenceLabel: "",
+              status: 1,
+              errorCode: "",
+              amount: parseFloat(transactionAmount),
+            },
+          },
+          {
+            jobId: jobId,
+            priority: 1,
+            removeOnComplete: true,
+          }
+        );
+      } else {
+        this.logger.debug(
+          { transactionId: transactionId },
+          'No merchant callback details found',
+          'Queue Service - DragonPay'
+        );
+      }
 
       const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, ownerWallet.id);
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
