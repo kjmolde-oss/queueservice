@@ -408,7 +408,8 @@ export class DragonPayService {
         // inform recipient of the transaction via webhook URL, after committing the transaction
         const to = "WEBHOOK_" + transactionId;
         const jobId = `${to}`;
-        let transactionAmount = params?.['amount'] ?? (Math.round(transaction.transactionAmount) / 100);
+        // fetch amount from dragonpay callback if present, if not then use full transaction amount
+        let transactionAmount = params?.['amount'] ?? (Number(transaction.transactionAmount) / 100);
         await this.notificationQueue.add(
           SEND_WEBHOOK_NOTIFICATION_TO_QUEUE,
           {
