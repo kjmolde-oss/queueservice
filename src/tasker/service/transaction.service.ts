@@ -9,7 +9,7 @@ import { TransactionDetails } from "src/database/entities/transaction.details.en
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
-import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter } from "src/utils/helper.functions";
+import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter, checkMerchantReferenceNumberTransactions } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
@@ -38,6 +38,7 @@ import { Notifications } from "src/database/entities/notifications.entity";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
+import { formatDateYmd } from "src/helper/functions";
 
 const promiseLimit = require('promise-limit');
 
@@ -805,8 +806,39 @@ export class TransactionService {
     4. iterate through the contents making transactions each time
     */
 
-    const file = await parseExcelFromURL(bd.fileUrl);
+    const merchantDetails = await this.dataSource.getRepository(Merchant)
+      .findOne({
+        where: {
+          id: bd.merchantId
+        },
+        select: {
+          merchantCode: true
+        }
+      })
+
     let validations = [];
+
+    const fileName = bd.fileName;
+    const dateTimeUploaded = new Date(bd.dateTimeUploaded);
+    const dateUploaded = formatDateYmd(dateTimeUploaded);
+
+    const fileNameParts = fileName.split('-', 3);
+    const passed_code = fileNameParts[0].toLowerCase() === merchantDetails.merchantCode.toLowerCase();
+    const passed_default = fileNameParts[1].toLowerCase() === 'disbursement';
+    const passed_date = fileNameParts[2].slice(0,8) === dateUploaded;
+    const series = fileNameParts[2].slice(7,9); 
+
+    if (!passed_code || !passed_default || !passed_date) {
+      this.logger.debug(
+        { fileName },
+        'Wallet disbursement processing encountered an error. Filename validation failed.',
+        'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+      );
+      validations.push('Filename validation failed.');
+    }
+
+
+    const file = await parseExcelFromURL(bd.fileUrl);
     if (
       !file ||
       !file['WalletTransfers'] ||
@@ -1635,6 +1667,7 @@ export class TransactionService {
     */
     let i, recipientAccount, transactionFee;
     let recipient_account = "" + row_item.AccountNumber;
+    let merchantReferenceNumber = row_item.MerchantReferenceNumber;
     let amount = parseFloat(row_item.Amount) * 100;
 
     /* max credit check - transaction amount cannot be greater than max credit limit */
@@ -1744,6 +1777,40 @@ export class TransactionService {
         };
       }
 
+      /* validate eKYC status */
+      if (recipientAccount.kycStatus !== '3') {
+        this.logger.debug(
+          { ...row_item },
+          `The recipient's eKYC is not verified on row # ${row_number}: ${recipient_account}.`,
+          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+        );
+        await runner.rollbackTransaction();
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `The recipient's eKYC is not verified on row # ${row_number}: ${recipient_account}.`
+        };
+      }
+
+      /* validate integrator reference number if present */
+      if (merchantReferenceNumber) {
+        if (await checkMerchantReferenceNumberTransactions(runner.manager, merchantReferenceNumber)) {
+          this.logger.debug(
+            { ...row_item },
+            `The merchant reference number is already used on row # ${row_number}: ${merchantReferenceNumber}.`,
+            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+          );
+          await runner.rollbackTransaction();
+          return {
+            done: false,
+            amount: 0,
+            fee: 0,
+            message: `The merchant reference number is already used on row # ${row_number}: ${merchantReferenceNumber}.`
+          };
+        }
+      }
+
       if (recipientAccount.walletId === sender_account.walletId) {
         this.logger.debug(
           { ...row_item },
@@ -1828,28 +1895,6 @@ export class TransactionService {
         ]
       );
       transaction_details_id = detailsInsert[0]?.ID;
-      /*
-      const transactionDetails = await transactionDetailsRepo.insert({
-        batchReferenceId: header_id,
-        transactionReferenceNumber: referenceNumber,
-        institutionId: InstitutionsList.TRAXION_TRANSFER,
-        aggregatorId: transaction_code.aggregatorId,
-        integratorReferenceNumber: row_item.MerchantReferenceNumber || integratorReferenceNumber,
-        aggregatorReferenceNumber: aggregatorReferenceNumber,
-        transactionAmount: totalAmount, // transaction.amount.value,
-        creditToWalletId: creditToWallet.id,
-        debitFromWalletId: debitFromWallet.id,
-        transactionFee: feeAmount,
-        messageToRecipient: row_item.Purpose,
-        status: 1, // presumed successful
-        remarks: `${recipient_account} ${referenceNumber}`,
-        requestPayloadToAggregator: JSON.stringify(row_item),
-        dateTimeCreated: transactionDate,
-        dateTimeStatusUpdated: transactionDate
-      }).then(result => {
-        transaction_details_id = result.raw[0].ID;
-      });
-      */
       // debit and credit
       // update wallet now since this is a direct txn and is presumed successful
       if (creditToWallet) {

@@ -55,7 +55,17 @@ export class WalletProcessor {
     const lockKey = `LOCK:WALLET_CREDIT:${transactionDetailsId}`;
     const lockValue = `${Date.now()}-${Math.random()}`;
 
-    console.log('lock acquired: ' + lockKey);
+    // final deduplication
+    const queryRunner = this.dataSource.createQueryRunner('master');
+    await queryRunner.connect();
+    const existing = await queryRunner.manager.getRepository(TransactionDetails).findOneBy({
+      id: transactionDetailsId,
+      status: 1
+    });
+    await queryRunner.release();
+    if (existing) {
+      throw new Error('Existing processed transaction found.');
+    }
 
     try {
       const lockAcquired = await this.redisClient.set(lockKey, lockValue, 'PX', 3000, 'NX');

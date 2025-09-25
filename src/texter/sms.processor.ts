@@ -105,7 +105,7 @@ export class SMSProcessor {
     let message = sendSmsDto.message;
     let data = {
       mobileNumber: sendSmsDto.mobileNumber,
-      applicationId: sendSmsDto?.applicationId,
+      applicationId: sendSmsDto.applicationId,
       message,
     };
     this.logger.debug(

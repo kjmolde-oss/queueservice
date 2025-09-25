@@ -32,6 +32,9 @@ export class BulkDisbursement {
   @Column("varchar", { name: "FileURL", nullable: true, length: 255 })
   fileUrl: string | null;
 
+  @Column("varchar", { name: "FileName", nullable: true, length: 255 })
+  fileName: string | null;
+
   @Column("varchar", { name: "ReportURL", nullable: true, length: 255 })
   reportUrl: string | null;
 
