@@ -1778,7 +1778,8 @@ export class TransactionService {
       }
 
       /* validate eKYC status */
-      if (recipientAccount.kycStatus !== '3') {
+      console.log(recipientAccount);
+      if (recipientAccount.kycStatus !== 3) {
         this.logger.debug(
           { ...row_item },
           `The recipient's eKYC is not verified on row # ${row_number}: ${recipient_account}.`,

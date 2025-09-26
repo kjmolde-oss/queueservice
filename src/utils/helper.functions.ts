@@ -154,7 +154,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     .innerJoin('pm.person', 'p')
     .innerJoin('p.wallets', 'w')
     .where('pm.key = :key', { key: 'MEMBER_NUMBER' })
-    .andWhere('pm.key = :value', { value: account })
+    .andWhere('pm.value = :value', { value: account })
     .select([
       'pm.personId as personId',
       'w.accountNumber as accountNumber'
