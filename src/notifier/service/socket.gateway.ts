@@ -20,14 +20,14 @@ import { aesDecrypt } from 'src/utils/helper.functions';
 import { NtpService } from 'src/shared/service/ntp.service';
 
 @Injectable()
-@WebSocketGateway(5030, { 
+@WebSocketGateway(5030, {
   cors: {
-    origin: [ 
-      'http://localhost:3030', 
-      'http://traxionpay.local', 
-      'https://merchant-sit.traxionpay.com', 
-      'https://psslai-sit.traxionpay.com', 
-      'https://app-sit.traxionpay.com', 
+    origin: [
+      'http://localhost:3030',
+      'http://traxionpay.local',
+      'https://merchant-sit.traxionpay.com',
+      'https://psslai-sit.traxionpay.com',
+      'https://app-sit.traxionpay.com',
       'https://ctm-api-sit.traxionpay.com'
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
@@ -36,11 +36,11 @@ import { NtpService } from 'src/shared/service/ntp.service';
   }
 })
 export class SocketGateway
-  implements 
-  OnGatewayInit, 
-  OnGatewayConnection, 
+  implements
+  OnGatewayInit,
+  OnGatewayConnection,
   OnGatewayDisconnect {
-  
+
   @WebSocketServer() server: Server;
   private clients: Map<string, Socket> = new Map();
 
@@ -51,7 +51,7 @@ export class SocketGateway
     private readonly configService: ConfigService,
     private readonly ntpService: NtpService,
     private readonly logger: Logger
-  ) {}
+  ) { }
 
   async afterInit(server: Server) {
     /*
@@ -107,8 +107,8 @@ export class SocketGateway
   }
 
   findClient(client: Socket) {
-    const clientId =  Array.from(this.clients.entries())
-    .find(([, socket]) => socket.id === client.id)?.[0];
+    const clientId = Array.from(this.clients.entries())
+      .find(([, socket]) => socket.id === client.id)?.[0];
     return clientId ?? null;
   }
 
@@ -154,32 +154,36 @@ export class SocketGateway
   /* send by rest api */
   sendMessage(payload: any): any {
     this.server.emit('message', payload);
-    return payload; 
+    return payload;
   }
 
   sendMessageToClient(clientId: string, applicationId: number, message: any) {
     const clientSocket = this.clients.get(clientId.toLowerCase());
     this.saveNotificationEntry(clientId.toLowerCase(), applicationId, message);
     if (clientSocket) {
-      clientSocket.emit('notify', message); 
+      clientSocket.emit('notify', message);
     } else {
-      this.logger.debug(`Client with ID ${clientId.toLowerCase()} on socket not found.`); 
+      this.logger.debug(`Client with ID ${clientId.toLowerCase()} on socket not found.`);
     }
   }
 
   async sendNotificationToClient(params: any) {
+    const queryRunner = this.dataSource.createQueryRunner('master');
+    await queryRunner.connect();
     const notification = await this.dataSource.getRepository(Notifications)
       .findOneOrFail({
         where: { id: params.notificationId },
         select: ['id', 'applicationId', 'personCode', 'type', 'title', 'notification', 'attachment', 'data']
       });
+    await queryRunner.release();
+
     notification.data = JSON.parse(notification.data);
     notification['text'] = notification.notification;
     const clientSocket = this.clients.get(notification.personCode.toLowerCase());
     if (clientSocket) {
       clientSocket.emit('notify', notification);
     } else {
-      this.logger.debug(`Client with ID ${notification.personCode.toLowerCase()} on socket not found.`); 
+      this.logger.debug(`Client with ID ${notification.personCode.toLowerCase()} on socket not found.`);
     }
   }
 
