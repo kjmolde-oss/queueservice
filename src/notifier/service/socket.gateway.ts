@@ -25,10 +25,10 @@ import { NtpService } from 'src/shared/service/ntp.service';
     origin: [ 
       'http://localhost:3030', 
       'http://traxionpay.local', 
-      'https://merchant-sit.traxionpay.com', 
-      'https://psslai-sit.traxionpay.com', 
-      'https://app-sit.traxionpay.com', 
-      'https://ctm-api-sit.traxionpay.com'
+      'https://merchant.traxionpay.com', 
+      'https://psslai.traxionpay.com', 
+      'https://app.traxionpay.com', 
+      'https://ctm-api.traxionpay.com'
     ],
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['authorization'],
