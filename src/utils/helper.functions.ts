@@ -137,7 +137,7 @@ export async function checkMerchantReferenceNumberTransactions(manager: EntityMa
   const sql = `
     SELECT td.ID AS transactionDetails_ID
     FROM dbo.TransactionDetails td
-    WHERE td.IntegratorReferenceNumber = @0 AND td.Status IN (@1, @20)
+    WHERE td.IntegratorReferenceNumber = @0 AND td.Status IN (@1, @2)
   `;
   const result = await manager.query(sql, [ reference, 0, 1 ]);
   return result.length !== 0;
