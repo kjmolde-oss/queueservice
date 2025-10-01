@@ -171,8 +171,6 @@ export class DragonPayService {
 
       // sanity check 
       if (transaction.status === 1) {
-        await runner.manager.getRepository(ServiceQueueTasks)
-          .update({ transactionId: transactionId }, { status: 1 });
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -381,9 +379,6 @@ export class DragonPayService {
         },
       });
 
-      await runner.manager.getRepository(ServiceQueueTasks)
-        .update({ transactionId: transactionId }, { status: 1 });
-
       await transactionDetailsRepo.update(
         { transactionReferenceNumber: transactionId },
         { status: 1, dateTimeStatusUpdated: transactionDate }
@@ -567,10 +562,7 @@ export class DragonPayService {
       'Failed/pending transaction received',
       'Queue Service - DragonPay'
     );
-    await this.dataSource.getRepository(ServiceQueueTasks).update(
-      { transactionId: transactionId },
-      { status: 1 }
-    );
+
     await this.dataSource.getRepository(TransactionDetails).update(
       { transactionReferenceNumber: transactionId },
       { status: params.status === 'F' ? -1 : 0 }
