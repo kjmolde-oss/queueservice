@@ -380,7 +380,7 @@ export class DragonPayService {
       });
 
       await transactionDetailsRepo.update(
-        { transactionReferenceNumber: transactionId },
+        { id: transaction.id },
         { status: 1, dateTimeStatusUpdated: transactionDate }
       );
 
