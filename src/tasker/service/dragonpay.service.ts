@@ -76,7 +76,9 @@ export class DragonPayService {
     await this.verifySignature({ ...params, transactionId, merchantSecret });
 
     // check if failed or successful
-    if (params.status === "S") {
+    if (params.status === "P") {
+      return true;
+    } else if (params.status === "S") {
       return await this.successfulTransaction(transactionId, params, "CASH_IN");
     } else {
       return await this.updateTransactionStatus(transactionId, params);
@@ -90,7 +92,9 @@ export class DragonPayService {
     await this.verifySignature({ ...params, transactionId, merchantSecret });
 
     // check if failed or successful
-    if (params.status === "S") {
+    if (params.status === "P") {
+      return true;
+    } else if (params.status === "S") {
       return await this.successfulTransaction(
         transactionId,
         params,
@@ -562,7 +566,7 @@ export class DragonPayService {
     );
 
     await this.dataSource.getRepository(TransactionDetails).update(
-      { transactionReferenceNumber: transactionId },
+      { aggregatorReferenceNumber: params?.refno ?? params?.refNo },
       { status: params.status === 'F' ? -1 : 0 }
     );
   }
