@@ -156,7 +156,7 @@ export class DragonPayService {
       let transactionFeeRepository = runner.manager.getRepository(TransactionFee);
       let merchantRepository = runner.manager.getRepository(Merchant);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
+      const transaction = await transactionDetailsRepo.findOneBy({ aggregatorReferenceNumber: params?.refno ?? params?.refNo });
 
       if (!transaction) {
         throw new RpcException({
