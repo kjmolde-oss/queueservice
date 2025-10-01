@@ -76,7 +76,9 @@ export class DragonPayService {
     await this.verifySignature({ ...params, transactionId, merchantSecret });
 
     // check if failed or successful
-    if (params.status === "S") {
+    if (params.status === "P") {
+      return true;
+    } else if (params.status === "S") {
       return await this.successfulTransaction(transactionId, params, "CASH_IN");
     } else {
       return await this.updateTransactionStatus(transactionId, params);
@@ -90,7 +92,9 @@ export class DragonPayService {
     await this.verifySignature({ ...params, transactionId, merchantSecret });
 
     // check if failed or successful
-    if (params.status === "S") {
+    if (params.status === "P") {
+      return true;
+    } else if (params.status === "S") {
       return await this.successfulTransaction(
         transactionId,
         params,
@@ -171,8 +175,6 @@ export class DragonPayService {
 
       // sanity check 
       if (transaction.status === 1) {
-        await runner.manager.getRepository(ServiceQueueTasks)
-          .update({ transactionId: transactionId }, { status: 1 });
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
           statusCode: HttpStatusCode.BadRequest,
@@ -180,8 +182,6 @@ export class DragonPayService {
           message: 'DragonPay transacion with ID: ' + transactionId + ' already updated. Aborting. '
         });
       }
-
-      await transactionDetailsRepo.update({ id: transaction.id }, { status: 1 });
 
       let creditToWallet: Wallet, debitFromWallet: Wallet;
       let creditAmount: number = 0, debitAmount: number = 0;
@@ -381,11 +381,8 @@ export class DragonPayService {
         },
       });
 
-      await runner.manager.getRepository(ServiceQueueTasks)
-        .update({ transactionId: transactionId }, { status: 1 });
-
       await transactionDetailsRepo.update(
-        { transactionReferenceNumber: transactionId },
+        { id: transaction.id },
         { status: 1, dateTimeStatusUpdated: transactionDate }
       );
 
@@ -567,12 +564,9 @@ export class DragonPayService {
       'Failed/pending transaction received',
       'Queue Service - DragonPay'
     );
-    await this.dataSource.getRepository(ServiceQueueTasks).update(
-      { transactionId: transactionId },
-      { status: 1 }
-    );
+
     await this.dataSource.getRepository(TransactionDetails).update(
-      { transactionReferenceNumber: transactionId },
+      { aggregatorReferenceNumber: params?.refno ?? params?.refNo },
       { status: params.status === 'F' ? -1 : 0 }
     );
   }
