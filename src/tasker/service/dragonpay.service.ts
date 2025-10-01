@@ -179,8 +179,6 @@ export class DragonPayService {
         });
       }
 
-      await transactionDetailsRepo.update({ id: transaction.id }, { status: 1 });
-
       let creditToWallet: Wallet, debitFromWallet: Wallet;
       let creditAmount: number = 0, debitAmount: number = 0;
       let transactionDate = new Date();
