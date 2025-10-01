@@ -418,7 +418,7 @@ export class DragonPayService {
             type: type == 'CASH_IN' ? "cashin" : "cashout",
             payload: {
               transactionReferenceNumber: transactionId,
-              aggregatorReferenceNumber: params?.refno,
+              aggregatorReferenceNumber: params?.refno ?? params?.refNo,
               qrReferenceLabel: "",
               status: 1,
               errorCode: "",
