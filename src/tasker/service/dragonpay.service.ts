@@ -156,7 +156,7 @@ export class DragonPayService {
       let transactionFeeRepository = runner.manager.getRepository(TransactionFee);
       let merchantRepository = runner.manager.getRepository(Merchant);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
+      const transaction = await transactionDetailsRepo.findOneBy({ aggregatorReferenceNumber: params?.refno ?? params?.refNo });
 
       if (!transaction) {
         throw new RpcException({
@@ -418,7 +418,7 @@ export class DragonPayService {
             type: type == 'CASH_IN' ? "cashin" : "cashout",
             payload: {
               transactionReferenceNumber: transactionId,
-              aggregatorReferenceNumber: params?.refno,
+              aggregatorReferenceNumber: params?.refno ?? params?.refNo,
               qrReferenceLabel: "",
               status: 1,
               errorCode: "",
