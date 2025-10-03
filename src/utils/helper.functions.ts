@@ -182,6 +182,7 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
 
   qb.select([
     'u.id as userId',
+    'u.isActive as userActive',
     'w.id as walletId',
     'w.walletCode as walletCode',
     'w.accountNumber as accountNumber',
@@ -370,3 +371,13 @@ export async function getTransactionFee(dataSource: EntityManager, params: GetTr
 }
 
 export const SUPPORTED_CURRENCIES = ["PHP"];
+
+export function ctypeDigitsExtended(str) {
+  return /^[0-9.,]+$/.test(str) && str.length > 0;
+}
+
+export function isValidPurpose(value) {
+  if (typeof value !== "string") return false;
+  const allowed = ["fund transfer", "donation", "payment", "others"];
+  return allowed.includes(value.trim().toLowerCase());
+}

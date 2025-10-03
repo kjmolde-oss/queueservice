@@ -9,7 +9,7 @@ import { TransactionDetails } from "src/database/entities/transaction.details.en
 import { TransactionHeader } from "src/database/entities/transaction.header.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
 import { InstitutionsList, TPAY_BIC } from "src/utils/enum/institutions.enum";
-import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter, checkMerchantReferenceNumberTransactions } from "src/utils/helper.functions";
+import { getInstaPayAuthToken, getPersonsTransactionalDetails, getTransactionFee, numberFormat, parseExcelFromURL, SUPPORTED_CURRENCIES, moneyFormatter, checkMerchantReferenceNumberTransactions, ctypeDigitsExtended, isValidPurpose } from "src/utils/helper.functions";
 import { Between, Brackets, DataSource, EntityManager, LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import * as moment from "moment";
 import * as microtime from "microtime";
@@ -854,10 +854,11 @@ export class TransactionService {
     } else {
       /* check first row if any of the headers is undefined */
       const firstRow = file['WalletTransfers'][0];
-      if (firstRow.AccountNumber === undefined ||
-        firstRow.Currency === undefined ||
-        firstRow.Amount === undefined ||
-        firstRow.Purpose === undefined
+      if (
+        !('AccountNumber' in firstRow) ||
+        !('Currency' in firstRow) ||
+        !('Amount' in firstRow) ||
+        !('Purpose' in firstRow)
       ) {
         this.logger.debug(
           { firstRow },
@@ -949,7 +950,18 @@ export class TransactionService {
     const dataSourceManager = this.dataSource.manager;
     const amountsWithFees = await Promise.all(
       file['WalletTransfers'].map(async (item) => {
+        // check amount is a number and greater than zero
+        const validAmount = ctypeDigitsExtended(item.Amount);
         let amount = parseFloat(item.Amount) * 100;
+        if (!validAmount || amount <= 0) {
+          this.logger.debug(
+            { amount },
+            'Amount appears to be invalid.',
+            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+          );
+          validations.push(`The value '${item.amount}' for Amount appears to be invalid.`);
+          return 0;
+        }
         if (amount >= Number.MAX_SAFE_INTEGER) {
           this.logger.debug(
             { amount },
@@ -1694,6 +1706,21 @@ export class TransactionService {
         };
       }
 
+      if (isValidPurpose(row_item.Purpose) === false) {
+        this.logger.debug(
+          { ...row_item },
+          `The assigned purpose appears to be invalid on row # ${row_number}: ${row_item.Purpose}.`,
+          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+        );
+        await runner.rollbackTransaction();
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `The assigned purpose appears to be invalid on row # ${row_number}: ${row_item.Purpose}.`
+        };
+      }
+
       transactionFee = await getTransactionFee(runner.manager, {
         amount: amount,
         institutionId: InstitutionsList.TRAXION_TRANSFER,
@@ -1778,7 +1805,7 @@ export class TransactionService {
       }
 
       /* validate eKYC status */
-      console.log(recipientAccount);
+      // console.log(recipientAccount);
       if (recipientAccount.kycStatus !== 3) {
         this.logger.debug(
           { ...row_item },
@@ -1791,6 +1818,21 @@ export class TransactionService {
           amount: 0,
           fee: 0,
           message: `The recipient's eKYC is not verified on row # ${row_number}: ${recipient_account}.`
+        };
+      }
+
+      if (!recipientAccount.userActive) {
+        this.logger.debug(
+          { ...row_item },
+          `The recipient's account is currently inactive on row # ${row_number}: ${recipient_account}.`,
+          'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+        );
+        await runner.rollbackTransaction();
+        return {
+          done: false,
+          amount: 0,
+          fee: 0,
+          message: `The recipient's account is currently inactive on row # ${row_number}: ${recipient_account}.`
         };
       }
 
