@@ -828,7 +828,7 @@ export class TransactionService {
     const passed_date = fileNameParts[2].slice(0,8) === dateUploaded;
     const series = fileNameParts[2].slice(7,9); 
 
-    if (!passed_code || !passed_default || !passed_date) {
+    if (!passed_code || !passed_default) {
       this.logger.debug(
         { fileName },
         'Wallet disbursement processing encountered an error. Filename validation failed.',
@@ -836,7 +836,6 @@ export class TransactionService {
       );
       validations.push('Filename validation failed.');
     }
-
 
     const file = await parseExcelFromURL(bd.fileUrl);
     if (

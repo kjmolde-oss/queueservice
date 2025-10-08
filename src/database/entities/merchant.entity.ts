@@ -36,6 +36,9 @@ export class Merchant {
   @Column("varchar", { name: "MerchantCode", nullable: true, length: 150 })
   merchantCode: string | null;
 
+  @Column('varchar', { name: 'TerminalLabel', nullable: true, length: 8 })
+  terminalLabel: string | null;
+
   @Column("varchar", { name: "SubMID", nullable: true, length: 150 })
   subMID: string | null;
 
