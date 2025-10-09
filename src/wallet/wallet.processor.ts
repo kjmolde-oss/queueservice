@@ -1,6 +1,6 @@
 import { OnQueueActive, OnQueueCompleted, OnQueueFailed, Process, Processor } from "@nestjs/bull";
 import { Inject, Injectable } from "@nestjs/common";
-import { CREDIT_TO_WALLET, REDIS_CLIENT, WALLET_QUEUE } from "../constants";
+import { CREDIT_TO_WALLET, RABBIT_SERVICE, REDIS_CLIENT, WALLET_QUEUE } from "../constants";
 import { Logger } from "nestjs-pino";
 import { Job } from "bull";
 import { DataSource } from "typeorm";
@@ -10,6 +10,10 @@ import { Ledger } from "src/database/entities/ledger.entity";
 import { InstaPayTransactionLogs } from "src/database/entities/instapay.transaction.logs.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import Redis from "ioredis";
+import { QrphReferenceLabel } from "src/database/entities/qrph.reference.label.entity";
+import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
+import { ClientProxy } from "@nestjs/microservices";
+import { firstValueFrom } from "rxjs";
 
 @Injectable()
 @Processor(WALLET_QUEUE)
@@ -17,6 +21,8 @@ export class WalletProcessor {
   constructor(
     @Inject(REDIS_CLIENT)
     private readonly redisClient: Redis,
+    @Inject(RABBIT_SERVICE)
+    private readonly rabbitClient: ClientProxy,
     private readonly dataSource: DataSource,
     private readonly logger: Logger
   ) { }
@@ -44,10 +50,21 @@ export class WalletProcessor {
     walletId: number,
     amount: number,
     transactionDetailsId: number,
-    instapayTransactionLogId: number
+    instapayTransactionLogId: number,
+    referenceLabelId?: number,
+    referenceLabelMode?: number,
+    referenceNumber?: string
   }>) {
 
-    const { instapayTransactionLogId, transactionDetailsId, walletId, amount } = job.data;
+    const {
+      instapayTransactionLogId,
+      transactionDetailsId,
+      walletId,
+      amount,
+      referenceLabelId,
+      referenceLabelMode,
+      referenceNumber // thirdPartyReferenceNumber
+    } = job.data;
 
     const ledgerRepository = this.dataSource.getRepository(Ledger);
     const runningBalanceRepository = this.dataSource.getRepository(RunningBalance);
@@ -79,7 +96,7 @@ export class WalletProcessor {
         .createQueryBuilder()
         .update(Wallet)
         .set({ currentBalance: () => `"currentBalance" + :amount` })
-        .where("id = :id", { id: walletId, amount: Math.round(credit_amount) })
+        .where("id = :id", { id: walletId, amount: credit_amount })
         .output('INSERTED.currentBalance')
         .execute();
 
@@ -98,17 +115,8 @@ export class WalletProcessor {
           (TransactionID, WalletID, Amount, CreditDebit, DateTimeCreated) 
           OUTPUT INSERTED."ID"
           VALUES (@0, @1, @2, @3, @4)`,
-          [ transactionDetailsId, walletId, Math.round(credit_amount), 'cr', new Date() ]
+          [transactionDetailsId, walletId, credit_amount, 'cr', new Date()]
         );
-        /*
-        const ledgerInsert = await this.dataSource.manager.getRepository(Ledger).insert({
-          transactionId: transactionDetailsId,
-          walletId: walletId,
-          amount: Math.round(credit_amount),
-          creditDebit: 'cr',
-          dateTimeCreated: new Date()
-        });k
-        */
         ledgerInsertId = (ledgerInsert[0]?.ID) ?? null;
       } catch (err) {
         // Rollback wallet update
@@ -116,7 +124,7 @@ export class WalletProcessor {
           .createQueryBuilder()
           .update(Wallet)
           .set({ currentBalance: () => `"currentBalance" - :amount` })
-          .where("id = :id", { id: walletId, amount: Math.round(credit_amount) })
+          .where("id = :id", { id: walletId, amount: credit_amount })
           .execute();
         throw new Error(`Ledger insert failed, wallet rolled back: ${err.message}`);
       }
@@ -128,16 +136,8 @@ export class WalletProcessor {
           (TransactionID, WalletID, Amount, Ending) 
           OUTPUT INSERTED."ID"
           VALUES (@0, @1, @2, @3)`,
-          [ transactionDetailsId, walletId, Math.round(credit_amount), newBalance ]
+          [transactionDetailsId, walletId, credit_amount, newBalance]
         );
-        /*
-        const runningBalanceInsert = await this.dataSource.manager.getRepository(RunningBalance).insert({
-          transactionId: transactionDetailsId,
-          walletId: walletId,
-          amount: Math.round(credit_amount),
-          ending: newBalance,
-        });
-        */
         runningBalanceInsertId = (runningBalanceInsert[0]?.ID) ?? null;
       } catch (err) {
         // Rollback wallet & delete ledger
@@ -226,7 +226,34 @@ export class WalletProcessor {
       /* set the donekey after transaction is committed */
       await this.redisClient.set(`ITP_TXN:${transactionDetailsId}:done`, 'true', 'EX', 180000); // expire in 3 minutes
 
-      console.log('New Balance: ' + newBalance);
+      if (referenceLabelId && referenceLabelMode && referenceNumber) {
+        if (Number(referenceLabelMode) !== 3) {
+          await this.dataSource.manager.getRepository(QrphReferenceLabel)
+            .update({ id: referenceLabelId }, { aggregatorReferenceNumber: referenceNumber, isExpired: true });
+        } else {
+          /* insert an entry to mode 3 fund transfers  */
+          await this.dataSource.manager.getRepository(QRPHMode3FundTransfers)
+            .insert({
+              referenceLabelId: referenceLabelId,
+              referenceNumber: referenceNumber,
+              amount: credit_amount,
+              type: 'cr',
+              dateTimeCreated: new Date()
+            });
+        }
+      }
+
+      // notify via rabbitmq
+      this.rabbitClient.send(
+        { cmd: 'notify-cashin-event' },
+        {
+          transactionDetailsId,
+          walletId,
+          amount: credit_amount,
+          newBalance
+        }
+      ).subscribe();
+
       return newBalance;
 
     } catch (error) {

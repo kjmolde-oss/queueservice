@@ -12,6 +12,7 @@ import { TaskModule } from "src/tasker/module";
 import { RedisProvider } from "src/provider/redis.provider";
 import { SharedModule } from "src/shared/module";
 import { OrmModule } from "src/database/orm.module";
+import { RabbitProvider } from "src/provider/rabbit.provider";
 
 @Module({
   imports: [
