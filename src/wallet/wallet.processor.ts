@@ -14,6 +14,7 @@ import { QrphReferenceLabel } from "src/database/entities/qrph.reference.label.e
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { ClientProxy } from "@nestjs/microservices";
 import { firstValueFrom } from "rxjs";
+import { moneyFormatter } from "src/utils/helper.functions";
 
 @Injectable()
 @Processor(WALLET_QUEUE)
@@ -243,16 +244,18 @@ export class WalletProcessor {
         }
       }
 
-      // notify via rabbitmq
       this.rabbitClient.send(
         { cmd: 'notify-cashin-event' },
         {
-          transactionDetailsId,
-          walletId,
-          amount: credit_amount,
-          newBalance
+          transactionDetailsId: transactionDetailsId,
+          walletId: walletId,
+          amount: moneyFormatter(credit_amount/100, 2, 'PHP'),
+          newBalance: moneyFormatter(newBalance/100, 2, 'PHP')
         }
-      ).subscribe();
+      ).subscribe({
+        next: () => console.log('App Notification cashin event sent.'),
+        error: function(err) { console.log(err); console.log(`App Nofication cashin event failed. Message: ${err.message}`); },
+      });
 
       return newBalance;
 

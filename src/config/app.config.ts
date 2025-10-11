@@ -9,7 +9,7 @@ export default () => ({
   },
   rabbit: {
     host: process.env.RABBIT_HOST || 'localhost',
-    port: parseInt(process.env.RABBIT_HOST || "5008", 10)
+    port: parseInt(process.env.RABBIT_PORT || "5008", 10)
   },
   twilio: {
     accountsid: process.env.TWILIO_ACCOUNT_SID,

@@ -525,7 +525,10 @@ export class InstapayService {
               }
             }
           }
-        ).subscribe();
+        ).subscribe({
+        next: () => console.log('App notification notify wallet balance sent.'),
+        error: function(err) { console.log(err); console.log(`App notification notify wallet balance failed. Message: ${err.message}`); },
+      });
       }
 
       // inform recipient of the transaction via WebSockets
