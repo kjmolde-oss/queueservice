@@ -12,6 +12,7 @@ export const SEND_OTP_SMS = 'SEND_OTP_SMS';
 export const SEND_SMS_MESSAGE = 'SEND_SMS_MESSAGE';
 
 export const REDIS_CLIENT = 'REDIS_CLIENT'
+export const RABBIT_SERVICE = 'RABBIT_SERVICE'
 
 export const WALLET_QUEUE = 'WALLET_QUEUE';
 export const CREDIT_TO_WALLET = 'CREDIT_TO_WALLET';

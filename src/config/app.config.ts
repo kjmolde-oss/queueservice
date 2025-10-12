@@ -7,6 +7,10 @@ export default () => ({
     host: process.env.REDIS_HOST || '127.0.0.1', // 172.22.109.71
     port: process.env.REDIS_PORT || 6379,
   },
+  rabbit: {
+    host: process.env.RABBIT_HOST || 'localhost',
+    port: parseInt(process.env.RABBIT_PORT || "5008", 10)
+  },
   twilio: {
     accountsid: process.env.TWILIO_ACCOUNT_SID,
     authtoken: process.env.TWILIO_AUTH_TOKEN,

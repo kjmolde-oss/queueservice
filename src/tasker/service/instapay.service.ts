@@ -20,7 +20,7 @@ import { dateFormat, getCurrentBalance, getTransactionFee, numberFormat } from "
 import { QRPHMode3FundTransfers } from "src/database/entities/qrph.mode3.fund.transfers.entity";
 import { Merchant } from "src/database/entities/merchant.entity";
 import Redis from 'ioredis';
-import { CREDIT_TO_WALLET, NOTIFICATION_QUEUE, REDIS_CLIENT, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, WALLET_QUEUE } from "src/constants";
+import { CREDIT_TO_WALLET, NOTIFICATION_QUEUE, RABBIT_SERVICE, REDIS_CLIENT, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, WALLET_QUEUE } from "src/constants";
 import { HttpStatusCode } from "axios";
 import { RunningBalance } from "src/database/entities/running.balance.entity";
 import { Notifications } from "src/database/entities/notifications.entity";
@@ -53,14 +53,14 @@ export class InstapayService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly httpService: HttpService,
-    @Inject('INTERNAL_SERVICE')
-    private readonly client: ClientProxy,
     @Inject(REDIS_CLIENT)
     private readonly redisClient: Redis,
     @InjectQueue(WALLET_QUEUE)
     private readonly walletQueue: Queue,
     @InjectQueue(NOTIFICATION_QUEUE)
     private readonly notificationQueue: Queue,
+    @Inject(RABBIT_SERVICE)
+    private readonly rabbitClient: ClientProxy,
     private readonly logger: Logger
   ) {
     this.INSTAPAY_FEE = parseFloat(process.env.INSTAPAY_FEE);
@@ -232,6 +232,7 @@ export class InstapayService {
           }, { status: -1 });
           return false;
         }
+
         if (account.kycStatus != 3) {
           this.logger.debug(
             { transactionId: thirdPartyReferenceNumber, ...params },
@@ -248,6 +249,7 @@ export class InstapayService {
             select: {
               id: true,
               cashInWebhookURL: true,
+              terminalLabel: true,
               personId: true
             }
           });
@@ -334,6 +336,21 @@ export class InstapayService {
           await this.redisClient.eval(unlockScript, 1, lockKey, lockValue);
         }
 
+        this.notifyViaWebhookAndWebsocket({
+          transactionReferenceNumber,
+          thirdPartyReferenceNumber,
+          incomingReferenceLabel,
+          referenceLabelObj,
+          account,
+          applicationId,
+          merchantDetails,
+          senderAccountName,
+          transactionDate,
+          pesoAmount,
+          accountNumber
+        });
+
+        /*
         if (transactionReferenceNumber && account?.walletId) {
           if (merchantDetails) {
             // inform recipient of the transaction via webhook URL, after committing the transaction
@@ -356,6 +373,7 @@ export class InstapayService {
               priority: 1,
               removeOnComplete: true
             });
+
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -424,6 +442,7 @@ export class InstapayService {
             });
           }
         }
+        */
 
       } else {
         await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
@@ -448,7 +467,133 @@ export class InstapayService {
     return true;
   }
 
+  async notifyViaWebhookAndWebsocket(params: any) {
+    const {
+      transactionReferenceNumber,
+      thirdPartyReferenceNumber,
+      incomingReferenceLabel,
+      referenceLabelObj,
+      account,
+      applicationId,
+      merchantDetails,
+      senderAccountName,
+      transactionDate,
+      pesoAmount,
+      accountNumber
+    } = params;
 
+    if (transactionReferenceNumber && account?.walletId) {
+      if (merchantDetails) {
+        // inform recipient of the transaction via webhook URL, after committing the transaction
+        const to = 'WEBHOOK_' + transactionReferenceNumber;
+        const jobId = `${to}`;
+        await this.notificationQueue.add(SEND_WEBHOOK_NOTIFICATION_TO_QUEUE, {
+          webhookUrl: merchantDetails?.cashInWebhookURL,
+          merchantId: merchantDetails?.id,
+          type: 'cashin',
+          payload: {
+            transactionReferenceNumber: transactionReferenceNumber,
+            aggregatorReferenceNumber: thirdPartyReferenceNumber,
+            qrReferenceLabel: incomingReferenceLabel || '',
+            status: 1,
+            errorCode: params?.errorCode ?? '',
+            amount: parseFloat(params['amount'])
+          }
+        }, {
+          jobId: jobId,
+          priority: 1,
+          removeOnComplete: true
+        });
+
+      }
+      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
+      const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+      const peso_amount = await numberFormat(pesoAmount);
+      const transfer_date = await dateFormat(transactionDate);
+
+      if (merchantDetails?.terminalLabel) {
+        // send notification to terminal
+        this.rabbitClient.send(
+          { cmd: 'notify-wallet-balance' },
+          {
+            terminal: merchantDetails.terminalLabel,
+            payload: {
+              type: 'wallet.balance',
+              data: {
+                accountNumber: accountNumber,
+                amount: new_recipient_balance_amount
+              }
+            }
+          }
+        ).subscribe({
+        next: () => console.log('App notification notify wallet balance sent.'),
+        error: function(err) { console.log(err); console.log(`App notification notify wallet balance failed. Message: ${err.message}`); },
+      });
+      }
+
+      // inform recipient of the transaction via WebSockets
+      let notification_id;
+      const notificationInsert = await this.dataSource.query(
+        `INSERT INTO Notifications 
+            (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+            OUTPUT INSERTED."ID"
+            VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+        [
+          applicationId,
+          account.personCode.toLowerCase(),
+          'message',
+          'Fund Transfer Notification',
+          `You have received PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with Ref. No.: ${transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+          null,
+          null,
+          false,
+          new Date()
+        ]
+      );
+      notification_id = notificationInsert[0]?.ID;
+      const jobId = `${notification_id}:${microtime.now()}`;
+      await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+        notificationId: notification_id
+      }, {
+        jobId: jobId,
+        priority: 10,
+        removeOnComplete: true
+      });
+      if (referenceLabelObj) {
+        let notification_id2;
+        const notificationInsert = await this.dataSource.query(
+          `INSERT INTO Notifications 
+              (ApplicationID, PersonCode, Type, Title, Notification, Attachment, Data, IsRead, DateTimeCreated) 
+              OUTPUT INSERTED."ID"
+              VALUES (@0, @1, @2, @3, @4, @5, @6, @7, @8)`,
+          [
+            applicationId,
+            account.personCode.toLowerCase(),
+            'message',
+            'QRPH Payment Notification',
+            `You have received a payment of PHP ${peso_amount} from InstaPay (${senderAccountName ?? 'Unknown'}) on ${transfer_date} with TRX. NO.: ${transactionReferenceNumber} from QR REF.: ${incomingReferenceLabel}.\n\nYour current balance is PHP ${new_recipient_balance_amount}.`,
+            null,
+            JSON.stringify({
+              transactionReferenceNumber: transactionReferenceNumber,
+              aggregatorReferenceNumber: thirdPartyReferenceNumber,
+              qrReferenceLabel: incomingReferenceLabel || '',
+            }),
+            false,
+            new Date()
+          ]
+        );
+        notification_id2 = notificationInsert[0]?.ID;
+        const jobId = `${notification_id2}:${microtime.now()}`;
+        await this.notificationQueue.add(SEND_PRIVATE_NOTIFICATION_TO_QUEUE, {
+          notificationId: notification_id2
+        }, {
+          jobId: jobId,
+          priority: 10,
+          removeOnComplete: true
+        });
+      }
+    }
+  }
 
   async processInstaPayWebhook(params) {
     delete params.instapayAuth;
@@ -866,14 +1011,17 @@ export class InstapayService {
         status: 0
       });
 
-      const jobId = `WALLET_${creditToWalletId}:${transactionDetailsId}:${Date.now()}`;
+      const jobId = `WALLET:CREDIT:${creditToWalletId}:${transactionDetailsId}}`;
       this.walletQueue.add(
         CREDIT_TO_WALLET,
         {
           instapayTransactionLogId: instapayTransactionLogId,
           transactionDetailsId: transactionDetailsId,
           walletId: creditToWalletId,
-          amount: Math.round(transactionFeeObject.amount)
+          amount: Math.round(transactionFeeObject.amount),
+          referenceLabelId: referenceLabelObj?.id,
+          referenceNumber: thirdPartyReferenceNumber,
+          referenceLabelMode: referenceLabelObj?.mode
         },
         {
           jobId: jobId,
@@ -883,26 +1031,6 @@ export class InstapayService {
         }
       );
       /*
-      this.client.send({ cmd: 'credit-to-wallet' }, {
-        instapayTransactionLogId: instapayTransactionLogId,
-        transactionDetailsId: transactionDetailsId,
-        walletId: creditToWalletId,
-        amount: Math.round(transactionFeeObject.amount)
-      }).subscribe({
-        next: () => this.logger.debug(
-          { transactionDetailsId, creditToWalletId, amount: Math.round(transactionFeeObject.amount) },
-          'Credit to wallet posting successful.',
-          'Queue Service - InstaPay Webhook'
-        ),
-        error: (err) => {
-          this.logger.error(
-            { transactionDetailsId, creditToWalletId, amount: Math.round(transactionFeeObject.amount), err },
-            'Credit to wallet posting failed.',
-            'Queue Service - InstaPay Webhook'
-          );
-          throw new Error('Error crediting to wallet, post to queue. ' + err.message);
-        }
-      });
       try {
         await this.creditToWalletWithLedgerEntry(
           runner.manager,
@@ -918,13 +1046,12 @@ export class InstapayService {
         );
         throw err;
       }
-      */
       if (referenceLabelObj) {
         if (Number(referenceLabelObj.mode) !== 3) {
           await this.dataSource.manager.getRepository(QrphReferenceLabel)
             .update({ id: referenceLabelObj.id }, { aggregatorReferenceNumber: thirdPartyReferenceNumber, isExpired: true });
         } else {
-          /* insert an entry to mode 3 fund transfers  */
+          /* insert an entry to mode 3 fund transfers  *
           await this.dataSource.manager.getRepository(QRPHMode3FundTransfers)
             .insert({
               referenceLabelId: referenceLabelObj.id,
@@ -935,7 +1062,7 @@ export class InstapayService {
             });
         }
       }
-
+      */
       await runner.commitTransaction();
 
     } catch (error) {
@@ -1173,7 +1300,7 @@ export class InstapayService {
           }, { status: -1 });
           return false;
         }
-        
+
         if (account.kycStatus != 3) {
           this.logger.warn(
             { transactionId: thirdPartyReferenceNumber, ...params },
@@ -1252,35 +1379,6 @@ export class InstapayService {
               priority: 1,
               removeOnComplete: true
             });
-            /*
-            this.client.emit(
-              { cmd: 'notify-webhook-recipient' },
-              {
-                webhookUrl: merchantDetails?.cashInWebhookURL,
-                merchantId: merchantDetails?.id,
-                type: 'cashin',
-                payload: {
-                  transactionReferenceNumber: transactionReferenceNumber,
-                  aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                  qrReferenceLabel: incomingReferenceLabel || '',
-                  status: 1,
-                  errorCode: params?.errorCode ?? '',
-                  amount: parseFloat(params['amount'])
-                }
-              }
-            ).subscribe({
-              next: () => this.logger.debug(
-                { params },
-                `Callback sent successfully for transaction ${transactionReferenceNumber}.`,
-                'Queue Service - Credit Transfer'
-              ),
-              error: (err) => this.logger.error(
-                { params, err },
-                `Callback failed to send for transaction ${transactionReferenceNumber}.`,
-                'Queue Service - Credit Transfer'
-              ),
-            });
-            */
           }
           const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
@@ -1553,35 +1651,6 @@ export class InstapayService {
                 priority: 1,
                 removeOnComplete: true
               });
-              /*
-              this.client.emit(
-                { cmd: 'notify-webhook-recipient' },
-                {
-                  webhookUrl: merchantDetails?.cashOutWebhookURL,
-                  merchantId: merchantDetails?.id,
-                  type: 'cashout',
-                  payload: {
-                    transactionReferenceNumber: transaction.transactionReferenceNumber,
-                    aggregatorReferenceNumber: thirdPartyReferenceNumber,
-                    qrReferenceLabel: incomingReferenceLabel,
-                    status: -1,
-                    errorCode: params?.errorCode ?? '',
-                    amount: parseFloat(params['amount']),
-                  }
-                }
-              ).subscribe({
-                next: () => this.logger.debug(
-                  { params },
-                  `Callback sent successfully for transaction ${transaction.transactionReferenceNumber}.`,
-                  'Queue Service - Update Transaction'
-                ),
-                error: (err) => this.logger.error(
-                  { params, err },
-                  `Callback failed to send for transaction ${transaction.transactionReferenceNumber}.`,
-                  'Queue Service - Update Transaction'
-                ),
-              });
-              */
             }
           }
         } else {

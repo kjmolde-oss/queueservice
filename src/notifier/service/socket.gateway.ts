@@ -25,6 +25,7 @@ import { NtpService } from 'src/shared/service/ntp.service';
     origin: [ 
       'http://localhost:3030', 
       'http://traxionpay.local', 
+      'http://admin-tools.traxionpay.com',
       'https://merchant.traxionpay.com', 
       'https://psslai.traxionpay.com', 
       'https://app.traxionpay.com', 

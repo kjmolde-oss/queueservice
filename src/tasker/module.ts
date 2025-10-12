@@ -48,7 +48,8 @@ import { OrmModule } from "src/database/orm.module";
     HttpModule,
     MailModule,
     WalletModule,
-    NotificationModule
+    NotificationModule,
+    SharedModule
   ],
   providers: [
     TaskProcessor,
