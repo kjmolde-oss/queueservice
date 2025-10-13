@@ -38,7 +38,7 @@ import { Notifications } from "src/database/entities/notifications.entity";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
-import { formatDateYmd } from "src/helper/functions";
+import { formatDateYmd, isEmptyString, isValidYYYYMMDD } from "src/helper/functions";
 
 const promiseLimit = require('promise-limit');
 
@@ -826,9 +826,10 @@ export class TransactionService {
     const passed_code = fileNameParts[0].toLowerCase() === merchantDetails.merchantCode.toLowerCase();
     const passed_default = fileNameParts[1].toLowerCase() === 'disbursement';
     const passed_date = fileNameParts[2].slice(0,8) === dateUploaded;
-    const series = fileNameParts[2].slice(7,9); 
+    const series = fileNameParts[2].slice(7,9);
+    const dateFormatOk = isValidYYYYMMDD(fileNameParts[2].slice(0,8));
 
-    if (!passed_code || !passed_default) {
+    if (!passed_code || !passed_default || !dateFormatOk) {
       this.logger.debug(
         { fileName },
         'Wallet disbursement processing encountered an error. Filename validation failed.',
@@ -948,7 +949,23 @@ export class TransactionService {
 
     const dataSourceManager = this.dataSource.manager;
     const amountsWithFees = await Promise.all(
-      file['WalletTransfers'].map(async (item) => {
+      file['WalletTransfers'].map(async (item, index) => {
+        const row = index + 1;
+        // check first if all required column values are present
+        if (
+          isEmptyString(item.AccountNumber) ||
+          isEmptyString(item.Amount) ||
+          isEmptyString(item.Currency) ||
+          isEmptyString(item.Purpose)
+        ) {
+          this.logger.debug(
+            { ...item },
+            `A required value is empty or invalid in row #${row}.`,
+            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+          );
+          validations.push(`A required value is empty or invalid in row #${row}.`);
+          return 0;
+        }
         // check amount is a number and greater than zero
         const validAmount = ctypeDigitsExtended(item.Amount);
         let amount = parseFloat(item.Amount) * 100;
