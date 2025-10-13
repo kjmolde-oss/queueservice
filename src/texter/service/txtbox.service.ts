@@ -32,8 +32,10 @@ export class TxtBoxService {
     let url = this.SMS_URL;
     let apiKey = this.SMS_API_KEY;
     if(params?.applicationId){
-      let application = await this.dataSource.getRepository(Application).findOneBy({
-        id: params.applicationId
+      let application = await this.dataSource.getRepository(Application).findOne({
+        where: {
+          id: params.applicationId
+        } 
       });
       
       if (application){
