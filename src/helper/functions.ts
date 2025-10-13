@@ -23,3 +23,22 @@ export function formatDateYmd(dateInput) {
   const day   = String(d.getDate()).padStart(2, "0");
   return `${year}${month}${day}`;
 }
+
+export function isValidYYYYMMDD(dateStr) {
+  if (!/^\d{8}$/.test(dateStr)) return false;
+  const year = parseInt(dateStr.substring(0, 4), 10);
+  const month = parseInt(dateStr.substring(4, 6), 10);
+  const day = parseInt(dateStr.substring(6, 8), 10);
+  if (month < 1 || month > 12) return false;
+  if (day < 1 || day > 31) return false;
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+export function isEmptyString(value?: string | null): boolean {
+  return !value || value.trim().length === 0;
+}
