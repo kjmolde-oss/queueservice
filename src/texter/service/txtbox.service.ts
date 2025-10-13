@@ -35,7 +35,10 @@ export class TxtBoxService {
       let application = await this.dataSource.getRepository(Application).findOne({
         where: {
           id: params.applicationId
-        } 
+        },
+        select: {
+          smsApiKey: true
+        }
       });
       
       if (application){
