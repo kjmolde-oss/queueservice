@@ -975,7 +975,7 @@ export class TransactionService {
             'Amount appears to be invalid.',
             'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
           );
-          validations.push(`The value '${item.amount}' for Amount appears to be invalid.`);
+          validations.push(`The value '${item.Amount}' for Amount appears to be invalid.`);
           return 0;
         }
         if (amount >= Number.MAX_SAFE_INTEGER) {
