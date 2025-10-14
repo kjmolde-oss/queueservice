@@ -38,7 +38,7 @@ import { Notifications } from "src/database/entities/notifications.entity";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
-import { formatDateYmd, isEmptyString, isValidYYYYMMDD } from "src/helper/functions";
+import { formatDateYmd, isEmpty, isValidYYYYMMDD } from "src/helper/functions";
 
 const promiseLimit = require('promise-limit');
 
@@ -953,10 +953,10 @@ export class TransactionService {
         const row = index + 1;
         // check first if all required column values are present
         if (
-          isEmptyString(item.AccountNumber) ||
-          isEmptyString(item.Amount) ||
-          isEmptyString(item.Currency) ||
-          isEmptyString(item.Purpose)
+          isEmpty(item.AccountNumber) ||
+          isEmpty(item.Amount) ||
+          isEmpty(item.Currency) ||
+          isEmpty(item.Purpose)
         ) {
           this.logger.debug(
             { ...item },
@@ -1083,7 +1083,7 @@ export class TransactionService {
 
     summary.messages.push(`Wallet bulk disbursement processing completed for ${batchReferenceNumber}.`);
 
-    this.dataSource.getRepository(BulkDisbursement).update(
+    await this.dataSource.getRepository(BulkDisbursement).update(
       { id: bd.id },
       {
         status: setFail ? -1 : 1,
