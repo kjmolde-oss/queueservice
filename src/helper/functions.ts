@@ -39,6 +39,13 @@ export function isValidYYYYMMDD(dateStr) {
   );
 }
 
-export function isEmptyString(value?: string | null): boolean {
-  return !value || value.trim().length === 0;
+export function isEmpty(value?: any): boolean {
+  if (value == null) return true;
+  if (typeof value === 'string') return value.trim().length === 0;
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === 'object') return Object.keys(value).length === 0;
+  if (typeof value === 'number') return value === 0;
+  if (typeof value === 'boolean') return value === false;
+
+  return false;
 }

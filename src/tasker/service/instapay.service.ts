@@ -503,7 +503,7 @@ export class InstapayService {
             qrReferenceLabel: incomingReferenceLabel || '',
             status: 1,
             errorCode: params?.errorCode ?? '',
-            amount: peso_amount
+            amount: parseFloat(pesoAmount)
           }
         }, {
           jobId: jobId,
