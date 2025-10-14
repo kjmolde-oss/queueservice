@@ -196,7 +196,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     'pc.value as contactInfo'
   ]);
 
-  return await qb.getRawOne();
+  const result = await qb.getRawOne();
+  // console.log(result);
+  return result;
 }
 
 let OpenSslFormatter = {
