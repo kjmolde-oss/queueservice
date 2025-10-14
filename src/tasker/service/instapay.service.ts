@@ -483,6 +483,12 @@ export class InstapayService {
     } = params;
 
     if (transactionReferenceNumber && account?.walletId) {
+
+      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
+      const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
+      const peso_amount = await numberFormat(pesoAmount);
+      const transfer_date = await dateFormat(transactionDate);
+
       if (merchantDetails) {
         // inform recipient of the transaction via webhook URL, after committing the transaction
         const to = 'WEBHOOK_' + transactionReferenceNumber;
@@ -497,19 +503,14 @@ export class InstapayService {
             qrReferenceLabel: incomingReferenceLabel || '',
             status: 1,
             errorCode: params?.errorCode ?? '',
-            amount: parseFloat(params['amount'])
+            amount: parseFloat(pesoAmount)
           }
         }, {
           jobId: jobId,
           priority: 1,
           removeOnComplete: true
         });
-
       }
-      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
-      const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
-      const peso_amount = await numberFormat(pesoAmount);
-      const transfer_date = await dateFormat(transactionDate);
 
       if (merchantDetails?.terminalLabel) {
         // send notification to terminal
