@@ -839,12 +839,13 @@ export class TransactionService {
     }
 
     const file = await parseExcelFromURL(bd.fileUrl);
+    
     if (
       !file ||
       !file['WalletTransfers'] ||
-      !Array.isArray(file['WalletTransfers']) ||
-      file['WalletTransfers'].length === 0
+      !Array.isArray(file['WalletTransfers'])
     ) {
+      console.log('No wallet transfers...');
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
@@ -947,61 +948,64 @@ export class TransactionService {
       }
     });
 
-    const dataSourceManager = this.dataSource.manager;
-    const amountsWithFees = await Promise.all(
-      file['WalletTransfers'].map(async (item, index) => {
-        const row = index + 1;
-        // check first if all required column values are present
-        if (
-          isEmpty(item.AccountNumber) ||
-          isEmpty(item.Amount) ||
-          isEmpty(item.Currency) ||
-          isEmpty(item.Purpose)
-        ) {
-          this.logger.debug(
-            { ...item },
-            `A required value is empty or invalid in row #${row}.`,
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          validations.push(`A required value is empty or invalid in row #${row}.`);
-          return 0;
-        }
-        // check amount is a number and greater than zero
-        const validAmount = ctypeDigitsExtended(item.Amount);
-        let amount = parseFloat(item.Amount) * 100;
-        if (!validAmount || amount <= 0) {
-          this.logger.debug(
-            { amount },
-            'Amount appears to be invalid.',
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          validations.push(`The value '${item.Amount}' for Amount appears to be invalid.`);
-          return 0;
-        }
-        if (amount >= Number.MAX_SAFE_INTEGER) {
-          this.logger.debug(
-            { amount },
-            'Amount exceeds maximum integer limit',
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          const amountValue = moneyFormatter(item.Amount, 2, item.Currency);
-          validations.push(`The amount of '${amountValue}' exceeds the maximum value for Amount Column.`);
-          return 0;
-        } else {
-          const transactionFee = await getTransactionFee(dataSourceManager, {
-            amount: amount,
-            institutionId: InstitutionsList.TRAXION_TRANSFER,
-            transactionCodeId: Number(transactionCode.id),
-            transactionCode: transactionCode.transactionCode,
-            applicationId: bd.applicationId,
-            userId: sender.userId,
-            merchantId: bd.merchantId || null
-          });
-          return Number(transactionFee.totalAmount);
-        }
-      })
-    );
-    const totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    let totalAmount = 0;
+    if (file['WalletTransfers']) {
+      const dataSourceManager = this.dataSource.manager;
+      const amountsWithFees = await Promise.all(
+        file['WalletTransfers'].map(async (item, index) => {
+          const row = index + 1;
+          // check first if all required column values are present
+          if (
+            isEmpty(item.AccountNumber) ||
+            isEmpty(item.Amount) ||
+            isEmpty(item.Currency) ||
+            isEmpty(item.Purpose)
+          ) {
+            this.logger.debug(
+              { ...item },
+              `A required value is empty or invalid in row #${row}.`,
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            validations.push(`A required value is empty or invalid in row #${row}.`);
+            return 0;
+          }
+          // check amount is a number and greater than zero
+          const validAmount = ctypeDigitsExtended(item.Amount);
+          let amount = parseFloat(item.Amount) * 100;
+          if (!validAmount || amount <= 0) {
+            this.logger.debug(
+              { amount },
+              'Amount appears to be invalid.',
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            validations.push(`The value '${item.Amount}' for Amount appears to be invalid.`);
+            return 0;
+          }
+          if (amount >= Number.MAX_SAFE_INTEGER) {
+            this.logger.debug(
+              { amount },
+              'Amount exceeds maximum integer limit',
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            const amountValue = moneyFormatter(item.Amount, 2, item.Currency);
+            validations.push(`The amount of '${amountValue}' exceeds the maximum value for Amount Column.`);
+            return 0;
+          } else {
+            const transactionFee = await getTransactionFee(dataSourceManager, {
+              amount: amount,
+              institutionId: InstitutionsList.TRAXION_TRANSFER,
+              transactionCodeId: Number(transactionCode.id),
+              transactionCode: transactionCode.transactionCode,
+              applicationId: bd.applicationId,
+              userId: sender.userId,
+              merchantId: bd.merchantId || null
+            });
+            return Number(transactionFee.totalAmount);
+          }
+        })
+      );
+      totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    }
     const senderBalance = senderWallet?.currentBalance || 0;
 
     if (totalAmount > senderBalance) {
