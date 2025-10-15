@@ -82,8 +82,18 @@ export class SMSProcessor {
   }
 
   async sendOtpSms(sendOtpDto: SendOtpDto) {
-    let appName = sendOtpDto?.applicationId ? APPLICATION_NAME[sendOtpDto.applicationId] : 'Traxionpay'
-    let message = `Your ${appName}  OTP is: ` + sendOtpDto.otpCode;
+    let appName = APPLICATION_NAME[sendOtpDto?.applicationId] ?? 'Traxionpay';
+ 
+    this.logger.debug(
+      {
+        appName,
+        dataType: typeof sendOtpDto?.applicationId,
+        ...sendOtpDto
+      },
+      'Send OTP SMS',
+      'Queue Service - sendOtpSms'
+    );
+    let message = `Your ${appName} OTP is: ` + sendOtpDto.otpCode;
     if(sendOtpDto?.applicationId == ApplicationsEnum.PSSLAI) {
       message = `Your One-Time PIN (OTP) is ${sendOtpDto.otpCode} please enter within 5 minutes. Do not share this with anyone. Call PSSLAI at (02)87052100 if you did not request for an OTP.`
     }

@@ -31,21 +31,34 @@ export class TxtBoxService {
     );
     let url = this.SMS_URL;
     let apiKey = this.SMS_API_KEY;
+    let application;
     if(params?.applicationId){
-      let application = await this.dataSource.getRepository(Application).findOne({
+      application = await this.dataSource.getRepository(Application).findOne({
         where: {
           id: params.applicationId
         },
         select: {
-          smsApiKey: true
-        }
+          smsApiKey: true,
+          id: true
+        },
+        // @ts-ignore
+        useMaster: true,
       });
       
       if (application){
         if(application.smsApiKey) apiKey = application.smsApiKey; 
       }
     } 
-
+    this.logger.debug(
+      {
+        apiKey,
+        appId: application?.id,
+        smsApiKey: application?.smsApiKey,
+        ...params
+      },
+      'Actual sending SMS',
+      'Queue Service - Texter (TextBox Service)'
+    );
     let headers = {
       'X-TXTBOX-Auth': apiKey,
     };
