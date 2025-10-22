@@ -374,8 +374,11 @@ export async function getTransactionFee(dataSource: EntityManager, params: GetTr
 
 export const SUPPORTED_CURRENCIES = ["PHP"];
 
-export function ctypeDigitsExtended(str) {
-  return /^[0-9.,]+$/.test(str) && str.length > 0;
+export function ctypeDigitsExtended(value) : boolean {
+  if (value === null || value === undefined) return false;
+  const str = String(value).trim();
+  if (str.length === 0) return false;
+  return /^[0-9.,]+$/.test(str);
 }
 
 export function isValidPurpose(value) {

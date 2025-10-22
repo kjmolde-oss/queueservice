@@ -839,12 +839,13 @@ export class TransactionService {
     }
 
     const file = await parseExcelFromURL(bd.fileUrl);
+    
     if (
       !file ||
       !file['WalletTransfers'] ||
-      !Array.isArray(file['WalletTransfers']) ||
-      file['WalletTransfers'].length === 0
+      !Array.isArray(file['WalletTransfers'])
     ) {
+      console.log('No wallet transfers...');
       this.logger.debug(
         { file },
         'Wallet disbursement processing encountered an error. File not found or file is empty.',
@@ -947,61 +948,64 @@ export class TransactionService {
       }
     });
 
-    const dataSourceManager = this.dataSource.manager;
-    const amountsWithFees = await Promise.all(
-      file['WalletTransfers'].map(async (item, index) => {
-        const row = index + 1;
-        // check first if all required column values are present
-        if (
-          isEmpty(item.AccountNumber) ||
-          isEmpty(item.Amount) ||
-          isEmpty(item.Currency) ||
-          isEmpty(item.Purpose)
-        ) {
-          this.logger.debug(
-            { ...item },
-            `A required value is empty or invalid in row #${row}.`,
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          validations.push(`A required value is empty or invalid in row #${row}.`);
-          return 0;
-        }
-        // check amount is a number and greater than zero
-        const validAmount = ctypeDigitsExtended(item.Amount);
-        let amount = parseFloat(item.Amount) * 100;
-        if (!validAmount || amount <= 0) {
-          this.logger.debug(
-            { amount },
-            'Amount appears to be invalid.',
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          validations.push(`The value '${item.Amount}' for Amount appears to be invalid.`);
-          return 0;
-        }
-        if (amount >= Number.MAX_SAFE_INTEGER) {
-          this.logger.debug(
-            { amount },
-            'Amount exceeds maximum integer limit',
-            'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
-          );
-          const amountValue = moneyFormatter(item.Amount, 2, item.Currency);
-          validations.push(`The amount of '${amountValue}' exceeds the maximum value for Amount Column.`);
-          return 0;
-        } else {
-          const transactionFee = await getTransactionFee(dataSourceManager, {
-            amount: amount,
-            institutionId: InstitutionsList.TRAXION_TRANSFER,
-            transactionCodeId: Number(transactionCode.id),
-            transactionCode: transactionCode.transactionCode,
-            applicationId: bd.applicationId,
-            userId: sender.userId,
-            merchantId: bd.merchantId || null
-          });
-          return Number(transactionFee.totalAmount);
-        }
-      })
-    );
-    const totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    let totalAmount = 0;
+    if (file['WalletTransfers']) {
+      const dataSourceManager = this.dataSource.manager;
+      const amountsWithFees = await Promise.all(
+        file['WalletTransfers'].map(async (item, index) => {
+          const row = index + 1;
+          // check first if all required column values are present
+          if (
+            isEmpty(item.AccountNumber) ||
+            isEmpty(item.Amount) ||
+            isEmpty(item.Currency) ||
+            isEmpty(item.Purpose)
+          ) {
+            this.logger.debug(
+              { ...item },
+              `A required value is empty or invalid in row #${row}.`,
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            validations.push(`A required value is empty or invalid in row #${row}.`);
+            return 0;
+          }
+          // check amount is a number and greater than zero
+          const validAmount = ctypeDigitsExtended(item.Amount);
+          let amount = parseFloat(item.Amount) * 100;
+          if (!validAmount || amount <= 0) {
+            this.logger.debug(
+              { amount },
+              'Amount appears to be invalid.',
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            validations.push(`The value '${item.Amount}' for Amount appears to be invalid.`);
+            return 0;
+          }
+          if (amount >= Number.MAX_SAFE_INTEGER) {
+            this.logger.debug(
+              { amount },
+              'Amount exceeds maximum integer limit',
+              'Queue Service - Transaction Service (Wallet Bulk Disbursement)'
+            );
+            const amountValue = moneyFormatter(item.Amount, 2, item.Currency);
+            validations.push(`The amount of '${amountValue}' exceeds the maximum value for Amount Column.`);
+            return 0;
+          } else {
+            const transactionFee = await getTransactionFee(dataSourceManager, {
+              amount: amount,
+              institutionId: InstitutionsList.TRAXION_TRANSFER,
+              transactionCodeId: Number(transactionCode.id),
+              transactionCode: transactionCode.transactionCode,
+              applicationId: bd.applicationId,
+              userId: sender.userId,
+              merchantId: bd.merchantId || null
+            });
+            return Number(transactionFee.totalAmount);
+          }
+        })
+      );
+      totalAmount = amountsWithFees.reduce((acc, val) => Number(acc) + Number(val), 0);
+    }
     const senderBalance = senderWallet?.currentBalance || 0;
 
     if (totalAmount > senderBalance) {
@@ -2418,123 +2422,107 @@ export class TransactionService {
       transactionCodeIds = transactionCodeIds.split(",").map(n => parseInt(n));
     }
 
-    const qb = this.dataSource
-      .getRepository(TransactionDetails)
-      .createQueryBuilder('transactionDetails')
-      .select([
-        'transactionDetails.id',
-        'transactionDetails.transactionReferenceNumber',
-        'transactionDetails.integratorReferenceNumber',
-        'transactionDetails.aggregatorReferenceNumber',
-        'transactionDetails.transactionAmount',
-        'transactionDetails.transactionFee',
-        'transactionDetails.status',
-        'transactionDetails.dateTimeCreated',
-        'transactionDetails.dateTimeStatusUpdated',
-        'transactionDetails.remarks',
-        'transactionDetails.description',
+    let allRows: any[] = [];
+    let offset = 0;
+    const limit = 20;
 
-      ])
-      .innerJoin('transactionDetails.batchReference', 'batchReference')
-      .addSelect([
-        'batchReference.id',
-        'batchReference.batchReferenceNumber',
-        'batchReference.tenderId',
-        'batchReference.applicationId',
-        'batchReference.transactionCodeId',
-      ])
-      .innerJoin('batchReference.transactionCode', 'transactionCode')
-      .addSelect(['transactionCode.transactionCode', 'transactionCode.name', 'transactionCode.alias'])
-      .innerJoin('batchReference.application', 'application')
-      .addSelect(['application.name'])
-      .leftJoin('transactionDetails.aggregator', 'aggregator')
-      .addSelect(['aggregator.id', 'aggregator.code', 'aggregator.name'])
-      .leftJoin('transactionDetails.ledgers', 'ledgers')
-      .addSelect([
-        'ledgers.id',
-        'ledgers.amount',
-        'ledgers.creditDebit',
-        'ledgers.walletId',
-      ])
-      .leftJoin('transactionDetails.runningBalance', 'runningBalance')
-      .addSelect([
-        'runningBalance.id',
-        'runningBalance.walletId',
-        'runningBalance.beginning',
-        'runningBalance.amount',
-        'runningBalance.ending',
-      ])
-      .leftJoin('transactionDetails.creditToWallet', 'creditToWallet')
-      .addSelect([
-        'creditToWallet.id',
-        'creditToWallet.walletCode',
-        'creditToWallet.accountNumber',
-      ])
-      .leftJoin('transactionDetails.debitFromWallet', 'debitFromWallet')
-      .addSelect([
-        'debitFromWallet.id',
-        'debitFromWallet.walletCode',
-        'debitFromWallet.accountNumber',
-      ])
-      .leftJoin('transactionDetails.instapay', 'instapay')
-      .addSelect([
-        'instapay.senderAccountName',
-        'instapay.senderAccountNumber',
-      ]).where(
-        new Brackets(qb => {
-          qb.where("creditToWallet.id = :walletId", { walletId: walletId })
-            .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
-        })
-      )
+    while (true) {
 
-    if (transactionCodeIds) {
-      qb.andWhere("batchReference.transactionCodeId IN (:...transactionCodeIds)", { transactionCodeIds });
-    }
+      let query = ` 
+        SELECT    
+          ISNULL(dr.AccountNumber, '') as [DebitorAccount],
+          ISNULL(cr.AccountNumber, '') as [CreditorAccount],
+          tc.TransactionCode AS [TransactionCode],
+          tc.Name AS [TransactionName],
+          td.TransactionReferenceNumber AS [TransactionReferenceNumber],
 
-    if (status) {
-      qb.andWhere('transactionDetails.status = :status', { status: status });
-    }
-    if (fromDate && toDate) {
-      qb.andWhere("transactionDetails.dateTimeCreated BETWEEN :fromDate AND :toDate", {
-        fromDate: fromDate,
-        toDate: toDate,
-      });
-    }
+          CASE CAST(td.Status AS VARCHAR)
+            WHEN '-1' THEN 'Failed'
+            WHEN '-2' THEN 'Failed'
+            WHEN '1'  THEN 'Success'
+            WHEN '0'  THEN 'Pending'
+            WHEN '2'  THEN 'Reversal'
+            ELSE CAST(td.Status AS VARCHAR) 
+          END AS [Status],
 
-    if (type) {
-      switch (type) {
-        case 'cr': {
-          qb.andWhere('transactionDetails.creditToWalletId = :walletId', { walletId: walletId });
-          break;
-        }
-        case 'dr': {
-          qb.andWhere('transactionDetails.debitFromWalletId = :walletId', { walletId: walletId });
-          break;
-        }
-        case 'crdr': {
-          qb.andWhere(
-            new Brackets((qb) => {
-              qb.where('transactionDetails.creditToWalletId = :walletId', { walletId: walletId })
-                .orWhere('transactionDetails.debitFromWalletId = :walletId', { walletId: walletId })
-            })
-          );
-          break;
-        }
+          FORMAT(td.DateTimeStatusUpdated, 'yyyy-MM-dd HH:mm:ss') AS [DateTimeCreated],
+
+          CASE WHEN l.CreditDebit = 'cr' THEN 'Credit' ELSE 'Debit' END AS [TransactionType],
+
+          FORMAT((SUM(l.Amount) - (
+              CASE 
+                WHEN (
+                  (td.CreditToWalletID IS NULL OR td.CreditToWalletID <> @0)
+                  AND
+                  (td.DebitFromWalletID IS NULL OR td.DebitFromWalletID <> @1)
+                ) THEN 0
+                ELSE td.TransactionFee
+              END
+          )) / 100.0, 'N2') AS LedgerAmount,
+
+          CASE 
+            WHEN (
+              (td.CreditToWalletID IS NULL OR td.CreditToWalletID <> @2)
+              AND
+              (td.DebitFromWalletID IS NULL OR td.DebitFromWalletID <> @3)
+            ) THEN FORMAT(0, 'N2')
+            ELSE FORMAT((td.TransactionFee) / 100.0, 'N2')
+          END AS [ModifiedTransactionFee],
+
+          CASE WHEN rb.WalletID = @4 THEN FORMAT(rb.Ending / 100.0, 'N2') ELSE '' END AS RunningBalance
+
+        FROM Ledger l 
+        INNER JOIN TransactionDetails td ON l.TransactionID = td.ID
+        INNER JOIN TransactionHeader th ON td.BatchReferenceID = th.ID
+        INNER JOIN TransactionCode tc ON tc.ID = th.TransactionCodeID
+        LEFT JOIN Wallet cr ON cr.ID = td.CreditToWalletID
+        LEFT JOIN Wallet dr ON dr.ID = td.DebitFromWalletID
+        LEFT JOIN RunningBalance rb ON rb.TransactionID = td.ID AND rb.WalletID = @5
+        WHERE l.WalletID = @6
+      `;
+      const parameters: any[] = [
+        walletId, walletId, walletId, walletId, walletId, walletId, walletId
+      ];
+
+      if (status || status === 0) {
+        query += ` AND td.Status = @${parameters.length}`;
+        parameters.push(status);
       }
-    } else {
-      qb.andWhere(
-        new Brackets(qb => {
-          qb.where("creditToWallet.id = :walletId", { walletId: walletId })
-            .orWhere("debitFromWallet.id = :walletId", { walletId: walletId })
-        })
-      );
-    }
 
-    qb.orderBy("transactionDetails.dateTimeCreated", "DESC")
-      .addOrderBy("transactionDetails.id", "DESC")
+      if (fromDate && toDate) {
+        query += ` AND CAST(td.DateTimeStatusUpdated AS date) BETWEEN @${parameters.length} AND @${parameters.length + 1}`;
+        parameters.push(fromDate, toDate);
+      }
 
-    const result = await qb.getManyAndCount();
-    const transactionList = result[0];
+      query += `
+      GROUP BY 
+        td.TransactionReferenceNumber, 
+        dr.AccountNumber, 
+        cr.AccountNumber,
+        tc.TransactionCode, 
+        tc.Name, 
+        td.TransactionReferenceNumber, 
+        td.Status, 
+        td.DateTimeCreated,
+        rb.Ending, 
+        l.CreditDebit, 
+        rb.WalletID, 
+        td.TransactionAmount, 
+        td.TransactionFee, 
+        td.DateTimeStatusUpdated,
+        td.CreditToWalletID, 
+        td.DebitFromWalletID, 
+        rb.ID
+      ORDER BY rb.ID DESC
+      OFFSET @${parameters.length} ROWS FETCH NEXT @${parameters.length + 1} ROWS ONLY
+      `;
+      parameters.push(offset, limit); 
+      const chunk = await this.dataSource.query(query, parameters);
+
+      if (chunk.length === 0) break; 
+      allRows = allRows.concat(chunk);
+      offset += limit;
+    } 
 
     const personDetails = await this.dataSource.getRepository(PersonContact)
       .createQueryBuilder("pc")
@@ -2544,15 +2532,7 @@ export class TransactionService {
       .andWhere("pc.contactOptionId IN (:...contactOptionIds)", { contactOptionIds: [2] })
       .orderBy("pc.ID", "ASC")
       .getRawOne();
-
-    const statusText = {
-      '-1': 'Failed',
-      '-2': 'Failed',
-      '1': 'Success',
-      '0': 'Pending',
-      '2': 'Reversal'
-    }
-
+    console.log("asdsadsadsad", personDetails)
     const buffer = await this.excelService.generateExcel([
       { header: 'Email', key: 'email' },
       { header: 'Debitor Account', key: 'debitorAccount' },
@@ -2566,25 +2546,21 @@ export class TransactionService {
       { header: 'Transaction Amount', key: 'transactionAmount' },
       { header: 'Transaction Fee', key: 'transactionFee' },
       { header: 'Running Balance', key: 'runningBalance' },
-    ], transactionList.map((value) => {
-
-      let isCredit = (String(value?.creditToWallet?.id) == String(walletId))
-      let runningBalance = Array.isArray(value?.runningBalance) && value?.runningBalance.find(balance =>
-        String(balance.walletId) == String(walletId)
-      )
+    ], allRows.map((value) => {
+ 
       return {
-        'email': personDetails?.email,
-        'debitorAccount': value?.debitFromWallet?.accountNumber || '',
-        'creditorAccount': value?.creditToWallet?.accountNumber || '',
-        'transactionCode': value.batchReference?.transactionCode?.transactionCode,
-        'transactionName': value.batchReference?.transactionCode?.alias,
-        'transactionReferenceNumber': value.transactionReferenceNumber,
-        'status': statusText?.[value.status.toString()] || value.status,
-        'dateTimeCreated': moment(new Date(value.dateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'),
-        'transactionType': isCredit ? 'Credit' : 'Debit',
-        'transactionAmount': moneyFormatter((value.transactionAmount - value.transactionFee) / 100),
-        'transactionFee': moneyFormatter((value.transactionFee) / 100),
-        'runningBalance': runningBalance?.ending ? moneyFormatter((runningBalance.ending) / 100) : ''
+        'email': personDetails?.value,
+        'debitorAccount': value?.DebitorAccount || '',
+        'creditorAccount': value?.CreditorAccount || '',
+        'transactionCode': value.TransactionCode,
+        'transactionName': value.TransactionName,
+        'transactionReferenceNumber': value.TransactionReferenceNumber,
+        'status': value.Status,
+        'dateTimeCreated': moment(new Date(value.DateTimeCreated)).format('YYYY-MM-DD HH:mm:ss'),
+        'transactionType': value?.TransactionType,
+        'transactionAmount': moneyFormatter(value.LedgerAmount),
+        'transactionFee': moneyFormatter(value.ModifiedTransactionFee),
+        'runningBalance': value?.RunningBalance != '' ? moneyFormatter(value.RunningBalance) : ''
       }
     }))
 
@@ -2594,14 +2570,14 @@ export class TransactionService {
 
 
     // For testing the attachment file generate
-    /*
-      const downloadsDir = path.join(__dirname, '..', '..', 'downloads');
-      if (!fs.existsSync(downloadsDir)) {
-        fs.mkdirSync(downloadsDir);
-      }
-      console.log(downloadsDir)
-      fs.writeFileSync(path.join(downloadsDir, 'transaction_history.xlsx'), buffer);
-    */
+ 
+    // const downloadsDir = path.join(__dirname, '..', '..', 'downloads');
+    // if (!fs.existsSync(downloadsDir)) {
+    //   fs.mkdirSync(downloadsDir);
+    // }
+    // console.log(downloadsDir)
+    // fs.writeFileSync(path.join(downloadsDir, 'transaction_history.xlsx'), buffer);
+ 
     const base64Excel = buffer.toString('base64');
     this.mailService.sendEmailAttachment({
       emailTo: email,
@@ -2631,48 +2607,67 @@ export class TransactionService {
 
   async sendMemberList(params) {
 
-    const persons = await this.dataSource.getRepository(Person)
-      .createQueryBuilder('p')
-      .innerJoinAndSelect('p.user', 'user')
-      .innerJoinAndSelect('p.personMetadatas', 'personMetadatas')
-      .innerJoinAndSelect('p.wallets', 'wallets')
-      .innerJoinAndSelect('p.personContacts', 'personContacts')
-      .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
-      .andWhere("personMetadatas.key = :key", { key: 'MEMBER_NUMBER' })
-      .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
-      .orderBy('p.firstName', 'ASC')
-      .addOrderBy('p.lastName', 'ASC')
-      .getMany();
+    const BATCH_SIZE = 20;
+    let page = 0;
+    let allResults: Person[] = [];
 
-    const buffer = await this.excelService.generateExcel([
-      { header: 'First Name', key: 'firstName' },
-      { header: 'Last Name', key: 'lastName' },
-      { header: 'Mobile Number', key: 'mobileNumber' },
-      { header: 'Traxionpay Account Number', key: 'accountNumber' },
-      { header: 'PSSLAI Member Number', key: 'psslaiAccountNumber' },
-      { header: 'Account Status', key: 'accountStatus' },
-      { header: 'eKYC Status', key: 'kycStatus' },
-      { header: 'Datetime registered', key: 'dateTimeCreated' },
-      { header: 'Datetime of ekyc verification', key: 'dateEkyc' },
-    ], persons.map((value) => {
-      let kycStatus = {
-        '1': 'UNVERIFIED',
-        '2': 'PENDING',
-        '3': 'VERIFIED'
+    while (true) {
+      const batch = await this.dataSource.getRepository(Person)
+        .createQueryBuilder('p')
+        .innerJoinAndSelect('p.user', 'user')
+        .innerJoinAndSelect('p.personMetadatas', 'personMetadatas')
+        .innerJoinAndSelect('p.wallets', 'wallets')
+        .innerJoinAndSelect('p.personContacts', 'personContacts')
+        .where("personMetadatas.applicationId = :appId", { appId: params.applicationId })
+        .andWhere("personMetadatas.key = :key", { key: 'MEMBER_NUMBER' })
+        .andWhere("personContacts.contactOptionId = :contactOptionId", { contactOptionId: 1 })
+        .orderBy('p.firstName', 'ASC')
+        .addOrderBy('p.lastName', 'ASC')
+        .skip(page * BATCH_SIZE)
+        .take(BATCH_SIZE)
+        .getMany();
+
+      if (batch.length === 0) {
+        break; // no more data
       }
 
-      return {
-        'firstName': value.firstName,
-        'lastName': value.lastName,
-        'mobileNumber': value['personContacts'] ? value['personContacts'].length > 0 ? value['personContacts'][0]['value'] : '' : '',
-        'accountNumber': value['wallets'] ? value['wallets'].length > 0 ? value['wallets'][0]['accountNumber'] : '' : '',
-        'accountStatus': value.user.isActive ? 'ACTIVE' : 'DEACTIVATED',
-        'psslaiAccountNumber': value['personMetadatas'] ? value['personMetadatas'].length > 0 ? value['personMetadatas'][0]['value'] : '' : '',
-        'kycStatus': value.kycStatus ? kycStatus?.[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
-        'dateTimeCreated': value.dateRegister ? moment(new Date(value.dateRegister)).format('LLL') : '',
-        'dateEkyc': value.dateKycVerify ? moment(new Date(value.dateKycVerify)).format('LLL') : ''
-      }
-    }))
+      allResults = allResults.concat(batch);
+      page++;
+    }
+
+    // Now generate the Excel
+    const buffer = await this.excelService.generateExcel(
+      [
+        { header: 'First Name', key: 'firstName' },
+        { header: 'Last Name', key: 'lastName' },
+        { header: 'Mobile Number', key: 'mobileNumber' },
+        { header: 'Traxionpay Account Number', key: 'accountNumber' },
+        { header: 'PSSLAI Member Number', key: 'psslaiAccountNumber' },
+        { header: 'Account Status', key: 'accountStatus' },
+        { header: 'eKYC Status', key: 'kycStatus' },
+        { header: 'Datetime registered', key: 'dateTimeCreated' },
+        { header: 'Datetime of ekyc verification', key: 'dateEkyc' },
+      ],
+      allResults.map((value) => {
+        const kycStatus = {
+          '1': 'UNVERIFIED',
+          '2': 'PENDING',
+          '3': 'VERIFIED'
+        };
+
+        return {
+          firstName: value.firstName,
+          lastName: value.lastName,
+          mobileNumber: value.personContacts?.[0]?.value || '',
+          accountNumber: value.wallets?.[0]?.accountNumber || '',
+          accountStatus: value.user.isActive ? 'ACTIVE' : 'DEACTIVATED',
+          psslaiAccountNumber: value.personMetadatas?.[0]?.value || '',
+          kycStatus: value.kycStatus ? kycStatus[String(value.kycStatus)] || value.kycStatus : 'UNVERIFIED',
+          dateTimeCreated: value.dateRegister ? moment(value.dateRegister).format('LLL') : '',
+          dateEkyc: value.dateKycVerify ? moment(value.dateKycVerify).format('LLL') : ''
+        };
+      })
+    );
 
     const application = await this.dataSource.getRepository(Application).findOneBy({
       id: params.applicationId,
