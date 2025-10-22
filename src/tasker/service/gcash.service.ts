@@ -28,6 +28,7 @@ import * as microtime from "microtime";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
+import { TraxionrightService } from "./traxionright.service";
 
 @Injectable()
 export class GCashService {
@@ -54,6 +55,7 @@ export class GCashService {
     private readonly notificationQueue: Queue,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
+    private readonly traxionrightService: TraxionrightService,
   ) {
     this.CLIENT_ID = process.env.GC_CLIENT_ID;
     this.CLIENT_SECRET = process.env.GC_CLIENT_SECRET;
@@ -301,6 +303,11 @@ export class GCashService {
         );
       }
 
+      // update traxionright state
+      this.traxionrightService.updateTransactionState({
+        transactionId,
+        state: "SUCCESSFUL",
+      });
     } catch (error) {
       this.logger.debug(
         { transactionId: transactionId, ...error },
@@ -336,6 +343,12 @@ export class GCashService {
       { transactionReferenceNumber: transactionId },
       { status: -2, dateTimeStatusUpdated: new Date() }
     );
+
+    // update traxionright state
+    this.traxionrightService.updateTransactionState({
+      transactionId,
+      state: "REVERSED",
+    });
   }
 
   async informRecipient(webhookUrl: string, payload: any) {
