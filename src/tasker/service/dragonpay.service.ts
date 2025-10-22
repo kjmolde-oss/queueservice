@@ -27,6 +27,7 @@ import * as microtime from "microtime";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE, SEND_WEBHOOK_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
+import { TraxionrightService } from "./traxionright.service";
 
 @Injectable()
 export class DragonPayService {
@@ -50,6 +51,7 @@ export class DragonPayService {
     private readonly notificationQueue: Queue,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
+    private readonly traxionrightService: TraxionrightService,
   ) {
     this.DRAGONPAY_ID = process.env.DRAGONPAY_CASHIN_ID;
     this.DRAGONPAY_SECRET = process.env.DRAGONPAY_CASHIN_SECRET;
@@ -475,6 +477,12 @@ export class DragonPayService {
         });
       }
 
+      // update traxionright state
+      this.traxionrightService.updateTransactionState({
+        transactionId: transaction.transactionReferenceNumber,
+        state: "SUCCESSFUL",
+      });
+
     } catch (error) {
       this.logger.debug(
         { transactionId: transactionId, ...error },
@@ -569,6 +577,13 @@ export class DragonPayService {
       { aggregatorReferenceNumber: params?.refno ?? params?.refNo },
       { status: params.status === 'F' ? -1 : 0 }
     );
-  }
 
+    if (params.status === 'F') {
+      // update traxionright state
+      this.traxionrightService.updateTransactionState({
+        transactionId,
+        state: "REVERSED",
+      });
+    }
+  }
 }

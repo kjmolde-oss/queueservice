@@ -20,6 +20,7 @@ import { WalletModule } from "src/wallet/module";
 import { SharedModule } from "src/shared/module";
 import { NotificationModule } from "src/notifier/notifier.module";
 import { OrmModule } from "src/database/orm.module";
+import { TraxionrightService } from "./service/traxionright.service";
 
 @Module({
   imports: [
@@ -61,7 +62,8 @@ import { OrmModule } from "src/database/orm.module";
     UnionbankService,
     RedisProvider,
     ExcelService,
-    MailService
+    MailService,
+    TraxionrightService
   ],
   exports: [
     TaskService,
