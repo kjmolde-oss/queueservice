@@ -95,7 +95,7 @@ export class SMSProcessor {
     );
     let message = `Your ${appName} OTP is: ` + sendOtpDto.otpCode;
     if(sendOtpDto?.applicationId == ApplicationsEnum.PSSLAI) {
-      message = `Your One-Time PIN (OTP) is ${sendOtpDto.otpCode} please enter within 5 minutes. Do not share this with anyone. Call PSSLAI at 09989622081 if you did not request for an OTP.`
+      message = `Your One-Time PIN (OTP) is ${sendOtpDto.otpCode} please enter within 5 minutes. Do not share this with anyone. Call/text 09989622081 if you did not request for an OTP.`
     }
     
     let data = {
