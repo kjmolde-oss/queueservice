@@ -514,7 +514,7 @@ export class UnionbankService {
       await runner.commitTransaction();
 
       // update traxionright state
-      this.traxionrightService.updateTransactionState({
+      await this.traxionrightService.updateTransactionState({
         transactionId: transaction.transactionReferenceNumber,
         state: "SUCCESSFUL",
       });
@@ -544,7 +544,7 @@ export class UnionbankService {
     );
 
     // update traxionright state
-    this.traxionrightService.updateTransactionState({
+    await this.traxionrightService.updateTransactionState({
       transactionId: transactionReferenceNumber,
       state: "REVERSED",
     });
