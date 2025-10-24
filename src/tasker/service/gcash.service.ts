@@ -304,7 +304,7 @@ export class GCashService {
       }
 
       // update traxionright state
-      this.traxionrightService.updateTransactionState({
+      await this.traxionrightService.updateTransactionState({
         transactionId,
         state: "SUCCESSFUL",
       });
@@ -345,7 +345,7 @@ export class GCashService {
     );
 
     // update traxionright state
-    this.traxionrightService.updateTransactionState({
+    await this.traxionrightService.updateTransactionState({
       transactionId,
       state: "REVERSED",
     });

@@ -478,7 +478,7 @@ export class DragonPayService {
       }
 
       // update traxionright state
-      this.traxionrightService.updateTransactionState({
+      await this.traxionrightService.updateTransactionState({
         transactionId: transaction.transactionReferenceNumber,
         state: "SUCCESSFUL",
       });
@@ -580,7 +580,7 @@ export class DragonPayService {
 
     if (params.status === 'F') {
       // update traxionright state
-      this.traxionrightService.updateTransactionState({
+      await this.traxionrightService.updateTransactionState({
         transactionId,
         state: "REVERSED",
       });

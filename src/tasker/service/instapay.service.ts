@@ -1339,7 +1339,7 @@ export class InstapayService {
         let creditToWalletId = account.walletId;
 
         // call traxionright verify
-        this.traxionrightService.verifyTransaction({
+        await this.traxionrightService.verifyTransaction({
           ...params,
           transactionId: transactionReferenceNumber,
           amount: Number(amount) / 100,
@@ -1483,7 +1483,7 @@ export class InstapayService {
         }
 
         // update traxionright state
-        this.traxionrightService.updateTransactionState({
+        await this.traxionrightService.updateTransactionState({
           transactionId: transactionReferenceNumber,
           state: "SUCCESSFUL",
         });
@@ -1701,7 +1701,7 @@ export class InstapayService {
       await runner.commitTransaction();
 
       // update traxionright state
-      this.traxionrightService.updateTransactionState({
+      await this.traxionrightService.updateTransactionState({
         transactionId: transaction?.transactionReferenceNumber,
         state: transactionState,
       });
