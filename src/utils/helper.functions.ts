@@ -168,7 +168,8 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     .createQueryBuilder('u')
     .innerJoin('u.person', 'p')
     .innerJoin('p.personContacts', 'pc')
-    .innerJoin('p.wallets', 'w');
+    .innerJoin('p.wallets', 'w')
+    .leftJoin('p.merchants', 'm');
 
   if (accountCheck.length > 16) {
     qb.where('w.walletCode = :walletCode', { walletCode: accountCheck })
@@ -193,7 +194,9 @@ export async function getPersonsTransactionalDetails(manager: EntityManager, acc
     'p.lastName as lastName',
     'p.kycStatus as kycStatus',
     "CONCAT(p.firstName,' ',p.middleName,' ',p.lastName) as fullName",
-    'pc.value as contactInfo'
+    'pc.value as contactInfo',
+    'm.id as merchantId',
+    'm.businessName as businessName',
   ]);
 
   const result = await qb.getRawOne();

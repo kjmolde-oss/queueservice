@@ -30,6 +30,7 @@ import { Notifications } from "src/database/entities/notifications.entity";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
+import { TraxionrightService } from "./traxionright.service";
 
 @Injectable()
 export class UnionbankService {
@@ -51,7 +52,8 @@ export class UnionbankService {
     private readonly client: ClientProxy,
     @InjectQueue(NOTIFICATION_QUEUE)
     private readonly notificationQueue: Queue,
-    private readonly logger: Logger
+    private readonly logger: Logger,
+    private readonly traxionrightService: TraxionrightService,
   ) {
     this.UB_URL = process.env.UB_URL;
     this.CLIENT_ID = process.env.UB_CLIENT_ID;
@@ -210,7 +212,7 @@ export class UnionbankService {
         if (responseData?.record?.code == "TF") {
           status = 2;
 
-          await this.failedTransaction(transactionId, responseData);
+          await this.failedTransaction(transactionId, responseData, transactionReferenceNumber);
         }
 
         /* TODO: send a callback message to the creator of the transaction via CASH OUT CALLBACK URL */
@@ -510,6 +512,12 @@ export class UnionbankService {
       }
 
       await runner.commitTransaction();
+
+      // update traxionright state
+      await this.traxionrightService.updateTransactionState({
+        transactionId: transaction.transactionReferenceNumber,
+        state: "SUCCESSFUL",
+      });
     } catch (error) {
       this.logger.error(
         { aggregatorReferenceNumber },
@@ -524,7 +532,7 @@ export class UnionbankService {
   }
 
   // TODO: migrate to helper functions
-  async failedTransaction(transactionId, responsePayloadFromAggregator) {
+  async failedTransaction(transactionId, responsePayloadFromAggregator, transactionReferenceNumber = null) {
     await this.dataSource.getRepository(TransactionDetails).update(
       { id: transactionId },
       {
@@ -534,6 +542,13 @@ export class UnionbankService {
         ),
       }
     );
+
+    // update traxionright state
+    await this.traxionrightService.updateTransactionState({
+      transactionId: transactionReferenceNumber,
+      state: "REVERSED",
+    });
+
     // simply update the status as failed
     return 1;
     /*
