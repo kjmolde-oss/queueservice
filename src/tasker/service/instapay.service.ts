@@ -28,6 +28,7 @@ import { Queue } from "bull";
 import { InjectQueue } from "@nestjs/bull";
 import { retry } from "src/helper/functions";
 import { NotEquals } from "class-validator";
+import { TraxionrightService } from "./traxionright.service";
 
 @Injectable()
 export class InstapayService {
@@ -61,7 +62,8 @@ export class InstapayService {
     private readonly notificationQueue: Queue,
     @Inject(RABBIT_SERVICE)
     private readonly rabbitClient: ClientProxy,
-    private readonly logger: Logger
+    private readonly logger: Logger,
+    private readonly traxionrightService: TraxionrightService,
   ) {
     this.INSTAPAY_FEE = parseFloat(process.env.INSTAPAY_FEE);
     this.BATCH_INSTAPAY_FEE = parseFloat(process.env.BATCH_INSTAPAY_FEE);
@@ -1336,6 +1338,14 @@ export class InstapayService {
         let batchReferenceNumber = uuid();
         let creditToWalletId = account.walletId;
 
+        // call traxionright verify
+        await this.traxionrightService.verifyTransaction({
+          ...params,
+          transactionId: transactionReferenceNumber,
+          amount: Number(amount) / 100,
+          type: "DEPOSIT",
+        });
+
         const { transaction_details_id } = await this.doTransactionLogic(
           {
             transactionReferenceNumber,
@@ -1472,6 +1482,11 @@ export class InstapayService {
           }
         }
 
+        // update traxionright state
+        await this.traxionrightService.updateTransactionState({
+          transactionId: transactionReferenceNumber,
+          state: "SUCCESSFUL",
+        });
       } else {
         if (instapayTransactionLogId) {
           await this.dataSource.manager.getRepository(InstaPayTransactionLogs)
@@ -1544,6 +1559,7 @@ export class InstapayService {
         },
       });
 
+      let transactionState;
       applicationId = 1 // default to 1, but will be changed later if found
 
       if (transaction) {
@@ -1626,6 +1642,8 @@ export class InstapayService {
               ])
               .getRawOne();
           }
+
+          transactionState = 'SUCCESSFUL';
         } else if (params['status'] === 'RJCT' || params['status'] === 'ACWP' || params['status'] === 'DS24') {
           if (transaction.status == 0) {
             // only update to failed if status is pending
@@ -1654,6 +1672,8 @@ export class InstapayService {
               });
             }
           }
+
+          transactionState = 'REVERSED';
         } else {
           this.logger.debug(
             { ...params },
@@ -1679,6 +1699,12 @@ export class InstapayService {
       }
 
       await runner.commitTransaction();
+
+      // update traxionright state
+      await this.traxionrightService.updateTransactionState({
+        transactionId: transaction?.transactionReferenceNumber,
+        state: transactionState,
+      });
 
       if (transaction && debitFromWallet && account) {
         const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, debitFromWallet.id);

@@ -8,7 +8,6 @@ import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Brackets, DataSource, LessThanOrEqual } from "typeorm";
-import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { Wallet } from "src/database/entities/wallet.entity";
@@ -28,6 +27,7 @@ import * as microtime from "microtime";
 import { NOTIFICATION_QUEUE, SEND_PRIVATE_NOTIFICATION_TO_QUEUE } from "src/constants";
 import { InjectQueue } from "@nestjs/bull";
 import { Queue } from "bull";
+import { TraxionrightService } from "./traxionright.service";
 
 @Injectable()
 export class GCashService {
@@ -54,6 +54,7 @@ export class GCashService {
     private readonly notificationQueue: Queue,
     private readonly httpService: HttpService,
     private readonly logger: Logger,
+    private readonly traxionrightService: TraxionrightService,
   ) {
     this.CLIENT_ID = process.env.GC_CLIENT_ID;
     this.CLIENT_SECRET = process.env.GC_CLIENT_SECRET;
@@ -169,10 +170,6 @@ export class GCashService {
       const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
       // sanity check, only update pendings
       if (transaction.status !== 0) {
-        /* update the service queue task here as successful since the transaction is already updated */
-        await runner.manager.getRepository(ServiceQueueTasks)
-          .update({ transactionId: transactionId }, { status: 1 });
-
         await runner.rollbackTransaction();
         throw new RpcException({
           data: { transactionId: transactionId, ...transaction },
@@ -222,9 +219,6 @@ export class GCashService {
           dateTimeCreated: transactionDate
         });
       }
-
-      await runner.manager.getRepository(ServiceQueueTasks)
-        .update({ transactionId: transactionId }, { status: 1 });
 
       await transactionDetailsRepo.update(
         { transactionReferenceNumber: transactionId },
@@ -301,6 +295,11 @@ export class GCashService {
         );
       }
 
+      // update traxionright state
+      await this.traxionrightService.updateTransactionState({
+        transactionId,
+        state: "SUCCESSFUL",
+      });
     } catch (error) {
       this.logger.debug(
         { transactionId: transactionId, ...error },
@@ -328,14 +327,16 @@ export class GCashService {
       'Failed transaction received',
       'Queue Service - GCash'
     );
-    await this.dataSource.getRepository(ServiceQueueTasks).update(
-      { transactionId: transactionId },
-      { status: 1 }
-    );
     await this.dataSource.getRepository(TransactionDetails).update(
       { transactionReferenceNumber: transactionId },
       { status: -2, dateTimeStatusUpdated: new Date() }
     );
+
+    // update traxionright state
+    await this.traxionrightService.updateTransactionState({
+      transactionId,
+      state: "REVERSED",
+    });
   }
 
   async informRecipient(webhookUrl: string, payload: any) {
@@ -547,20 +548,6 @@ export class GCashService {
         true : this.verify(responseData.signature, responseData.response);
 
       if (verify) {
-        await this.dataSource.query(
-          `INSERT INTO ServiceQueueTasks (TransactionID, Payload, Status, DateTimeCreated) 
-          VALUES (@0, @1, @2, @3)`,
-          [transactionReferenceNumber, JSON.stringify(responseData), 1, new Date()]
-        );
-        /*
-        await this.dataSource.getRepository(ServiceQueueTasks)
-          .insert({
-            transactionId: transactionReferenceNumber,
-            payload: JSON.stringify(responseData),
-            status: 1,
-            dateTimeCreated: new Date()
-          });
-        */
         let responseBody = responseData.response.body;
         if (responseBody?.statusDetail?.acquirementStatus === 'SUCCESS') {
           await this.successfulTransaction(
