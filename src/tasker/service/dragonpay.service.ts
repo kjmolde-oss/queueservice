@@ -9,7 +9,6 @@ import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { HttpStatusCode } from "axios";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Brackets, DataSource, EntityManager } from "typeorm";
-import { ServiceQueueTasks } from "src/database/entities/service.queue.tasks.entity";
 import { TransactionDetails } from "src/database/entities/transaction.details.entity";
 import { Ledger } from "src/database/entities/ledger.entity";
 import { TransactionFeeBreakdown } from "src/database/entities/transaction.fee.breakdown.entity";
