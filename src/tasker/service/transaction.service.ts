@@ -780,7 +780,7 @@ export class TransactionService {
     try {
       const queryRunner = this.dataSource.createQueryRunner('master');
       await queryRunner.connect();
-      const request = await this.dataSource.getRepository(BulkDisbursement)
+      const request = await queryRunner.manager.getRepository(BulkDisbursement)
         .findOneBy({ id: params.id });
       await queryRunner.release();
 
@@ -796,9 +796,10 @@ export class TransactionService {
       }
       return true;
     } catch (error) {
+      console.log(error.message);
       this.logger.error(
-        { error, params },
-        'Error processing bulk disbursement.',
+        { ...error, ...params },
+        'Error processing bulk disbursement. ' + error.message,
         'Queue Service - Transaction Service'
       );
       return false;

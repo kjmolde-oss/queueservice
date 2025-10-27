@@ -106,7 +106,7 @@ export class InstapayService {
       // check if this is already processed, status 1
       const queryRunner = this.dataSource.createQueryRunner('master');
       await queryRunner.connect();
-      const existing = await this.dataSource.getRepository(TransactionDetails)
+      const existing = await queryRunner.manager.getRepository(TransactionDetails)
         .findOne({
           where: {
             id: params.transactionDetailsId,
