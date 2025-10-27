@@ -171,7 +171,7 @@ export class SocketGateway
   async sendNotificationToClient(params: any) {
     const queryRunner = this.dataSource.createQueryRunner('master');
     await queryRunner.connect();
-    const notification = await this.dataSource.getRepository(Notifications)
+    const notification = await queryRunner.manager.getRepository(Notifications)
       .findOneOrFail({
         where: { id: params.notificationId },
         select: ['id', 'applicationId', 'personCode', 'type', 'title', 'notification', 'attachment', 'data']
