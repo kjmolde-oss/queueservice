@@ -129,21 +129,36 @@ export class GCashService {
 
   async processNotification(params) {
     // check if failed or successful
-    let transactionId = params.request.body.merchantTransId;
+    let transactionReferenceNnumber = params.request.body.merchantTransId;
+    const transactionDetails = await this.dataSource.getRepository(TransactionDetails)
+      .findOneBy({ transactionReferenceNumber: transactionReferenceNnumber });
+    if (!transactionDetails) {
+      this.logger.error(
+        { params },
+        'GCash notification processing error: Transaction not found for Reference Number: ' + transactionReferenceNnumber,
+        'Queue Service - GCash'
+      );
+      throw new RpcException({
+        data: { params },
+        statusCode: HttpStatusCode.BadRequest,
+        code: 4090,
+        message: 'GCash notification processing error: Transaction not found for Reference Number: ' + transactionReferenceNnumber
+      });
+    }
     let requestBody = params.request.body;
     if (requestBody?.acquirementStatus === 'SUCCESS') {
       return await this.successfulTransaction(
-        transactionId
+        transactionDetails.id
       );
     } else {
       // requestBody?.acquirementStatus === 'CLOSED'
       return await this.failedTransaction(
-        transactionId
+        transactionDetails.id
       );
     }
   }
 
-  async successfulTransaction(transactionId: string) {
+  async successfulTransaction(transactionId: number) {
     this.logger.debug(
       { transactionId: transactionId },
       'Successful transaction received',
@@ -167,7 +182,7 @@ export class GCashService {
       let personRepository = runner.manager.getRepository(Person);
       let batchRepository = runner.manager.getRepository(TransactionHeader);
 
-      const transaction = await transactionDetailsRepo.findOneBy({ transactionReferenceNumber: transactionId });
+      const transaction = await transactionDetailsRepo.findOneBy({ id: transactionId });
       // sanity check, only update pendings
       if (transaction.status !== 0) {
         await runner.rollbackTransaction();
@@ -221,7 +236,7 @@ export class GCashService {
       }
 
       await transactionDetailsRepo.update(
-        { transactionReferenceNumber: transactionId },
+        { id: transactionId },
         { status: 1, dateTimeStatusUpdated: transactionDate }
       );
 
@@ -255,7 +270,7 @@ export class GCashService {
             person_object.personCode.toLowerCase(),
             'message',
             'Fund Transfer Notification',
-            `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transactionId}. Your new balance is PHP ${new_recipient_balance_amount}.`,
+            `You have received PHP ${cr_amount} from GCash on ${transfer_date} with Ref. No.: ${transaction.transactionReferenceNumber}. Your new balance is PHP ${new_recipient_balance_amount}.`,
             null,
             JSON.stringify({
               transactionReferenceNumber: transaction.transactionReferenceNumber,
@@ -321,14 +336,14 @@ export class GCashService {
 
   }
 
-  async failedTransaction(transactionId: string) {
+  async failedTransaction(transactionId: number) {
     this.logger.debug(
       { transactionId: transactionId },
       'Failed transaction received',
       'Queue Service - GCash'
     );
     await this.dataSource.getRepository(TransactionDetails).update(
-      { transactionReferenceNumber: transactionId },
+      { id: transactionId },
       { status: -2, dateTimeStatusUpdated: new Date() }
     );
 
@@ -551,14 +566,14 @@ export class GCashService {
         let responseBody = responseData.response.body;
         if (responseBody?.statusDetail?.acquirementStatus === 'SUCCESS') {
           await this.successfulTransaction(
-            transactionReferenceNumber
+            transactionId
           );
         } else if (
           responseBody?.statusDetail?.acquirementStatus === 'CLOSED' ||
           responseBody?.statusDetail?.acquirementStatus === 'CANCELLED'
         ) {
           await this.failedTransaction(
-            transactionReferenceNumber
+            transactionId
           );
         }
 
