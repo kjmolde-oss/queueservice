@@ -1547,7 +1547,8 @@ export class TransactionService {
       }
 
       const checkerData = { type: null };
-      if (await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData)) {
+      const limitReached = false; // await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData);
+      if (limitReached) {
         this.logger.debug(
           { row_item },
           `Sender account reached its wallet limit and cannot proceed with the transaction on row # ${row_number}: : ${recipient_account_number}.`,
@@ -1925,7 +1926,8 @@ export class TransactionService {
       }
 
       const checkerData = { type: null };
-      if (await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData)) {
+      const limitReached = false; // await this.walletLimitReached(runner.manager, debitFromWallet, totalAmount, checkerData);
+      if (limitReached) {
         this.logger.debug(
           { row_item, recipient_account },
           'Sender account reached its wallet limit and cannot proceed with the transaction.',
