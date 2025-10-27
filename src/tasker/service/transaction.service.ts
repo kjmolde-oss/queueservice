@@ -777,19 +777,32 @@ export class TransactionService {
   }
 
   async processBulkDisbursement(params) {
-    const request = await this.dataSource.getRepository(BulkDisbursement)
-      .findOneBy({ id: params.id });
-    this.logger.debug(
-      { ...request },
-      'Validate request object.',
-      'Queue Service - Transaction Service'
-    );
-    if (request.type === 'wallet') {
-      return await this.processWalletDisbursements(request);
-    } else if (request.type === 'interbank') {
-      return await this.processInterbankDisbursements(request);
+    try {
+      const queryRunner = this.dataSource.createQueryRunner('master');
+      await queryRunner.connect();
+      const request = await this.dataSource.getRepository(BulkDisbursement)
+        .findOneBy({ id: params.id });
+      await queryRunner.release();
+
+      this.logger.debug(
+        { ...request },
+        'Validate request object.',
+        'Queue Service - Transaction Service'
+      );
+      if (request.type === 'wallet') {
+        return await this.processWalletDisbursements(request);
+      } else if (request.type === 'interbank') {
+        return await this.processInterbankDisbursements(request);
+      }
+      return true;
+    } catch (error) {
+      this.logger.error(
+        { error, params },
+        'Error processing bulk disbursement.',
+        'Queue Service - Transaction Service'
+      );
+      return false;
     }
-    return true;
   }
 
   async processWalletDisbursements(bd: BulkDisbursement) {
@@ -825,9 +838,9 @@ export class TransactionService {
     const fileNameParts = fileName.split('-', 3);
     const passed_code = fileNameParts[0].toLowerCase() === merchantDetails.merchantCode.toLowerCase();
     const passed_default = fileNameParts[1].toLowerCase() === 'disbursement';
-    const passed_date = fileNameParts[2].slice(0,8) === dateUploaded;
-    const series = fileNameParts[2].slice(7,9);
-    const dateFormatOk = isValidYYYYMMDD(fileNameParts[2].slice(0,8));
+    const passed_date = fileNameParts[2].slice(0, 8) === dateUploaded;
+    const series = fileNameParts[2].slice(7, 9);
+    const dateFormatOk = isValidYYYYMMDD(fileNameParts[2].slice(0, 8));
 
     if (!passed_code || !passed_default || !dateFormatOk) {
       this.logger.debug(
@@ -839,7 +852,7 @@ export class TransactionService {
     }
 
     const file = await parseExcelFromURL(bd.fileUrl);
-    
+
     if (
       !file ||
       !file['WalletTransfers'] ||
@@ -2516,13 +2529,13 @@ export class TransactionService {
       ORDER BY rb.ID DESC
       OFFSET @${parameters.length} ROWS FETCH NEXT @${parameters.length + 1} ROWS ONLY
       `;
-      parameters.push(offset, limit); 
+      parameters.push(offset, limit);
       const chunk = await this.dataSource.query(query, parameters);
 
-      if (chunk.length === 0) break; 
+      if (chunk.length === 0) break;
       allRows = allRows.concat(chunk);
       offset += limit;
-    } 
+    }
 
     const personDetails = await this.dataSource.getRepository(PersonContact)
       .createQueryBuilder("pc")
@@ -2547,7 +2560,7 @@ export class TransactionService {
       { header: 'Transaction Fee', key: 'transactionFee' },
       { header: 'Running Balance', key: 'runningBalance' },
     ], allRows.map((value) => {
- 
+
       return {
         'email': personDetails?.value,
         'debitorAccount': value?.DebitorAccount || '',
@@ -2570,14 +2583,14 @@ export class TransactionService {
 
 
     // For testing the attachment file generate
- 
+
     // const downloadsDir = path.join(__dirname, '..', '..', 'downloads');
     // if (!fs.existsSync(downloadsDir)) {
     //   fs.mkdirSync(downloadsDir);
     // }
     // console.log(downloadsDir)
     // fs.writeFileSync(path.join(downloadsDir, 'transaction_history.xlsx'), buffer);
- 
+
     const base64Excel = buffer.toString('base64');
     this.mailService.sendEmailAttachment({
       emailTo: email,
