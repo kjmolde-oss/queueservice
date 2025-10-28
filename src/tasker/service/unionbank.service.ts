@@ -448,10 +448,14 @@ export class UnionbankService {
           }
 
           let transactionDate = new Date();
+          const masterRunner = this.dataSource.createQueryRunner('master');
+          await masterRunner.connect();
           const newRecipientBalance = await getCurrentBalance(
-            runner.manager,
+            masterRunner.manager, 
             debitFromWallet.id
           );
+          await masterRunner.release();
+          
           const new_recipient_balance_amount = await numberFormat(
             newRecipientBalance / 100
           );
