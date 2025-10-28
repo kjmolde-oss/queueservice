@@ -41,7 +41,7 @@ import { DataSource } from 'typeorm';
           statement_timeout: 10000, // Max execution time per query
         },
         autoLoadEntities: true,
-        logging: false,
+        logging: true,
         logger: 'file',
         synchronize: false,
         maxQueryExecutionTime: 30000, //30 seconds threshold for long running execution
