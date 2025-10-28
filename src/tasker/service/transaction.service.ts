@@ -1873,7 +1873,7 @@ export class TransactionService {
 
       /* validate integrator reference number if present */
       if (merchantReferenceNumber) {
-        if (await checkMerchantReferenceNumberTransactions(runner.manager, merchantReferenceNumber)) {
+        if (await checkMerchantReferenceNumberTransactions(this.dataSource.manager, merchantReferenceNumber)) {
           this.logger.debug(
             { ...row_item },
             `The merchant reference number is already used on row # ${row_number}: ${merchantReferenceNumber}.`,
