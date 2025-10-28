@@ -485,8 +485,10 @@ export class InstapayService {
     } = params;
 
     if (transactionReferenceNumber && account?.walletId) {
-
-      const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
+      const masterRunner = this.dataSource.createQueryRunner('master');
+      await masterRunner.connect();
+      const newRecipientBalance = await getCurrentBalance(masterRunner.manager, account.walletId);
+      await masterRunner.release();
       const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
       const peso_amount = await numberFormat(pesoAmount);
       const transfer_date = await dateFormat(transactionDate);
@@ -1391,7 +1393,10 @@ export class InstapayService {
               removeOnComplete: true
             });
           }
-          const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, account.walletId);
+          const masterRunner = this.dataSource.createQueryRunner('master');
+          await masterRunner.connect();
+          const newRecipientBalance = await getCurrentBalance(masterRunner.manager, account.walletId);
+          await masterRunner.release();
           const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
           const peso_amount = await numberFormat(pesoAmount);
           const transfer_date = await dateFormat(transactionDate);
@@ -1707,7 +1712,10 @@ export class InstapayService {
       });
 
       if (transaction && debitFromWallet && account) {
-        const newRecipientBalance = await getCurrentBalance(this.dataSource.manager, debitFromWallet.id);
+        const masterRunner = this.dataSource.createQueryRunner('master');
+        await masterRunner.connect();
+        const newRecipientBalance = await getCurrentBalance(masterRunner.manager, debitFromWallet.id);
+        await masterRunner.release();
         const new_recipient_balance_amount = await numberFormat(newRecipientBalance / 100);
         const peso_amount = await numberFormat(pesoAmount);
         const transfer_date = await dateFormat(transactionDate);
