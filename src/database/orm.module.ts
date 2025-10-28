@@ -45,7 +45,7 @@ import { DataSource } from 'typeorm';
         logger: 'file',
         synchronize: false,
         maxQueryExecutionTime: 30000, //30 seconds threshold for long running execution
-        entities: [ __dirname + '/../**/*.entity.{js,ts}' ],
+        entities: [ __dirname + '/../**/*.entity*.{js,ts}' ],
         pool: {
           max: parseInt(process.env.MAX_CONNECTION_POOL || '500', 10),
           min: parseInt(process.env.MIN_CONNECTION_POOL || '10', 10),
