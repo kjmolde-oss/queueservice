@@ -1873,7 +1873,8 @@ export class TransactionService {
 
       /* validate integrator reference number if present */
       if (merchantReferenceNumber) {
-        if (await checkMerchantReferenceNumberTransactions(this.dataSource.manager, merchantReferenceNumber)) {
+        const replicaRunner = this.dataSource.createQueryRunner('slave');
+        if (await checkMerchantReferenceNumberTransactions(replicaRunner.manager, merchantReferenceNumber)) {
           this.logger.debug(
             { ...row_item },
             `The merchant reference number is already used on row # ${row_number}: ${merchantReferenceNumber}.`,
@@ -1887,6 +1888,7 @@ export class TransactionService {
             message: `The merchant reference number is already used on row # ${row_number}: ${merchantReferenceNumber}.`
           };
         }
+        await replicaRunner.release();
       }
 
       if (recipientAccount.walletId === sender_account.walletId) {
